@@ -443,7 +443,27 @@
     }
 
     /* Roda 3D de gêneros */
-    .genre-carousel-button { display: none; }
+    .genre-carousel-button {
+      position: absolute;
+      top: 50%;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      transform: translateY(-50%);
+      background: color-mix(in srgb, var(--wheel-accent, var(--accent)) 18%, var(--glass-strong));
+      border-color: color-mix(in srgb, var(--wheel-accent, var(--accent)) 52%, var(--glass-border));
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--wheel-accent, var(--accent)) 24%, transparent);
+    }
+
+    #genre-prev { left: 4px; }
+    #genre-next { right: 4px; }
+
+    .genre-carousel-button:hover:not(:disabled),
+    .genre-carousel-button:focus-visible {
+      background: var(--wheel-accent, var(--accent));
+      color: #fff;
+      outline: none;
+    }
 
     .genre-carousel {
       display: block;
@@ -2832,9 +2852,9 @@
     }
 
     function updateGenreCarouselControls() {
-      const maxScroll = Math.max(0, genreFilters.scrollWidth - genreFilters.clientWidth);
-      genrePrev.disabled = genreFilters.scrollLeft <= 4;
-      genreNext.disabled = genreFilters.scrollLeft >= maxScroll - 4;
+      // A roda 3D é circular: as duas setas permanecem disponíveis em qualquer posição.
+      genrePrev.disabled = false;
+      genreNext.disabled = false;
     }
 
     function moveGenreCarousel(direction) {
@@ -2879,6 +2899,16 @@
     function rotateGenreWheel(step = 1) {
       genreWheelPosition = (genreWheelPosition + step + genreChips.length) % genreChips.length;
       updateGenreWheel();
+    }
+
+    function chooseGenreByArrow(direction) {
+      rotateGenreWheel(direction);
+      const chip = genreChips[genreWheelPosition];
+      if (!chip) return;
+      genreChips.forEach((item) => item.classList.toggle('active', item === chip));
+      genreFilter = chip.dataset.genre;
+      applyFilters();
+      syncAlphabetWithScroll(false);
     }
 
     function startGenreWheel() {
@@ -2935,8 +2965,8 @@
     updateGenreWheel();
     startGenreWheel();
 
-    genrePrev.addEventListener('click', () => moveGenreCarousel(-1));
-    genreNext.addEventListener('click', () => moveGenreCarousel(1));
+    genrePrev.addEventListener('click', () => chooseGenreByArrow(-1));
+    genreNext.addEventListener('click', () => chooseGenreByArrow(1));
     genreFilters.addEventListener('scroll', updateGenreCarouselControls, { passive: true });
     window.addEventListener('resize', updateGenreCarouselControls);
 
