@@ -445,18 +445,18 @@
     /* Roda 3D de gêneros */
     .genre-carousel-button {
       position: absolute;
-      top: 50%;
+      top: calc(100% + 10px);
       display: grid;
       width: 38px;
       height: 38px;
-      transform: translateY(-50%);
+      transform: none;
       background: color-mix(in srgb, var(--wheel-accent, var(--accent)) 18%, var(--glass-strong));
       border-color: color-mix(in srgb, var(--wheel-accent, var(--accent)) 52%, var(--glass-border));
       box-shadow: 0 6px 18px color-mix(in srgb, var(--wheel-accent, var(--accent)) 24%, transparent);
     }
 
-    #genre-prev { left: 4px; }
-    #genre-next { right: 4px; }
+    #genre-prev { left: calc(50% - 48px); }
+    #genre-next { right: calc(50% - 48px); }
 
     .genre-carousel-button:hover:not(:disabled),
     .genre-carousel-button:focus-visible {
@@ -467,7 +467,7 @@
 
     .genre-carousel {
       display: block;
-      margin: 0 0 18px;
+      margin: 0 0 68px;
       perspective: 900px;
       position: relative;
       isolation: isolate;
