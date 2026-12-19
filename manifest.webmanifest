@@ -1,7 +1,7 @@
 {
-  "name": "Rádio online",
-  "short_name": "Rádio online",
-  "description": "Estações de rádio online ao vivo.",
+  "name": "Groove",
+  "short_name": "Groove",
+  "description": "Rádios online ao vivo.",
   "lang": "pt-BR",
   "start_url": "https://marcosfelicianofelisberto.github.io/radioonline/?v=13",
   "scope": "https://marcosfelicianofelisberto.github.io/radioonline/",
@@ -11,25 +11,25 @@
   "theme_color": "#f3f2f7",
   "icons": [
     {
-      "src": "icon-rock-anime-2-192.png",
+      "src": "groove-brand-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-rock-anime-2-512.png",
+      "src": "groove-brand-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-rock-anime-2-192.png",
+      "src": "groove-brand-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icon-rock-anime-2-512.png",
+      "src": "groove-brand-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
