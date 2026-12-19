@@ -2918,8 +2918,9 @@
     }
 
     function startGenreWheel() {
+      // A roda só muda quando o usuário toca, usa as setas ou arrasta.
       window.clearInterval(genreWheelTimer);
-      genreWheelTimer = window.setInterval(() => rotateGenreWheel(1), 4200);
+      genreWheelTimer = null;
     }
 
     genreFilters.addEventListener('pointerdown', (event) => {
