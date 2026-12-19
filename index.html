@@ -64,7 +64,9 @@
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--genre-accent, transparent) 13%, transparent), transparent 34%),
+        var(--bg);
       color: var(--text);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
@@ -2870,6 +2872,16 @@
       lofi: '#14b8a6', samba: '#22c55e', forro: '#f97316', jazz: '#6366f1',
       gospel: '#7c3aed', sertanejo: '#eab308', pagode: '#16a34a', reggae: '#22c55e'
     };
+
+    function applyGenreTheme(genre) {
+      const accent = genreAccentColors[genre] || genreAccentColors.all;
+      root.style.setProperty('--genre-accent', accent);
+      root.style.setProperty('--c1', accent);
+      root.style.setProperty('--c2', accent);
+      root.style.setProperty('--accent', accent);
+    }
+
+    applyGenreTheme(genreFilter);
     genreChips.forEach((chip) => chip.style.setProperty('--chip-accent', genreAccentColors[chip.dataset.genre] || '#8b5cf6'));
     let genreWheelPosition = 0;
     let genreWheelTimer;
@@ -2913,6 +2925,7 @@
       if (!chip) return;
       genreChips.forEach((item) => item.classList.toggle('active', item === chip));
       genreFilter = chip.dataset.genre;
+      applyGenreTheme(genreFilter);
       applyFilters();
       syncAlphabetWithScroll(false);
     }
@@ -2983,6 +2996,7 @@
         document.querySelectorAll('#genre-filters .chip').forEach((item) => item.classList.toggle('active', item === chip));
         genreFilter = chip.dataset.genre;
         genreWheelPosition = [...genreFilters.querySelectorAll('.chip')].indexOf(chip);
+        applyGenreTheme(genreFilter);
         updateGenreWheel();
         applyFilters();
         syncAlphabetWithScroll(false);
