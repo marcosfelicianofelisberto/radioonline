@@ -2888,7 +2888,12 @@
         const angle = visibleOffset * 24;
         const depth = Math.max(.08, 1 - Math.min(Math.abs(offset), 4) * .22);
         chip.classList.toggle('is-wheel-center', offset === 0);
-        if (offset === 0) genreFilters.style.setProperty('--wheel-accent', genreAccentColors[chip.dataset.genre] || '#8b5cf6');
+        if (offset === 0) {
+          const accent = genreAccentColors[chip.dataset.genre] || '#8b5cf6';
+          genreFilters.style.setProperty('--wheel-accent', accent);
+          genrePrev.style.setProperty('--wheel-accent', accent);
+          genreNext.style.setProperty('--wheel-accent', accent);
+        }
         chip.style.transform = `translate(-50%, -50%) translateX(${visibleOffset * 150}px) rotateY(${angle}deg) scale(${.78 + depth * .22})`;
         chip.style.opacity = String(depth);
         chip.style.filter = `brightness(${.72 + depth * .28})`;
