@@ -1634,6 +1634,17 @@
       cursor: pointer;
     }
 
+    .radio-screen-share {
+      min-width: 160px;
+      padding: 12px 18px;
+      border: 1px solid color-mix(in srgb, var(--screen-c1) 34%, var(--border));
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--screen-c1) 8%, transparent);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
@@ -2022,6 +2033,7 @@
       <div class="radio-screen-actions">
         <button id="radio-screen-play" class="radio-screen-play" type="button">Ouvir agora</button>
         <button id="radio-screen-like" class="radio-like-button" type="button" aria-label="Curtir esta rádio"><span class="radio-like-heart" aria-hidden="true">♡</span><span class="radio-like-count">0</span></button>
+        <button id="radio-screen-share" class="radio-screen-share" type="button">Compartilhar rádio</button>
         <button id="radio-screen-back" class="radio-screen-back" type="button">Voltar para rádios</button>
       </div>
       <div id="chat-panel" class="chat-panel collapsed">
@@ -2283,6 +2295,7 @@
     const radioScreenTrack = document.getElementById('radio-screen-track-name');
     const radioScreenPlay = document.getElementById('radio-screen-play');
     const radioScreenBack = document.getElementById('radio-screen-back');
+    const radioScreenShare = document.getElementById('radio-screen-share');
     const radioScreenPrev = document.getElementById('radio-screen-prev');
     const radioScreenNext = document.getElementById('radio-screen-next');
     const radioScreenLike = document.getElementById('radio-screen-like');
@@ -3101,6 +3114,41 @@
       updateRadioNavigationLabels();
     }
 
+    async function shareCurrentRadio() {
+      if (!current) return;
+      const stationName = displayStationName(current.name);
+      const shareUrl = `${location.origin}${location.pathname}`;
+      const shareData = {
+        title: `${stationName} · Groove`,
+        text: `Estou ouvindo ${stationName} no Groove.`,
+        url: shareUrl,
+      };
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+          return;
+        }
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const helper = document.createElement('textarea');
+          helper.value = shareUrl;
+          helper.setAttribute('readonly', '');
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          document.body.appendChild(helper);
+          helper.select();
+          document.execCommand('copy');
+          helper.remove();
+        }
+        const originalLabel = radioScreenShare.textContent;
+        radioScreenShare.textContent = 'Link copiado';
+        window.setTimeout(() => { radioScreenShare.textContent = originalLabel; }, 1800);
+      } catch (error) {
+        if (error?.name !== 'AbortError') console.warn('Não foi possível compartilhar a rádio.', error);
+      }
+    }
+
     function getAdjacentStation(direction) {
       const availableStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl);
       if (!availableStations.length) return null;
@@ -3174,6 +3222,7 @@
     radioScreenPrev.addEventListener('click', () => navigateRadio(-1));
     radioScreenNext.addEventListener('click', () => navigateRadio(1));
     radioScreenLike.addEventListener('click', likeCurrentStation);
+    radioScreenShare.addEventListener('click', shareCurrentRadio);
     player.addEventListener('click', (event) => {
       if (!current || event.target.closest('button, input, label')) return;
       openCurrentRadioScreen();
