@@ -2592,6 +2592,76 @@
       sensitivity: 'base',
       numeric: true
     });
+
+    STATIONS.sort((a, b) => stationNameCollator.compare(displayStationName(a.name), displayStationName(b.name)));
+    STATIONS.forEach((station) => { station.slug = stationSlug(station); });
+
+    document.getElementById('station-count').textContent = `${STATIONS.length} rádios ao vivo`;
+
+    // Tema claro/escuro
+    function updateThemeColor() {
+      const isDark = root.dataset.theme === 'dark';
+      document.querySelector('meta[name="theme-color"]').content = isDark ? '#07070b' : '#f3f2f7';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      localStorage.setItem('theme', next);
+      updateThemeColor();
+    });
+
+    updateThemeColor();
+
+    // Monta os cartões das estações a partir da lista
+    STATIONS.forEach((station, index) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'station glass';
+      const coverIndex = [...station.slug].reduce((total, character) => total + character.charCodeAt(0), 0) % 5;
+      card.dataset.cover = `cover-${coverIndex}`;
+      station.coverKey = card.dataset.cover;
+      card.style.setProperty('--c1', station.c1);
+      card.style.setProperty('--c2', station.c2);
+      card.setAttribute('aria-label', station.externalUrl ? `Abrir ${displayStationName(station.name)}` : `Ouvir ${displayStationName(station.name)}`);
+      card.innerHTML = `
+        <span class="station-top">
+          <span class="station-rank" aria-hidden="true"></span>
+          <span class="station-tag">${station.genre}</span>
+          <span class="station-play">${PLAY_ICON}${MINI_EQ}</span>
+        </span>
+        <span class="station-bottom">
+          <span class="station-genre-sm">${station.genre}</span>
+          <span class="station-name">${displayStationName(station.name)}</span>
+          <span class="station-source">${station.source}</span>
+          <span class="station-meta">
+            <span class="station-likes" role="button" tabindex="0" aria-label="Curtir ${displayStationName(station.name)}: 0 curtidas"><span class="station-likes-heart" aria-hidden="true">♡</span><span class="station-likes-count">0</span></span>
+            <span class="station-plays"><span class="station-plays-icon" aria-hidden="true"></span><span class="station-plays-count">0</span></span>
+          </span>
+        </span>
+      `;
+      const cardLike = card.querySelector('.station-likes');
+      const handleCardLike = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (station.externalUrl) return;
+        toggleStationLike(station);
+      };
+      cardLike.addEventListener('click', handleCardLike);
+      cardLike.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') handleCardLike(event);
+      });
+      card.addEventListener('click', () => {
+        if (station.externalUrl) {
+          window.open(station.externalUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        tocar(index);
+      });
+      station.card = card;
+      stationsEl.appendChild(card);
+    });
+
     // Filtro por gênero
     let genreFilter = 'all';
 
