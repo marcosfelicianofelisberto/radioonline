@@ -3124,19 +3124,12 @@
         url: shareUrl,
       };
       try {
-        const coverFiles = {
-          'cover-0': 'covers/acdc-web.jpg',
-          'cover-1': 'covers/awesome-80s-web.jpg',
-          'cover-2': 'covers/black-sabbath-web.jpg',
-          'cover-3': 'covers/bob-classic-rock-web.jpg',
-          'cover-4': 'covers/the-eagle-web.jpg',
-        };
-        const coverPath = coverFiles[current.coverKey];
+        const coverPath = 'groove-brand-512.png';
         if (coverPath && navigator.share && navigator.canShare) {
           const coverResponse = await fetch(coverPath);
           if (coverResponse.ok) {
             const coverBlob = await coverResponse.blob();
-            const coverFile = new File([coverBlob], `${stationName.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.jpg`, { type: coverBlob.type || 'image/jpeg' });
+            const coverFile = new File([coverBlob], 'groove-brand.png', { type: coverBlob.type || 'image/png' });
             const withCover = { ...shareData, files: [coverFile] };
             if (navigator.canShare(withCover)) {
               await navigator.share(withCover);
