@@ -2630,7 +2630,6 @@
             }
             return;
           }
-          if (!tracks.length) return;
           STATIONS.push({
             id: row.id,
             managed: true,
@@ -2643,7 +2642,7 @@
             c1: row.color || '#e85c45',
             c2: row.color || '#b17d68',
             coverUrl: row.cover_url,
-            url: row.stream_url || tracks[0].audio_url,
+            url: row.stream_url || tracks[0]?.audio_url || '',
           });
         });
       } catch (error) {
