@@ -2550,19 +2550,7 @@
       });
       element.addEventListener('waiting', () => setState('Carregando...', { live: false }));
       element.addEventListener('pause', () => setState('Pausado', { paused: true }));
-      element.addEventListener('ended', () => {
-        if (current?.managed) playNextManagedTrack();
-      });
       element.addEventListener('error', handleAudioError);
-    }
-
-    function playNextManagedTrack() {
-      if (!current?.managed || !current.tracks?.length) return;
-      current.trackIndex = (current.trackIndex + 1) % current.tracks.length;
-      const track = current.tracks[current.trackIndex];
-      nowPlaying.textContent = `${track.title} · ${track.artist || 'Artista desconhecido'}`;
-      radioScreenTrack.textContent = `${track.title} · ${track.artist || 'Artista desconhecido'}`;
-      startStation(track.audio_url);
     }
 
     function startStation(url) {
@@ -2604,41 +2592,10 @@
       persistEqualizer();
     });
 
-    async function loadManagedStations() {
-      try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_stations?select=id,name,description,cover_url,color,is_live,radio_tracks(id,title,artist,album,audio_url,cover_url,sort_order,is_available)&order=created_at.asc`, { headers: likeHeaders });
-        if (!response.ok) return;
-        const rows = await response.json();
-        rows.forEach((row) => {
-          const tracks = (row.radio_tracks || []).filter((track) => track.is_available && track.audio_url).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-          if (!tracks.length) return;
-          STATIONS.push({
-            id: row.id,
-            managed: true,
-            tracks,
-            trackIndex: 0,
-            category: 'collection',
-            genre: 'Minha coleção',
-            name: row.name,
-            source: row.description || 'Rádio Groove',
-            c1: row.color || '#e85c45',
-            c2: row.color || '#b17d68',
-            coverUrl: row.cover_url,
-            url: tracks[0].audio_url,
-          });
-        });
-      } catch (error) {
-        console.warn('Coleção Supabase indisponível no momento', error);
-      }
-    }
-
-    async function bootstrapSite() {
     const stationNameCollator = new Intl.Collator('pt-BR', {
       sensitivity: 'base',
       numeric: true
     });
-
-    await loadManagedStations();
 
     STATIONS.sort((a, b) => stationNameCollator.compare(displayStationName(a.name), displayStationName(b.name)));
     STATIONS.forEach((station) => { station.slug = stationSlug(station); });
@@ -3237,11 +3194,7 @@
       setRadioScreenOpen(true);
       if (changingStation && animate) animateStationChange(transitionDirection);
       setState('Conectando...');
-      station.trackIndex = 0;
-      const firstTrack = station.managed ? station.tracks?.[0] : null;
-      nowPlaying.textContent = firstTrack ? `${firstTrack.title} · ${firstTrack.artist || 'Artista desconhecido'}` : displayStationName(station.name);
-      radioScreenTrack.textContent = firstTrack ? `${firstTrack.title} · ${firstTrack.artist || 'Artista desconhecido'}` : `Transmissão ao vivo · ${displayStationName(station.name)}`;
-      startStation(firstTrack?.audio_url || station.url);
+      startStation(station.url);
       recordPlay(station);
     }
 
@@ -3260,9 +3213,6 @@
       audio.volume = Number(volumeInput.value);
     });
 
-      }
-
-    bootstrapSite();
-</script>
+  </script>
 </body>
 </html>
