@@ -2611,20 +2611,39 @@
         const rows = await response.json();
         rows.forEach((row) => {
           const tracks = (row.radio_tracks || []).filter((track) => track.is_available && track.audio_url).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+          const existing = STATIONS.find((station) => stationSlug(station) === row.slug);
+          if (existing) {
+            existing.id = row.id;
+            existing.name = row.name || existing.name;
+            existing.genre = row.genre || existing.genre;
+            existing.category = row.category || existing.category;
+            existing.source = row.source || existing.source;
+            existing.c1 = row.color || existing.c1;
+            existing.c2 = row.color || existing.c2;
+            existing.coverUrl = row.cover_url || existing.coverUrl;
+            existing.url = row.stream_url || existing.url;
+            if (tracks.length) {
+              existing.managed = true;
+              existing.tracks = tracks;
+              existing.trackIndex = 0;
+              existing.url = tracks[0].audio_url;
+            }
+            return;
+          }
           if (!tracks.length) return;
           STATIONS.push({
             id: row.id,
             managed: true,
             tracks,
             trackIndex: 0,
-            category: 'collection',
-            genre: 'Minha coleção',
+            category: row.category || 'collection',
+            genre: row.genre || 'Minha coleção',
             name: row.name,
-            source: row.description || 'Rádio Groove',
+            source: row.source || row.description || 'Rádio Groove',
             c1: row.color || '#e85c45',
             c2: row.color || '#b17d68',
             coverUrl: row.cover_url,
-            url: tracks[0].audio_url,
+            url: row.stream_url || tracks[0].audio_url,
           });
         });
       } catch (error) {
@@ -2668,6 +2687,7 @@
       const coverIndex = [...station.slug].reduce((total, character) => total + character.charCodeAt(0), 0) % 5;
       card.dataset.cover = `cover-${coverIndex}`;
       station.coverKey = card.dataset.cover;
+      if (station.coverUrl) card.style.backgroundImage = `url(${station.coverUrl})`;
       card.style.setProperty('--c1', station.c1);
       card.style.setProperty('--c2', station.c2);
       card.setAttribute('aria-label', station.externalUrl ? `Abrir ${displayStationName(station.name)}` : `Ouvir ${displayStationName(station.name)}`);
