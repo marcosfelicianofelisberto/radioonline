@@ -340,6 +340,7 @@
     }
 
     .now-card {
+      position: relative;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -349,6 +350,35 @@
       background: var(--glass-strong);
       border: 1px solid var(--glass-border);
       max-width: 340px;
+      overflow: hidden;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      isolation: isolate;
+    }
+
+    .now-card[data-cover]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(90deg, rgba(8, 8, 14, .9), rgba(8, 8, 14, .66));
+    }
+
+    .now-card[data-cover="cover-0"] { background-image: url('./covers/acdc-web.jpg'); }
+    .now-card[data-cover="cover-1"] { background-image: url('./covers/awesome-80s-web.jpg'); }
+    .now-card[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
+    .now-card[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
+    .now-card[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
+    .now-card[data-cover="cover-5"] { background-image: url('./covers/radio-colorida.jpg'); }
+    .now-card[data-cover="cover-6"] { background-image: url('./covers/radio-neon.jpg'); }
+    .now-card[data-cover="cover-7"] { background-image: url('./covers/radio-por-do-sol.jpg'); }
+    .now-card[data-cover="cover-8"] { background-image: url('./covers/radio-ondas-neon.jpg'); }
+    .now-card[data-cover="cover-9"] { background-image: url('./covers/radio-estrada.jpg'); }
+
+    .now-card > * {
+      position: relative;
+      z-index: 1;
     }
 
     .now-text {
@@ -2369,6 +2399,7 @@
     const player = document.getElementById('player');
     const nowLabel = document.getElementById('now-label');
     const nowName = document.getElementById('now-name');
+    const nowCard = document.querySelector('.now-card');
     const nowPlaying = document.getElementById('now-playing');
     const statusEl = document.getElementById('player-status');
     const toggleBtn = document.getElementById('toggle-btn');
@@ -3413,6 +3444,7 @@
       player.classList.add('visible');
       nowLabel.textContent = 'Tocando agora';
       nowName.textContent = displayStationName(station.name);
+      nowCard.dataset.cover = station.coverKey || 'cover-0';
       nowPlaying.textContent = displayStationName(station.name);
       updateRadioScreen(station);
       setRadioScreenOpen(true);
