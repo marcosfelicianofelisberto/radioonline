@@ -1738,18 +1738,6 @@
       font-size: 0.82rem;
     }
 
-    .eq-switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--muted);
-      font-size: 0.8rem;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .eq-switch input { accent-color: var(--accent); }
-
     .eq-bands {
       display: grid;
       grid-template-columns: repeat(10, minmax(22px, 1fr));
@@ -2030,7 +2018,7 @@
 
   <section id="eq-panel" class="eq-panel glass" aria-label="Equalizador profissional">
     <div class="eq-header">
-      <div><span class="eq-title">Equalizador profissional</span><span class="eq-subtitle">Ajuste a qualidade do som</span></div>
+      <div><span class="eq-title">Equalizador profissional</span><span class="eq-subtitle">Sempre ativo · Neutro desliga o efeito</span></div>
       <button id="eq-close" class="eq-close" type="button" aria-label="Fechar equalizador">×</button>
     </div>
     <div class="eq-actions">
@@ -2041,7 +2029,6 @@
         <option value="vocal">Vocal</option>
         <option value="bass">Bass Boost</option>
       </select>
-      <label class="eq-switch"><input id="eq-enabled" type="checkbox"> Ativo</label>
       <button id="eq-reset" class="eq-reset" type="button">Resetar</button>
     </div>
     <div id="eq-bands" class="eq-bands"></div>
@@ -2306,7 +2293,6 @@
     const eqToggle = document.getElementById('eq-toggle');
     const eqHeaderToggle = document.getElementById('eq-header-toggle');
     const eqClose = document.getElementById('eq-close');
-    const eqEnabled = document.getElementById('eq-enabled');
     const eqPreset = document.getElementById('eq-preset');
     const eqReset = document.getElementById('eq-reset');
     const eqBands = document.getElementById('eq-bands');
@@ -2470,6 +2456,7 @@
     history.replaceState({ radioList: true }, '', `${location.pathname}${location.search}`);
 
     // Equalizador paramétrico de 10 bandas via Web Audio API.
+    // Fica sempre ativo; o preset "Flat · Neutro" zera todas as bandas.
     const EQ_BANDS = [60, 120, 250, 500, 1000, 2000, 4000, 8000, 12000, 16000];
     const EQ_PRESETS = {
       flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -2480,12 +2467,17 @@
     };
     let audioContext = null;
     let audioSource = null;
+    let audioSourceElement = null;
     let visualizerAnalyser = null;
     let visualizerData = null;
     let visualizerFrame = null;
     let eqFilters = [];
     let eqGraphReady = false;
-    let eqApplyOnNextStart = false;
+    let eqUnsupported = false;
+    // Rádio que precisou tocar sem equalizador (servidor sem CORS).
+    let eqFallbackUrl = null;
+
+    const eqInputs = () => [...eqBands.querySelectorAll('input')];
 
     EQ_BANDS.forEach((frequency) => {
       const band = document.createElement('label');
@@ -2496,103 +2488,100 @@
       input.addEventListener('input', () => {
         output.textContent = `${input.value > 0 ? '+' : ''}${input.value} dB`;
         if (eqFilters.length) eqFilters[EQ_BANDS.indexOf(frequency)].gain.value = Number(input.value);
-        eqPreset.value = 'custom';
+        matchPresetToSliders();
         persistEqualizer();
       });
       eqBands.appendChild(band);
     });
-    eqPreset.insertAdjacentHTML('beforeend', '<option value="custom">Personalizado</option>');
 
     function persistEqualizer() {
-      localStorage.setItem('radio-equalizer', JSON.stringify({
-        enabled: eqEnabled.checked,
-        preset: eqPreset.value,
-        values: [...eqBands.querySelectorAll('input')].map((input) => Number(input.value))
-      }));
+      try {
+        localStorage.setItem('radio-equalizer', JSON.stringify({
+          preset: eqPreset.value,
+          values: eqInputs().map((input) => Number(input.value))
+        }));
+      } catch (error) { /* armazenamento indisponível */ }
     }
 
     function applyEqualizer(values) {
-      eqBands.querySelectorAll('input').forEach((input, index) => {
+      eqInputs().forEach((input, index) => {
         input.value = values[index] ?? 0;
         input.nextElementSibling.textContent = `${values[index] > 0 ? '+' : ''}${values[index]} dB`;
         if (eqFilters[index]) eqFilters[index].gain.value = Number(input.value);
       });
     }
 
+    // Mantém o seletor coerente quando as bandas são ajustadas à mão.
+    function matchPresetToSliders() {
+      const values = eqInputs().map((input) => Number(input.value));
+      const match = Object.keys(EQ_PRESETS).find((key) => EQ_PRESETS[key].every((value, index) => value === values[index]));
+      if (match) eqPreset.value = match;
+    }
+
+    function buildEqualizerNodes() {
+      eqFilters = EQ_BANDS.map((frequency, index) => {
+        const filter = audioContext.createBiquadFilter();
+        filter.type = index === 0 ? 'lowshelf' : index === EQ_BANDS.length - 1 ? 'highshelf' : 'peaking';
+        filter.frequency.value = frequency;
+        filter.Q.value = index === 0 || index === EQ_BANDS.length - 1 ? 0.7 : 1.1;
+        filter.gain.value = Number(eqInputs()[index].value) || 0;
+        return filter;
+      });
+      visualizerAnalyser = audioContext.createAnalyser();
+      visualizerAnalyser.fftSize = 64;
+      visualizerData = new Uint8Array(visualizerAnalyser.frequencyBinCount);
+      eqFilters.forEach((filter, index) => filter.connect(eqFilters[index + 1] || visualizerAnalyser));
+      visualizerAnalyser.connect(audioContext.destination);
+    }
+
     function ensureEqualizerGraph() {
-      if (eqGraphReady) return true;
+      if (eqGraphReady && audioSourceElement === audio) return true;
+      if (eqUnsupported) return false;
       try {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        // Reaproveita o contexto já criado para não esgotar o limite do celular.
+        if (!audioContext || audioContext.state === 'closed') {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          buildEqualizerNodes();
+        }
         audioSource = audioContext.createMediaElementSource(audio);
-        eqFilters = EQ_BANDS.map((frequency, index) => {
-          const filter = audioContext.createBiquadFilter();
-          filter.type = index === 0 ? 'lowshelf' : index === EQ_BANDS.length - 1 ? 'highshelf' : 'peaking';
-          filter.frequency.value = frequency;
-          filter.Q.value = index === 0 || index === EQ_BANDS.length - 1 ? 0.7 : 1.1;
-          filter.gain.value = 0;
-          return filter;
-        });
-        visualizerAnalyser = audioContext.createAnalyser();
-        visualizerAnalyser.fftSize = 64;
-        visualizerData = new Uint8Array(visualizerAnalyser.frequencyBinCount);
         audioSource.connect(eqFilters[0]);
-        eqFilters.forEach((filter, index) => filter.connect(eqFilters[index + 1] || visualizerAnalyser));
-        visualizerAnalyser.connect(audioContext.destination);
+        audioSourceElement = audio;
         eqGraphReady = true;
         return true;
       } catch (error) {
         console.warn('Equalizador indisponível neste navegador', error);
-        eqEnabled.checked = false;
+        eqUnsupported = true;
         return false;
       }
-    }
-
-    function toggleEqualizer() {
-      // Não reconfigura um stream ao vivo: alguns servidores derrubam o áudio
-      // quando o elemento já em reprodução passa a ser usado pelo Web Audio.
-      // O equalizador será aplicado no próximo início/troca de rádio.
-      if (eqEnabled.checked && !audio.paused && audio.src && !eqGraphReady) {
-        eqApplyOnNextStart = true;
-        persistEqualizer();
-        setState('Equalizador preparado para a próxima rádio', { live: true });
-        return;
-      }
-      if (!eqEnabled.checked) eqApplyOnNextStart = false;
-      // Define o modo CORS antes de criar a fonte Web Audio. Fazer isso depois
-      // deixa algumas rádios sem áudio quando o equalizador é ativado.
-      audio.crossOrigin = eqEnabled.checked ? 'anonymous' : null;
-      if (eqEnabled.checked && !ensureEqualizerGraph()) {
-        audio.crossOrigin = null;
-        return;
-      }
-      resumeAudioContext();
-      persistEqualizer();
     }
 
     function resumeAudioContext() {
       if (audioContext && audioContext.state === 'suspended') audioContext.resume().catch(() => {});
     }
 
-    // O equalizador usa Web Audio, que exige CORS. Se a estação não permitir,
-    // recriamos o player sem equalizador para não interromper a rádio.
-    function rebuildAudioWithoutEqualizer() {
+    // No celular o contexto de áudio começa suspenso até a primeira interação.
+    ['pointerdown', 'touchstart', 'keydown'].forEach((eventName) => {
+      document.addEventListener(eventName, resumeAudioContext, { passive: true });
+    });
+
+    // O equalizador usa Web Audio, que exige CORS. Se a rádio não permitir,
+    // ela toca sem equalizador em vez de ficar muda ou dar erro.
+    function rebuildAudioBypassingEqualizer() {
       try { audio.pause(); } catch (error) { /* ignora */ }
+      audio.removeAttribute('src');
       audio = new Audio();
       audio.preload = 'none';
       audio.crossOrigin = null;
       audio.volume = Number(volumeInput.value);
       bindAudioListeners(audio);
       eqGraphReady = false;
-      audioContext = null;
-      eqFilters = [];
     }
 
     function handleAudioError() {
       if (!audio.src) return;
-      if (eqEnabled.checked && eqGraphReady) {
-        eqEnabled.checked = false;
-        persistEqualizer();
-        rebuildAudioWithoutEqualizer();
+      if (current && eqGraphReady && eqFallbackUrl !== current.url) {
+        eqFallbackUrl = current.url;
+        rebuildAudioBypassingEqualizer();
         if (current) startStation(current.url);
         return;
       }
@@ -2610,26 +2599,39 @@
     }
 
     function startStation(url) {
+      // Ao trocar de rádio o equalizador volta a ser tentado.
+      if (url !== eqFallbackUrl) eqFallbackUrl = null;
+      const useEqualizer = !eqUnsupported && eqFallbackUrl !== url;
       // O crossOrigin precisa ser definido antes do grafo Web Audio e antes do
       // carregamento do stream; caso contrário, o navegador pode silenciar a rádio.
-      audio.crossOrigin = eqEnabled.checked ? 'anonymous' : null;
-      if (eqEnabled.checked && !ensureEqualizerGraph()) {
-        setState('Equalizador indisponível neste aparelho', { paused: true });
-        return;
-      }
-      eqApplyOnNextStart = false;
+      audio.crossOrigin = useEqualizer ? 'anonymous' : null;
+      // Se o equalizador não puder ser criado, a rádio toca sem ele.
+      if (useEqualizer && !ensureEqualizerGraph()) audio.crossOrigin = null;
       audio.src = url;
       audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
     }
 
     bindAudioListeners(audio);
 
-    const savedEqualizer = JSON.parse(localStorage.getItem('radio-equalizer') || 'null');
-    if (savedEqualizer) {
-      eqEnabled.checked = Boolean(savedEqualizer.enabled);
-      eqPreset.value = savedEqualizer.preset || 'flat';
-      applyEqualizer(savedEqualizer.values || EQ_PRESETS.flat);
-    }
+    // O equalizador já começa ligado; restaura só o preset ou as bandas salvas.
+    (function restoreEqualizer() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('radio-equalizer') || 'null'); } catch (error) { saved = null; }
+      if (saved && EQ_PRESETS[saved.preset]) {
+        eqPreset.value = saved.preset;
+        applyEqualizer(EQ_PRESETS[saved.preset]);
+        return;
+      }
+      const values = Array.isArray(saved?.values) ? saved.values.map(Number) : null;
+      if (values && values.length === EQ_BANDS.length && values.every(Number.isFinite)) {
+        applyEqualizer(values.map((value) => Math.max(-12, Math.min(12, value))));
+        matchPresetToSliders();
+        return;
+      }
+      eqPreset.value = 'flat';
+      applyEqualizer(EQ_PRESETS.flat);
+    })();
+
     function setEqualizerPanelOpen(open) {
       eqPanel.classList.toggle('open', open);
       eqToggle.setAttribute('aria-expanded', String(open));
@@ -2639,7 +2641,6 @@
     eqToggle.addEventListener('click', () => setEqualizerPanelOpen(!eqPanel.classList.contains('open')));
     eqHeaderToggle.addEventListener('click', () => setEqualizerPanelOpen(!eqPanel.classList.contains('open')));
     eqClose.addEventListener('click', () => setEqualizerPanelOpen(false));
-    eqEnabled.addEventListener('change', toggleEqualizer);
     eqPreset.addEventListener('change', () => {
       if (EQ_PRESETS[eqPreset.value]) applyEqualizer(EQ_PRESETS[eqPreset.value]);
       persistEqualizer();
