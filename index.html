@@ -2541,7 +2541,13 @@
     }
 
     function toggleEqualizer() {
-      if (eqEnabled.checked && !ensureEqualizerGraph()) return;
+      // Define o modo CORS antes de criar a fonte Web Audio. Fazer isso depois
+      // deixa algumas rádios sem áudio quando o equalizador é ativado.
+      audio.crossOrigin = eqEnabled.checked ? 'anonymous' : null;
+      if (eqEnabled.checked && !ensureEqualizerGraph()) {
+        audio.crossOrigin = null;
+        return;
+      }
       resumeAudioContext();
       persistEqualizer();
     }
@@ -2556,6 +2562,7 @@
       try { audio.pause(); } catch (error) { /* ignora */ }
       audio = new Audio();
       audio.preload = 'none';
+      audio.crossOrigin = null;
       audio.volume = Number(volumeInput.value);
       bindAudioListeners(audio);
       eqGraphReady = false;
@@ -2586,12 +2593,13 @@
     }
 
     function startStation(url) {
+      // O crossOrigin precisa ser definido antes do grafo Web Audio e antes do
+      // carregamento do stream; caso contrário, o navegador pode silenciar a rádio.
+      audio.crossOrigin = eqEnabled.checked ? 'anonymous' : null;
       if (eqEnabled.checked && !ensureEqualizerGraph()) {
         setState('Equalizador indisponível neste aparelho', { paused: true });
         return;
       }
-      // crossOrigin só é exigido quando o áudio passa pelo equalizador
-      audio.crossOrigin = eqEnabled.checked ? 'anonymous' : null;
       audio.src = url;
       audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
     }
