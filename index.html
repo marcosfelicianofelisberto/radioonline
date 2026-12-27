@@ -743,6 +743,11 @@
     .station[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
     .station[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
     .station[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
+    .station[data-cover="cover-5"] { background-image: url('./covers/radio-colorida.jpg'); }
+    .station[data-cover="cover-6"] { background-image: url('./covers/radio-neon.jpg'); }
+    .station[data-cover="cover-7"] { background-image: url('./covers/radio-por-do-sol.jpg'); }
+    .station[data-cover="cover-8"] { background-image: url('./covers/radio-ondas-neon.jpg'); }
+    .station[data-cover="cover-9"] { background-image: url('./covers/radio-estrada.jpg'); }
 
     .stations {
       display: grid;
@@ -1337,6 +1342,11 @@
     .radio-screen-art[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
     .radio-screen-art[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
     .radio-screen-art[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
+    .radio-screen-art[data-cover="cover-5"] { background-image: url('./covers/radio-colorida.jpg'); }
+    .radio-screen-art[data-cover="cover-6"] { background-image: url('./covers/radio-neon.jpg'); }
+    .radio-screen-art[data-cover="cover-7"] { background-image: url('./covers/radio-por-do-sol.jpg'); }
+    .radio-screen-art[data-cover="cover-8"] { background-image: url('./covers/radio-ondas-neon.jpg'); }
+    .radio-screen-art[data-cover="cover-9"] { background-image: url('./covers/radio-estrada.jpg'); }
 
     .radio-screen-art::before,
     .radio-screen-art::after {
@@ -2617,12 +2627,17 @@
 
     updateThemeColor();
 
-    // Monta os cartões das estações a partir da lista
+    // Monta os cartões das estações a partir da lista.
+    // O rodízio usa dez capas e evita repetir a mesma capa em cartões consecutivos.
+    let previousCoverIndex = -1;
     STATIONS.forEach((station, index) => {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'station glass';
-      const coverIndex = [...station.slug].reduce((total, character) => total + character.charCodeAt(0), 0) % 5;
+      const coverSeed = [...station.slug].reduce((total, character) => total + character.charCodeAt(0), 0);
+      let coverIndex = coverSeed % 10;
+      if (coverIndex === previousCoverIndex) coverIndex = (coverIndex + 1) % 10;
+      previousCoverIndex = coverIndex;
       card.dataset.cover = `cover-${coverIndex}`;
       station.coverKey = card.dataset.cover;
       card.style.setProperty('--c1', station.c1);
