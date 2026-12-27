@@ -371,14 +371,13 @@
       gap: 14px;
       padding: 10px 16px 10px 10px;
       border-radius: 999px;
-      background: var(--glass-strong);
+      background: rgba(8, 8, 14, .24);
       border: 1px solid color-mix(in srgb, var(--c1) 58%, var(--glass-border));
       max-width: 340px;
       overflow: hidden;
-      background-position: center;
-      background-size: cover;
-      background-repeat: no-repeat;
       isolation: isolate;
+      backdrop-filter: blur(8px) saturate(140%);
+      -webkit-backdrop-filter: blur(8px) saturate(140%);
       box-shadow:
         0 0 0 5px color-mix(in srgb, var(--c2) 12%, transparent),
         0 0 20px color-mix(in srgb, var(--c1) 42%, transparent),
@@ -390,7 +389,7 @@
       position: absolute;
       inset: 0;
       z-index: 0;
-      background: linear-gradient(90deg, rgba(8, 8, 14, .78), rgba(8, 8, 14, .4));
+      background: rgba(8, 8, 14, .18);
     }
 
     .now-card[data-cover]::after {
@@ -404,17 +403,6 @@
       pointer-events: none;
       animation: nowCardGlow 5s ease-in-out infinite alternate;
     }
-
-    .now-card[data-cover="cover-0"] { background-image: url('./covers/acdc-web.jpg'); }
-    .now-card[data-cover="cover-1"] { background-image: url('./covers/awesome-80s-web.jpg'); }
-    .now-card[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
-    .now-card[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
-    .now-card[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
-    .now-card[data-cover="cover-5"] { background-image: url('./covers/radio-colorida.jpg'); }
-    .now-card[data-cover="cover-6"] { background-image: url('./covers/radio-neon.jpg'); }
-    .now-card[data-cover="cover-7"] { background-image: url('./covers/radio-por-do-sol.jpg'); }
-    .now-card[data-cover="cover-8"] { background-image: url('./covers/radio-ondas-neon.jpg'); }
-    .now-card[data-cover="cover-9"] { background-image: url('./covers/radio-estrada.jpg'); }
 
     .now-card > * {
       position: relative;
