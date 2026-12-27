@@ -115,6 +115,34 @@
       100% { transform: translate(-4vmax, 8vmax) scale(0.95); }
     }
 
+    .home-particles {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: .62;
+    }
+
+    .home-particles span {
+      position: absolute;
+      left: var(--px);
+      top: var(--py);
+      width: var(--ps);
+      height: var(--ps);
+      border-radius: 50%;
+      background: var(--pc);
+      box-shadow: 0 0 10px var(--pc), 0 0 22px color-mix(in srgb, var(--pc) 62%, transparent);
+      animation: homeParticleFloat var(--pd) ease-in-out var(--pdelay) infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    @keyframes homeParticleFloat {
+      0% { opacity: .2; transform: translate(0, 0) scale(.7); }
+      45% { opacity: .85; }
+      100% { opacity: .28; transform: translate(var(--dx), var(--dy)) scale(1.18); }
+    }
+
     .container {
       max-width: 1080px;
       margin: 0 auto;
@@ -1870,11 +1898,27 @@
         animation: none !important;
         transition: none !important;
       }
+
+      .home-particles { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="home-particles" aria-hidden="true">
+    <span style="--px:8%;--py:18%;--ps:3px;--pc:#fff;--pd:11s;--pdelay:-2s;--dx:42px;--dy:28px"></span>
+    <span style="--px:18%;--py:76%;--ps:2px;--pc:#ff9db0;--pd:15s;--pdelay:-8s;--dx:-34px;--dy:-26px"></span>
+    <span style="--px:31%;--py:12%;--ps:2px;--pc:#fff;--pd:9s;--pdelay:-4s;--dx:28px;--dy:46px"></span>
+    <span style="--px:43%;--py:36%;--ps:4px;--pc:#d8b4fe;--pd:18s;--pdelay:-13s;--dx:-48px;--dy:32px"></span>
+    <span style="--px:58%;--py:82%;--ps:2px;--pc:#fff;--pd:13s;--pdelay:-6s;--dx:38px;--dy:-44px"></span>
+    <span style="--px:69%;--py:22%;--ps:3px;--pc:#ff9db0;--pd:16s;--pdelay:-10s;--dx:-30px;--dy:42px"></span>
+    <span style="--px:82%;--py:48%;--ps:2px;--pc:#fff;--pd:10s;--pdelay:-1s;--dx:48px;--dy:-28px"></span>
+    <span style="--px:94%;--py:75%;--ps:3px;--pc:#d8b4fe;--pd:20s;--pdelay:-15s;--dx:-42px;--dy:-34px"></span>
+    <span style="--px:12%;--py:45%;--ps:2px;--pc:#fff;--pd:14s;--pdelay:-9s;--dx:52px;--dy:-18px"></span>
+    <span style="--px:37%;--py:68%;--ps:3px;--pc:#ff9db0;--pd:12s;--pdelay:-3s;--dx:-36px;--dy:-46px"></span>
+    <span style="--px:63%;--py:55%;--ps:2px;--pc:#fff;--pd:17s;--pdelay:-12s;--dx:30px;--dy:40px"></span>
+    <span style="--px:76%;--py:88%;--ps:4px;--pc:#d8b4fe;--pd:19s;--pdelay:-7s;--dx:-32px;--dy:-38px"></span>
+  </div>
 
   <div class="container">
     <header class="glass">
