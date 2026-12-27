@@ -1452,46 +1452,54 @@
       position: relative;
       z-index: 2;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: center;
-      gap: 5px;
-      width: 76%;
-      height: 44%;
-      padding: 18px;
+      gap: clamp(2px, .45vw, 6px);
+      width: 82%;
+      height: 54%;
+      padding: 18px 22px;
       border: 0;
       border-radius: 0;
       background: transparent;
       backdrop-filter: none;
     }
 
+    .visualizer-column {
+      position: relative;
+      display: block;
+      flex: 1 1 0;
+      min-width: 2px;
+      height: 100%;
+    }
+
     .visualizer-bar {
-      width: 8%;
-      min-height: 12px;
-      height: 68%;
-      border-radius: 999px;
-      background: #fff;
-      box-shadow: 0 0 14px color-mix(in srgb, var(--screen-c1) 65%, transparent);
-      transform: scaleY(.28);
-      transform-origin: center;
-      will-change: transform;
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: var(--bar-height, 4%);
+      min-height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: linear-gradient(to top, #14b8a6 0%, #22d3ee 58%, #8b5cf6 82%, #ec4899 100%);
+      box-shadow: 0 0 10px rgba(34,211,238,.36);
+      transition: height 55ms linear;
+      will-change: height;
     }
 
-    .radio-screen-art.is-playing .visualizer-bar {
-      animation: visualizerWave 1.8s ease-in-out infinite;
-      animation-delay: var(--bar-delay);
+    .visualizer-peak {
+      position: absolute;
+      right: 0;
+      left: 0;
+      top: calc(100% - var(--peak-height, 4%) - 2px);
+      height: 3px;
+      border-radius: 2px;
+      background: #f0abfc;
+      box-shadow: 0 0 7px #c084fc;
+      opacity: .9;
     }
 
-    .radio-screen-art:not(.is-playing) .visualizer-bar {
-      transform: scaleY(.18);
-      animation-play-state: paused;
-    }
-
-    @keyframes visualizerWave {
-      0%, 100% { transform: scaleY(.22); }
-      18% { transform: scaleY(.56); }
-      38% { transform: scaleY(.92); }
-      56% { transform: scaleY(.42); }
-      76% { transform: scaleY(.78); }
+    @media (max-width: 520px) {
+      .radio-screen-visualizer { width: 92%; height: 46%; gap: 2px; padding: 12px 8px; }
     }
 
     @keyframes kaleidoscopeDrift {
@@ -1997,15 +2005,7 @@
           <button id="radio-screen-prev" class="radio-screen-nav-button" type="button" aria-label="Rádio anterior">‹</button>
           <button id="radio-screen-next" class="radio-screen-nav-button" type="button" aria-label="Próxima rádio">›</button>
         </div>
-        <div class="radio-screen-visualizer" aria-label="Equalizador acompanhando o áudio">
-          <span class="visualizer-bar" style="--bar-delay: -80ms"></span>
-          <span class="visualizer-bar" style="--bar-delay: -240ms"></span>
-          <span class="visualizer-bar" style="--bar-delay: -420ms"></span>
-          <span class="visualizer-bar" style="--bar-delay: -160ms"></span>
-          <span class="visualizer-bar" style="--bar-delay: -520ms"></span>
-          <span class="visualizer-bar" style="--bar-delay: -300ms"></span>
-          <span class="visualizer-bar" style="--bar-delay: -620ms"></span>
-        </div>
+        <div class="radio-screen-visualizer" aria-label="Espectro de frequências do áudio em tempo real"></div>
       </div>
       <p class="radio-screen-eyebrow">Rádio ao vivo</p>
       <h2 id="radio-screen-title" class="radio-screen-title">Escolha uma rádio</h2>
@@ -2301,7 +2301,12 @@
     const chatInput = document.getElementById('chat-input');
     const floatingComments = document.getElementById('floating-comments');
     const radioScreenArt = document.getElementById('radio-screen-art');
-    const visualizerBars = [...document.querySelectorAll('.visualizer-bar')];
+    const visualizerRoot = document.querySelector('.radio-screen-visualizer');
+    const VISUALIZER_BANDS = 30;
+    visualizerRoot.innerHTML = Array.from({ length: VISUALIZER_BANDS }, () =>
+      '<span class="visualizer-column"><span class="visualizer-bar"></span><span class="visualizer-peak"></span></span>'
+    ).join('');
+    const visualizerColumns = [...visualizerRoot.querySelectorAll('.visualizer-column')];
     const eqPanel = document.getElementById('eq-panel');
     const eqToggle = document.getElementById('eq-toggle');
     const eqHeaderToggle = document.getElementById('eq-header-toggle');
@@ -2486,6 +2491,7 @@
     let eqFilters = [];
     let eqGraphReady = false;
     let eqApplyOnNextStart = false;
+    let graphBypassUrl = null;
 
     EQ_BANDS.forEach((frequency) => {
       const band = document.createElement('label');
@@ -2533,10 +2539,16 @@
           return filter;
         });
         visualizerAnalyser = audioContext.createAnalyser();
-        visualizerAnalyser.fftSize = 64;
+        visualizerAnalyser.fftSize = 2048;
+        visualizerAnalyser.smoothingTimeConstant = 0.68;
+        visualizerAnalyser.minDecibels = -90;
+        visualizerAnalyser.maxDecibels = -18;
         visualizerData = new Uint8Array(visualizerAnalyser.frequencyBinCount);
         audioSource.connect(eqFilters[0]);
         eqFilters.forEach((filter, index) => filter.connect(eqFilters[index + 1] || visualizerAnalyser));
+        eqFilters.forEach((filter, index) => {
+          filter.gain.value = eqEnabled.checked ? Number(eqBands.querySelectorAll('input')[index].value) : 0;
+        });
         visualizerAnalyser.connect(audioContext.destination);
         eqGraphReady = true;
         return true;
@@ -2558,9 +2570,12 @@
         return;
       }
       if (!eqEnabled.checked) eqApplyOnNextStart = false;
+      if (eqGraphReady) eqFilters.forEach((filter, index) => {
+        filter.gain.value = eqEnabled.checked ? Number(eqBands.querySelectorAll('input')[index].value) : 0;
+      });
       // Define o modo CORS antes de criar a fonte Web Audio. Fazer isso depois
       // deixa algumas rádios sem áudio quando o equalizador é ativado.
-      audio.crossOrigin = eqEnabled.checked ? 'anonymous' : null;
+      audio.crossOrigin = (eqEnabled.checked || eqGraphReady) ? 'anonymous' : null;
       if (eqEnabled.checked && !ensureEqualizerGraph()) {
         audio.crossOrigin = null;
         return;
@@ -2584,14 +2599,20 @@
       bindAudioListeners(audio);
       eqGraphReady = false;
       audioContext = null;
+      audioSource = null;
+      visualizerAnalyser = null;
+      visualizerData = null;
       eqFilters = [];
     }
 
     function handleAudioError() {
       if (!audio.src) return;
-      if (eqEnabled.checked && eqGraphReady) {
-        eqEnabled.checked = false;
-        persistEqualizer();
+      if (eqGraphReady) {
+        graphBypassUrl = current?.url || audio.src;
+        if (eqEnabled.checked) {
+          eqEnabled.checked = false;
+          persistEqualizer();
+        }
         rebuildAudioWithoutEqualizer();
         if (current) startStation(current.url);
         return;
@@ -2612,10 +2633,12 @@
     function startStation(url) {
       // O crossOrigin precisa ser definido antes do grafo Web Audio e antes do
       // carregamento do stream; caso contrário, o navegador pode silenciar a rádio.
-      audio.crossOrigin = eqEnabled.checked ? 'anonymous' : null;
-      if (eqEnabled.checked && !ensureEqualizerGraph()) {
-        setState('Equalizador indisponível neste aparelho', { paused: true });
-        return;
+      if (graphBypassUrl && graphBypassUrl !== url) graphBypassUrl = null;
+      if (graphBypassUrl === url) {
+        audio.crossOrigin = null;
+      } else {
+        audio.crossOrigin = 'anonymous';
+        if (!ensureEqualizerGraph()) audio.crossOrigin = null;
       }
       eqApplyOnNextStart = false;
       audio.src = url;
@@ -2931,24 +2954,50 @@
       else stopVisualizer();
     }
 
+    const visualizerPeaks = new Array(VISUALIZER_BANDS).fill(0);
+    const visualizerPeakTimes = new Array(VISUALIZER_BANDS).fill(0);
+    const VISUALIZER_MIN_HZ = 30;
+    const VISUALIZER_MAX_HZ = 18000;
+
     function startVisualizer() {
       if (visualizerFrame) return;
-      const drawVisualizer = () => {
+      const drawVisualizer = (now) => {
         visualizerFrame = requestAnimationFrame(drawVisualizer);
         if (!visualizerAnalyser || !visualizerData) return;
         visualizerAnalyser.getByteFrequencyData(visualizerData);
-        visualizerBars.forEach((bar, index) => {
-          const sample = visualizerData[Math.min(index * 2, visualizerData.length - 1)] || 0;
-          bar.style.height = `${Math.max(14, Math.round(sample / 255 * 88))}%`;
+        const binHz = audioContext.sampleRate / visualizerAnalyser.fftSize;
+        visualizerColumns.forEach((column, index) => {
+          const lowHz = VISUALIZER_MIN_HZ * (VISUALIZER_MAX_HZ / VISUALIZER_MIN_HZ) ** (index / VISUALIZER_BANDS);
+          const highHz = VISUALIZER_MIN_HZ * (VISUALIZER_MAX_HZ / VISUALIZER_MIN_HZ) ** ((index + 1) / VISUALIZER_BANDS);
+          const firstBin = Math.max(1, Math.floor(lowHz / binHz));
+          const lastBin = Math.min(visualizerData.length - 1, Math.max(firstBin, Math.ceil(highHz / binHz)));
+          let total = 0;
+          for (let bin = firstBin; bin <= lastBin; bin++) total += visualizerData[bin];
+          const magnitude = total / (lastBin - firstBin + 1);
+          const normalized = Math.max(0, Math.min(1, (magnitude - 38) / 180));
+          const height = Math.max(3, Math.round(Math.pow(normalized, .78) * 100));
+          const bar = column.firstElementChild;
+          bar.style.setProperty('--bar-height', `${height}%`);
+          if (height >= visualizerPeaks[index]) {
+            visualizerPeaks[index] = height;
+            visualizerPeakTimes[index] = now;
+          } else if (now - visualizerPeakTimes[index] > 850) {
+            visualizerPeaks[index] = Math.max(height, visualizerPeaks[index] - .7);
+          }
+          column.lastElementChild.style.setProperty('--peak-height', `${Math.max(3, visualizerPeaks[index])}%`);
         });
       };
-      drawVisualizer();
+      visualizerFrame = requestAnimationFrame(drawVisualizer);
     }
 
     function stopVisualizer() {
       if (visualizerFrame) cancelAnimationFrame(visualizerFrame);
       visualizerFrame = null;
-      visualizerBars.forEach((bar) => { bar.style.height = ''; });
+      visualizerColumns.forEach((column, index) => {
+        column.firstElementChild.style.setProperty('--bar-height', '3%');
+        visualizerPeaks[index] = 0;
+        column.lastElementChild.style.setProperty('--peak-height', '3%');
+      });
     }
 
     function setRadioScreenOpen(open, { fromHistory = false } = {}) {
