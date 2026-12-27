@@ -2956,6 +2956,7 @@
 
     const visualizerPeaks = new Array(VISUALIZER_BANDS).fill(0);
     const visualizerPeakTimes = new Array(VISUALIZER_BANDS).fill(0);
+    const visualizerBaselines = new Array(VISUALIZER_BANDS).fill(null);
     const VISUALIZER_MIN_HZ = 30;
     const VISUALIZER_MAX_HZ = 18000;
 
@@ -2971,15 +2972,15 @@
           const highHz = VISUALIZER_MIN_HZ * (VISUALIZER_MAX_HZ / VISUALIZER_MIN_HZ) ** ((index + 1) / VISUALIZER_BANDS);
           const firstBin = Math.max(1, Math.floor(lowHz / binHz));
           const lastBin = Math.min(visualizerData.length - 1, Math.max(firstBin, Math.ceil(highHz / binHz)));
-          let total = 0;
-          for (let bin = firstBin; bin <= lastBin; bin++) total += visualizerData[bin];
-          const magnitude = total / (lastBin - firstBin + 1);
-          // A música tem bem mais energia nos graves; compensa a inclinação
-          // para todas as faixas ocuparem a tela de forma equilibrada.
-          const centerHz = Math.sqrt(lowHz * highHz);
-          const tilt = 16 * Math.log2(Math.max(1, centerHz / 60)) / Math.log2(VISUALIZER_MAX_HZ / 60);
-          const normalized = Math.max(0, Math.min(1, (magnitude - 46 + tilt) / 120));
-          const height = Math.max(3, Math.round(Math.pow(normalized, 1.1) * 100));
+          let peak = 0;
+          for (let bin = firstBin; bin <= lastBin; bin++) peak = Math.max(peak, visualizerData[bin]);
+          // Cada banda tem seu próprio nível médio: assim os graves fortes não
+          // "grudam" no topo e as frequências agudas também se mexem.
+          if (visualizerBaselines[index] == null) visualizerBaselines[index] = peak;
+          else visualizerBaselines[index] += (peak - visualizerBaselines[index]) * 0.025;
+          const relative = (peak - visualizerBaselines[index]) / 26;
+          const normalized = Math.max(0, Math.min(1, 0.42 + relative));
+          const height = Math.max(3, Math.round(normalized * 100));
           const bar = column.firstElementChild;
           bar.style.setProperty('--bar-height', `${height}%`);
           if (height >= visualizerPeaks[index]) {
