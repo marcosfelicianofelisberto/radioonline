@@ -297,6 +297,26 @@
       background: linear-gradient(90deg, rgba(8, 8, 14, .84), rgba(8, 8, 14, .58));
     }
 
+    .hero[data-cover]::after {
+      content: '';
+      position: absolute;
+      inset: -42%;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 50%, color-mix(in srgb, var(--c1) 54%, transparent), transparent 24%),
+        radial-gradient(circle at 82% 50%, color-mix(in srgb, var(--c2) 48%, transparent), transparent 26%),
+        radial-gradient(circle at 50% 8%, color-mix(in srgb, var(--c1) 24%, transparent), transparent 30%);
+      filter: blur(30px);
+      opacity: .72;
+      pointer-events: none;
+      animation: heroGlow 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes heroGlow {
+      from { transform: scale(.94) translate3d(-1%, 0, 0); opacity: .54; }
+      to { transform: scale(1.06) translate3d(1%, 1%, 0); opacity: .82; }
+    }
+
     .hero[data-cover="cover-0"] { background-image: url('./covers/acdc-web.jpg'); }
     .hero[data-cover="cover-1"] { background-image: url('./covers/awesome-80s-web.jpg'); }
     .hero[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
