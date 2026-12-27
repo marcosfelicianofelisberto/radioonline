@@ -2974,8 +2974,12 @@
           let total = 0;
           for (let bin = firstBin; bin <= lastBin; bin++) total += visualizerData[bin];
           const magnitude = total / (lastBin - firstBin + 1);
-          const normalized = Math.max(0, Math.min(1, (magnitude - 38) / 180));
-          const height = Math.max(3, Math.round(Math.pow(normalized, .78) * 100));
+          // A música tem bem mais energia nos graves; compensa a inclinação
+          // para todas as faixas ocuparem a tela de forma equilibrada.
+          const centerHz = Math.sqrt(lowHz * highHz);
+          const tilt = 16 * Math.log2(Math.max(1, centerHz / 60)) / Math.log2(VISUALIZER_MAX_HZ / 60);
+          const normalized = Math.max(0, Math.min(1, (magnitude - 46 + tilt) / 120));
+          const height = Math.max(3, Math.round(Math.pow(normalized, 1.1) * 100));
           const bar = column.firstElementChild;
           bar.style.setProperty('--bar-height', `${height}%`);
           if (height >= visualizerPeaks[index]) {
