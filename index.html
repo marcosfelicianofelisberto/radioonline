@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Groove</title>
-  <meta name="theme-color" content="#f3f2f7">
+  <meta name="theme-color" content="#07070b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Groove">
@@ -15,10 +15,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
-    // Começa no tema claro; uma escolha manual anterior continua sendo respeitada.
+    // O Groove usa exclusivamente o tema escuro.
     (function () {
-      const saved = localStorage.getItem('theme');
-      document.documentElement.dataset.theme = saved || 'light';
+      document.documentElement.dataset.theme = 'dark';
     })();
 
     // Impede zoom por pinça/dois dedos, mantendo a rolagem e o swipe normal com um dedo.
@@ -273,14 +272,8 @@
       .brand { gap: 7px; font-size: .95rem; }
     }
 
-    .theme-toggle { flex: 0 0 42px; }
-    .theme-toggle .icon-sun { display: none; }
-    [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
-    [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
-
     /* Destaque compacto: título + tocando agora */
     .hero {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -288,35 +281,6 @@
       margin: 18px 0 8px;
       padding: 18px 22px;
       border-radius: var(--radius);
-      overflow: hidden;
-      background-position: center;
-      background-size: cover;
-      background-repeat: no-repeat;
-      isolation: isolate;
-    }
-
-    .hero[data-cover]::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(90deg, rgba(8, 8, 14, .86), rgba(8, 8, 14, .62));
-    }
-
-    .hero[data-cover="cover-0"] { background-image: url('./covers/acdc-web.jpg'); }
-    .hero[data-cover="cover-1"] { background-image: url('./covers/awesome-80s-web.jpg'); }
-    .hero[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
-    .hero[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
-    .hero[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
-    .hero[data-cover="cover-5"] { background-image: url('./covers/radio-colorida.jpg'); }
-    .hero[data-cover="cover-6"] { background-image: url('./covers/radio-neon.jpg'); }
-    .hero[data-cover="cover-7"] { background-image: url('./covers/radio-por-do-sol.jpg'); }
-    .hero[data-cover="cover-8"] { background-image: url('./covers/radio-ondas-neon.jpg'); }
-    .hero[data-cover="cover-9"] { background-image: url('./covers/radio-estrada.jpg'); }
-
-    .hero > * {
-      position: relative;
-      z-index: 1;
     }
 
     .hero-text {
@@ -370,6 +334,7 @@
     }
 
     .now-card {
+      position: relative;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -377,8 +342,58 @@
       padding: 10px 16px 10px 10px;
       border-radius: 999px;
       background: var(--glass-strong);
-      border: 1px solid var(--glass-border);
+      border: 1px solid color-mix(in srgb, var(--c1) 58%, var(--glass-border));
       max-width: 340px;
+      overflow: hidden;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      isolation: isolate;
+      box-shadow:
+        0 0 0 5px color-mix(in srgb, var(--c2) 12%, transparent),
+        0 0 20px color-mix(in srgb, var(--c1) 42%, transparent),
+        0 14px 34px color-mix(in srgb, var(--c1) 28%, transparent);
+    }
+
+    .now-card[data-cover]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(90deg, rgba(8, 8, 14, .78), rgba(8, 8, 14, .4));
+    }
+
+    .now-card[data-cover]::after {
+      content: '';
+      position: absolute;
+      inset: -45%;
+      z-index: 0;
+      background: radial-gradient(circle at 24% 50%, color-mix(in srgb, var(--c1) 48%, transparent), transparent 25%), radial-gradient(circle at 78% 50%, color-mix(in srgb, var(--c2) 42%, transparent), transparent 28%);
+      filter: blur(16px);
+      opacity: .78;
+      pointer-events: none;
+      animation: nowCardGlow 5s ease-in-out infinite alternate;
+    }
+
+    .now-card[data-cover="cover-0"] { background-image: url('./covers/acdc-web.jpg'); }
+    .now-card[data-cover="cover-1"] { background-image: url('./covers/awesome-80s-web.jpg'); }
+    .now-card[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
+    .now-card[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
+    .now-card[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
+    .now-card[data-cover="cover-5"] { background-image: url('./covers/radio-colorida.jpg'); }
+    .now-card[data-cover="cover-6"] { background-image: url('./covers/radio-neon.jpg'); }
+    .now-card[data-cover="cover-7"] { background-image: url('./covers/radio-por-do-sol.jpg'); }
+    .now-card[data-cover="cover-8"] { background-image: url('./covers/radio-ondas-neon.jpg'); }
+    .now-card[data-cover="cover-9"] { background-image: url('./covers/radio-estrada.jpg'); }
+
+    .now-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes nowCardGlow {
+      from { transform: scale(.96); opacity: .58; }
+      to { transform: scale(1.04); opacity: .88; }
     }
 
     .now-text {
@@ -2003,10 +2018,6 @@
         <button id="eq-header-toggle" class="icon-btn eq-header-toggle" type="button" aria-label="Abrir equalizador profissional" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg><span class="eq-header-label">EQ</span>
         </button>
-        <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Alternar tema claro ou escuro">
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-      </button>
     </header>
 
     <section class="hero glass">
@@ -2397,7 +2408,7 @@
     audio.preload = 'none';
     const root = document.documentElement;
     const player = document.getElementById('player');
-    const hero = document.querySelector('.hero');
+    const nowCard = document.querySelector('.now-card');
     const nowLabel = document.getElementById('now-label');
     const nowName = document.getElementById('now-name');
     const nowPlaying = document.getElementById('now-playing');
@@ -2454,7 +2465,6 @@
     const stationSearchInput = document.getElementById('station-search-input');
     const stationSearchClear = document.getElementById('station-search-clear');
     const stationEmpty = document.getElementById('station-empty');
-    const themeToggle = document.getElementById('theme-toggle');
 
     let current = null;
     let radioScreenHistoryEntry = false;
@@ -2814,21 +2824,6 @@
     STATIONS.forEach((station) => { station.slug = stationSlug(station); });
 
     document.getElementById('station-count').textContent = `${STATIONS.length} rádios ao vivo`;
-
-    // Tema claro/escuro
-    function updateThemeColor() {
-      const isDark = root.dataset.theme === 'dark';
-      document.querySelector('meta[name="theme-color"]').content = isDark ? '#07070b' : '#f3f2f7';
-    }
-
-    themeToggle.addEventListener('click', () => {
-      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = next;
-      localStorage.setItem('theme', next);
-      updateThemeColor();
-    });
-
-    updateThemeColor();
 
     // Monta os cartões das estações a partir da lista.
     // O rodízio usa dez capas e evita repetir a mesma capa em cartões consecutivos.
@@ -3444,7 +3439,7 @@
       player.classList.add('visible');
       nowLabel.textContent = 'Tocando agora';
       nowName.textContent = displayStationName(station.name);
-      hero.dataset.cover = station.coverKey || 'cover-0';
+      nowCard.dataset.cover = station.coverKey || 'cover-0';
       nowPlaying.textContent = displayStationName(station.name);
       updateRadioScreen(station);
       setRadioScreenOpen(true);
