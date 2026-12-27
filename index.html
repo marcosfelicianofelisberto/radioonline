@@ -1938,7 +1938,7 @@
       <input id="station-search-input" type="search" autocomplete="off" placeholder="Pesquisar rádio, gênero ou país" aria-label="Pesquisar rádio, gênero ou país">
       <button id="station-search-clear" class="station-search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button>
     </label>
-    <div class="section-title">Rádios disponíveis <small id="station-count"></small></div>
+    <div class="section-title">Rádios disponíveis <small id="station-count" aria-live="polite"></small></div>
     <div class="genre-carousel" aria-label="Escolha um estilo musical">
       <button id="genre-prev" class="genre-carousel-button" type="button" aria-label="Gêneros anteriores">‹</button>
       <div class="filters" id="genre-filters" role="tablist" aria-label="Filtrar por gênero">
@@ -2791,6 +2791,11 @@
     // Pesquisa e filtro por gênero
     let genreFilter = 'all';
     let stationSearch = '';
+    let stationSearchWasActive = false;
+
+    function scrollToStationResults() {
+      document.getElementById('stations').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     function stationGenre(station) {
       return station.category || 'rock';
@@ -2837,11 +2842,24 @@
       stationSearch = stationSearchInput.value;
       stationSearchClear.hidden = !stationSearch;
       applyFilters();
+      const searchIsActive = stationSearch.trim().length > 0;
+      if (searchIsActive && !stationSearchWasActive) {
+        window.setTimeout(scrollToStationResults, 80);
+      }
+      stationSearchWasActive = searchIsActive;
+    });
+
+    stationSearchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && stationSearch.trim()) {
+        event.preventDefault();
+        scrollToStationResults();
+      }
     });
 
     stationSearchClear.addEventListener('click', () => {
       stationSearchInput.value = '';
       stationSearch = '';
+      stationSearchWasActive = false;
       stationSearchClear.hidden = true;
       stationSearchInput.focus();
       applyFilters();
