@@ -1341,10 +1341,16 @@
       border-radius: 28px;
       touch-action: pan-y;
       border: 1px solid color-mix(in srgb, var(--screen-c1) 58%, var(--screen-c2));
+      outline: 1px solid color-mix(in srgb, var(--screen-c1) 52%, var(--screen-c2));
+      outline-offset: 5px;
       background: radial-gradient(circle at center, var(--bg) 0 10%, transparent 11%),
         repeating-radial-gradient(circle at center, rgba(255,255,255,.18) 0 2px, transparent 3px 12px),
         linear-gradient(135deg, var(--screen-c1), var(--screen-c2));
-      box-shadow: 0 18px 45px color-mix(in srgb, var(--screen-c1) 35%, transparent), inset 0 0 35px rgba(255,255,255,.12);
+      box-shadow:
+        0 0 0 9px color-mix(in srgb, var(--screen-c2) 10%, transparent),
+        0 0 22px color-mix(in srgb, var(--screen-c1) 38%, transparent),
+        0 18px 45px color-mix(in srgb, var(--screen-c1) 35%, transparent),
+        inset 0 0 35px rgba(255,255,255,.12);
     }
 
     .radio-screen-art[data-cover] {
