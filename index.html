@@ -312,6 +312,25 @@
       animation: heroGlow 8s ease-in-out infinite alternate;
     }
 
+    body.is-playing .hero[data-cover] {
+      border-color: color-mix(in srgb, var(--c1) 62%, var(--c2));
+      box-shadow:
+        0 0 0 5px color-mix(in srgb, var(--c2) 12%, transparent),
+        0 0 28px color-mix(in srgb, var(--c1) 38%, transparent),
+        0 0 72px color-mix(in srgb, var(--c2) 24%, transparent);
+      animation: heroPlayingGlow 3.2s ease-in-out infinite alternate;
+    }
+
+    body.is-playing .hero[data-cover]::after {
+      opacity: .94;
+      animation-duration: 3.2s;
+    }
+
+    @keyframes heroPlayingGlow {
+      from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c2) 10%, transparent), 0 0 22px color-mix(in srgb, var(--c1) 30%, transparent), 0 0 54px color-mix(in srgb, var(--c2) 18%, transparent); }
+      to { box-shadow: 0 0 0 6px color-mix(in srgb, var(--c2) 16%, transparent), 0 0 38px color-mix(in srgb, var(--c1) 48%, transparent), 0 0 88px color-mix(in srgb, var(--c2) 30%, transparent); }
+    }
+
     @keyframes heroGlow {
       from { transform: scale(.94) translate3d(-1%, 0, 0); opacity: .54; }
       to { transform: scale(1.06) translate3d(1%, 1%, 0); opacity: .82; }
