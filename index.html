@@ -1726,58 +1726,6 @@
 
     .eq-actions { margin-top: 16px; }
 
-    .eq-options-art {
-      display: block;
-      width: 100%;
-      max-height: 118px;
-      margin: 14px 0 12px;
-      object-fit: cover;
-      border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--glass-border));
-      border-radius: 16px;
-      box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 18%, transparent);
-    }
-
-    .eq-style-switcher {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .eq-style-button {
-      flex: 1;
-      border: 1px solid var(--glass-border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      background: var(--glass-strong);
-      color: var(--muted);
-      font: inherit;
-      font-size: .78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .eq-style-button.active {
-      border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 18%, var(--glass-strong));
-      color: var(--text);
-      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 24%, transparent);
-    }
-
-    .eq-panel[data-eq-style="analog"] .eq-band input {
-      accent-color: #f59e0b;
-      filter: sepia(.35) saturate(1.35);
-    }
-
-    .eq-panel[data-eq-style="analog"] .eq-band output,
-    .eq-panel[data-eq-style="analog"] .eq-scale {
-      color: #fbbf24;
-    }
-
-    .eq-panel[data-eq-style="analog"] .eq-options-art {
-      border-color: rgba(245, 158, 11, .55);
-      box-shadow: 0 10px 24px rgba(245, 158, 11, .2);
-    }
-
     .eq-select {
       flex: 1;
       min-width: 0;
@@ -2096,11 +2044,6 @@
       <label class="eq-switch"><input id="eq-enabled" type="checkbox"> Ativo</label>
       <button id="eq-reset" class="eq-reset" type="button">Resetar</button>
     </div>
-    <img class="eq-options-art" src="./equalizer-options.png" alt="Opções de equalizador analógico e digital">
-    <div class="eq-style-switcher" role="group" aria-label="Estilo visual do equalizador">
-      <button class="eq-style-button active" type="button" data-eq-style="digital">Digital</button>
-      <button class="eq-style-button" type="button" data-eq-style="analog">Analógico</button>
-    </div>
     <div id="eq-bands" class="eq-bands"></div>
     <div class="eq-scale"><span>−12 dB</span><span>0 dB</span><span>+12 dB</span></div>
   </section>
@@ -2367,7 +2310,6 @@
     const eqPreset = document.getElementById('eq-preset');
     const eqReset = document.getElementById('eq-reset');
     const eqBands = document.getElementById('eq-bands');
-    const eqStyleButtons = [...document.querySelectorAll('.eq-style-button')];
     const stationsEl = document.getElementById('stations');
     const genreFilters = document.getElementById('genre-filters');
     const genrePrev = document.getElementById('genre-prev');
@@ -2697,17 +2639,6 @@
     eqToggle.addEventListener('click', () => setEqualizerPanelOpen(!eqPanel.classList.contains('open')));
     eqHeaderToggle.addEventListener('click', () => setEqualizerPanelOpen(!eqPanel.classList.contains('open')));
     eqClose.addEventListener('click', () => setEqualizerPanelOpen(false));
-    const savedEqStyle = localStorage.getItem('radio-equalizer-style') || 'digital';
-    eqPanel.dataset.eqStyle = savedEqStyle;
-    eqStyleButtons.forEach((button) => {
-      button.classList.toggle('active', button.dataset.eqStyle === savedEqStyle);
-      button.addEventListener('click', () => {
-        const style = button.dataset.eqStyle;
-        eqPanel.dataset.eqStyle = style;
-        eqStyleButtons.forEach((item) => item.classList.toggle('active', item === button));
-        localStorage.setItem('radio-equalizer-style', style);
-      });
-    });
     eqEnabled.addEventListener('change', toggleEqualizer);
     eqPreset.addEventListener('change', () => {
       if (EQ_PRESETS[eqPreset.value]) applyEqualizer(EQ_PRESETS[eqPreset.value]);
