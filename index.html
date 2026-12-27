@@ -2479,6 +2479,7 @@
     let visualizerFrame = null;
     let eqFilters = [];
     let eqGraphReady = false;
+    let eqApplyOnNextStart = false;
 
     EQ_BANDS.forEach((frequency) => {
       const band = document.createElement('label');
@@ -2541,6 +2542,16 @@
     }
 
     function toggleEqualizer() {
+      // Não reconfigura um stream ao vivo: alguns servidores derrubam o áudio
+      // quando o elemento já em reprodução passa a ser usado pelo Web Audio.
+      // O equalizador será aplicado no próximo início/troca de rádio.
+      if (eqEnabled.checked && !audio.paused && audio.src && !eqGraphReady) {
+        eqApplyOnNextStart = true;
+        persistEqualizer();
+        setState('Equalizador preparado para a próxima rádio', { live: true });
+        return;
+      }
+      if (!eqEnabled.checked) eqApplyOnNextStart = false;
       // Define o modo CORS antes de criar a fonte Web Audio. Fazer isso depois
       // deixa algumas rádios sem áudio quando o equalizador é ativado.
       audio.crossOrigin = eqEnabled.checked ? 'anonymous' : null;
@@ -2600,6 +2611,7 @@
         setState('Equalizador indisponível neste aparelho', { paused: true });
         return;
       }
+      eqApplyOnNextStart = false;
       audio.src = url;
       audio.play().catch(() => setState('Não foi possível tocar neste aparelho', { paused: true }));
     }
