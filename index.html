@@ -389,6 +389,51 @@
       margin: 22px 4px 10px;
     }
 
+    .station-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 12px;
+      padding: 11px 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      background: var(--glass-strong);
+      color: var(--muted);
+    }
+
+    .station-search svg { flex: 0 0 18px; width: 18px; height: 18px; }
+
+    .station-search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .station-search input::placeholder { color: var(--muted); }
+
+    .station-search-clear {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--glass);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .station-empty {
+      padding: 32px 16px;
+      color: var(--muted);
+      text-align: center;
+    }
+
     .section-title small {
       font-family: 'Inter', sans-serif;
       font-size: 0.85rem;
@@ -761,7 +806,8 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 28px;
-      min-height: 150px;
+      height: 230px;
+      min-height: 230px;
       padding: 20px;
       border-radius: var(--radius);
       color: inherit;
@@ -904,6 +950,11 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.15;
+      min-height: 2.3em;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
     }
 
     .station-genre-sm {
@@ -921,6 +972,10 @@
       color: var(--muted);
       font-size: 0.85rem;
       margin-top: 2px;
+      min-height: 1.25em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .station-likes {
@@ -1802,7 +1857,8 @@
       }
 
       .station {
-        min-height: 150px;
+        height: 210px;
+        min-height: 210px;
         padding: 16px;
         gap: 20px;
       }
@@ -1877,6 +1933,11 @@
       </div>
     </section>
 
+    <label class="station-search" for="station-search-input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+      <input id="station-search-input" type="search" autocomplete="off" placeholder="Pesquisar rádio, gênero ou país" aria-label="Pesquisar rádio, gênero ou país">
+      <button id="station-search-clear" class="station-search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button>
+    </label>
     <div class="section-title">Rádios disponíveis <small id="station-count"></small></div>
     <div class="genre-carousel" aria-label="Escolha um estilo musical">
       <button id="genre-prev" class="genre-carousel-button" type="button" aria-label="Gêneros anteriores">‹</button>
@@ -1905,6 +1966,7 @@
       <button id="genre-next" class="genre-carousel-button" type="button" aria-label="Próximos gêneros">›</button>
     </div>
     <main id="stations" class="stations"></main>
+    <div id="station-empty" class="station-empty" hidden>Nenhuma rádio encontrada para essa pesquisa.</div>
 
     <footer>Obrigado por ouvir comigo.</footer>
   </div>
@@ -2293,6 +2355,9 @@
     const genreFilters = document.getElementById('genre-filters');
     const genrePrev = document.getElementById('genre-prev');
     const genreNext = document.getElementById('genre-next');
+    const stationSearchInput = document.getElementById('station-search-input');
+    const stationSearchClear = document.getElementById('station-search-clear');
+    const stationEmpty = document.getElementById('station-empty');
     const themeToggle = document.getElementById('theme-toggle');
 
     let current = null;
@@ -2723,8 +2788,9 @@
       stationsEl.appendChild(card);
     });
 
-    // Filtro por gênero
+    // Pesquisa e filtro por gênero
     let genreFilter = 'all';
+    let stationSearch = '';
 
     function stationGenre(station) {
       return station.category || 'rock';
@@ -2734,6 +2800,7 @@
       const topMode = genreFilter === 'top';
       const ranking = topMode ? getTopStations() : [];
       const rankBySlug = new Map(ranking.map((station, index) => [station.slug, index + 1]));
+      const normalizedSearch = stationSearch.trim().toLocaleLowerCase('pt-BR');
       // No ranking os cartões ficam na ordem das mais tocadas; nos outros modos, A-Z
       (topMode ? ranking : STATIONS).forEach((station) => stationsEl.appendChild(station.card));
       let visibleCount = 0;
@@ -2744,7 +2811,9 @@
           || (genreFilter === 'favorites' && station.liked)
           || stationGenre(station) === genreFilter
           || ranked;
-        station.card.hidden = !genreMatches;
+        const searchText = [station.name, station.genre, station.source, station.region].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR');
+        const searchMatches = !normalizedSearch || searchText.includes(normalizedSearch);
+        station.card.hidden = !(genreMatches && searchMatches);
         station.card.classList.toggle('is-ranked', ranked);
         if (ranked) {
           const badge = station.card.querySelector('.station-rank');
@@ -2760,8 +2829,23 @@
       document.getElementById('station-count').textContent = topMode
         ? `Top ${Math.min(TOP_LIMIT, ranking.length)}`
         : `${visibleCount} rádios ao vivo`;
+      stationEmpty.hidden = visibleCount > 0;
       if (current) updateRadioNavigationLabels();
     }
+
+    stationSearchInput.addEventListener('input', () => {
+      stationSearch = stationSearchInput.value;
+      stationSearchClear.hidden = !stationSearch;
+      applyFilters();
+    });
+
+    stationSearchClear.addEventListener('click', () => {
+      stationSearchInput.value = '';
+      stationSearch = '';
+      stationSearchClear.hidden = true;
+      stationSearchInput.focus();
+      applyFilters();
+    });
 
     function updateGenreCarouselControls() {
       // A roda 3D é circular: as duas setas permanecem disponíveis em qualquer posição.
