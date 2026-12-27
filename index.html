@@ -118,10 +118,27 @@
     .home-particles {
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: 0;
       overflow: hidden;
       pointer-events: none;
-      opacity: .62;
+      opacity: .78;
+      mix-blend-mode: screen;
+    }
+
+    .home-particles::before {
+      content: '';
+      position: absolute;
+      inset: -28% -18%;
+      background: linear-gradient(112deg, transparent 30%, color-mix(in srgb, #8b5cf6 12%, transparent) 42%, color-mix(in srgb, #f0abfc 20%, transparent) 50%, color-mix(in srgb, #22d3ee 11%, transparent) 56%, transparent 69%);
+      filter: blur(28px);
+      opacity: .72;
+      transform: rotate(-9deg);
+      animation: galaxyDrift 30s ease-in-out infinite alternate;
+    }
+
+    @keyframes galaxyDrift {
+      0% { transform: rotate(-9deg) translate(-3%, -2%) scale(1); }
+      100% { transform: rotate(-9deg) translate(3%, 2%) scale(1.08); }
     }
 
     .home-particles span {
@@ -144,6 +161,8 @@
     }
 
     .container {
+      position: relative;
+      z-index: 1;
       max-width: 1080px;
       margin: 0 auto;
       padding: 0 20px;
@@ -1918,6 +1937,29 @@
     <span style="--px:37%;--py:68%;--ps:3px;--pc:#ff9db0;--pd:12s;--pdelay:-3s;--dx:-36px;--dy:-46px"></span>
     <span style="--px:63%;--py:55%;--ps:2px;--pc:#fff;--pd:17s;--pdelay:-12s;--dx:30px;--dy:40px"></span>
     <span style="--px:76%;--py:88%;--ps:4px;--pc:#d8b4fe;--pd:19s;--pdelay:-7s;--dx:-32px;--dy:-38px"></span>
+    <span style="--px:4%;--py:8%;--ps:1px;--pc:#fff;--pd:8s;--pdelay:-5s;--dx:24px;--dy:34px"></span>
+    <span style="--px:14%;--py:28%;--ps:2px;--pc:#d8b4fe;--pd:18s;--pdelay:-11s;--dx:-26px;--dy:30px"></span>
+    <span style="--px:24%;--py:92%;--ps:1px;--pc:#fff;--pd:10s;--pdelay:-2s;--dx:32px;--dy:-22px"></span>
+    <span style="--px:28%;--py:51%;--ps:2px;--pc:#ff9db0;--pd:14s;--pdelay:-9s;--dx:-22px;--dy:35px"></span>
+    <span style="--px:46%;--py:7%;--ps:1px;--pc:#fff;--pd:12s;--pdelay:-4s;--dx:35px;--dy:20px"></span>
+    <span style="--px:52%;--py:26%;--ps:2px;--pc:#d8b4fe;--pd:16s;--pdelay:-14s;--dx:-32px;--dy:-28px"></span>
+    <span style="--px:57%;--py:63%;--ps:1px;--pc:#fff;--pd:9s;--pdelay:-1s;--dx:26px;--dy:33px"></span>
+    <span style="--px:67%;--py:7%;--ps:2px;--pc:#ff9db0;--pd:15s;--pdelay:-6s;--dx:-38px;--dy:25px"></span>
+    <span style="--px:73%;--py:34%;--ps:1px;--pc:#fff;--pd:11s;--pdelay:-10s;--dx:28px;--dy:-34px"></span>
+    <span style="--px:86%;--py:16%;--ps:2px;--pc:#d8b4fe;--pd:17s;--pdelay:-3s;--dx:-30px;--dy:30px"></span>
+    <span style="--px:98%;--py:32%;--ps:1px;--pc:#fff;--pd:13s;--pdelay:-8s;--dx:-26px;--dy:-24px"></span>
+    <span style="--px:6%;--py:58%;--ps:2px;--pc:#d8b4fe;--pd:19s;--pdelay:-12s;--dx:34px;--dy:-32px"></span>
+    <span style="--px:21%;--py:39%;--ps:1px;--pc:#fff;--pd:7s;--pdelay:-2s;--dx:-21px;--dy:28px"></span>
+    <span style="--px:34%;--py:84%;--ps:2px;--pc:#ff9db0;--pd:18s;--pdelay:-7s;--dx:25px;--dy:-36px"></span>
+    <span style="--px:41%;--py:21%;--ps:1px;--pc:#fff;--pd:10s;--pdelay:-5s;--dx:-34px;--dy:24px"></span>
+    <span style="--px:49%;--py:94%;--ps:2px;--pc:#d8b4fe;--pd:15s;--pdelay:-13s;--dx:29px;--dy:-27px"></span>
+    <span style="--px:62%;--py:15%;--ps:1px;--pc:#fff;--pd:8s;--pdelay:-4s;--dx:-25px;--dy:31px"></span>
+    <span style="--px:71%;--py:72%;--ps:2px;--pc:#ff9db0;--pd:20s;--pdelay:-9s;--dx:36px;--dy:-20px"></span>
+    <span style="--px:80%;--py:59%;--ps:1px;--pc:#fff;--pd:12s;--pdelay:-1s;--dx:-32px;--dy:35px"></span>
+    <span style="--px:91%;--py:91%;--ps:2px;--pc:#d8b4fe;--pd:16s;--pdelay:-6s;--dx:-28px;--dy:-30px"></span>
+    <span style="--px:96%;--py:6%;--ps:1px;--pc:#fff;--pd:9s;--pdelay:-11s;--dx:22px;--dy:26px"></span>
+    <span style="--px:16%;--py:12%;--ps:1px;--pc:#fff;--pd:13s;--pdelay:-3s;--dx:31px;--dy:-23px"></span>
+    <span style="--px:88%;--py:68%;--ps:1px;--pc:#fff;--pd:11s;--pdelay:-8s;--dx:-24px;--dy:28px"></span>
   </div>
 
   <div class="container">
