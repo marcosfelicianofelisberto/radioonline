@@ -1325,7 +1325,9 @@
     .shop-emote::before { content: ''; position: absolute; width: 82%; height: 82%; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; box-shadow: inset 0 0 18px rgba(255,255,255,.2), 0 0 14px rgba(255,255,255,.16); pointer-events: none; }
     .shop-emote img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; padding: 7px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.32)); }
     .shop-item-name { margin: 7px 0 2px; font-weight: 900; letter-spacing: .04em; }
-    .shop-item-cost { color: #fde68a; font-size: .78rem; }
+    .shop-item-cost { color: #c4b5fd; font-size: .78rem; }
+    .shop-item.is-locked .shop-emote img { filter: grayscale(1) brightness(.42) drop-shadow(0 8px 10px rgba(0,0,0,.32)); }
+    .shop-item.is-locked .shop-emote { border-color: rgba(255,255,255,.16); }
     .shop-rarity { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px; font-size: .62rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
     .shop-rarity-comum { color: #cbd5e1; background: rgba(148,163,184,.16); }
     .shop-rarity-epico { color: #f0abfc; background: rgba(217,70,239,.2); box-shadow: 0 0 10px rgba(217,70,239,.22); }
@@ -2376,14 +2378,14 @@
 
   <section id="coins-shop" class="coins-shop" hidden aria-hidden="true">
     <div class="coins-shop-box" role="dialog" aria-modal="true" aria-labelledby="coins-shop-title">
-      <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar loja de emotes">×</button>
-      <h2 id="coins-shop-title">Talismã do Groove</h2>
-      <p>Desbloqueie emotes colecionáveis e use sua carta como avatar no Groove.</p>
-      <div class="shop-balance">Seu saldo: 🪙 <span id="shop-balance-value">0</span></div>
+      <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar coleção de talismãs">×</button>
+      <h2 id="coins-shop-title">Coleção de Talismãs</h2>
+      <p>Talismãs não estão à venda. Continue ouvindo a rádio para desbloquear cada criatura.</p>
+      <div class="shop-balance">Tempo de música ouvido: <span id="shop-listening-time">00:00:00</span></div>
       <div class="shop-carousel">
-        <button id="shop-prev" class="shop-arrow" type="button" aria-label="Emote anterior">‹</button>
+        <button id="shop-prev" class="shop-arrow" type="button" aria-label="Talismã anterior">‹</button>
         <div id="shop-item" class="shop-item"></div>
-        <button id="shop-next" class="shop-arrow" type="button" aria-label="Próximo emote">›</button>
+        <button id="shop-next" class="shop-arrow" type="button" aria-label="Próximo talismã">›</button>
       </div>
       <p id="shop-message" class="shop-message" aria-live="polite"></p>
     </div>
@@ -2714,7 +2716,7 @@
     const radioCoinsNext = document.getElementById('radio-coins-next');
     const coinsShop = document.getElementById('coins-shop');
     const coinsShopClose = document.getElementById('coins-shop-close');
-    const shopBalanceValue = document.getElementById('shop-balance-value');
+    const shopListeningTime = document.getElementById('shop-listening-time');
     const shopItem = document.getElementById('shop-item');
     const shopMessage = document.getElementById('shop-message');
     const shopPrev = document.getElementById('shop-prev');
@@ -2844,6 +2846,22 @@
       if (Array.isArray(savedEmotes)) ownedEmotes = new Set(savedEmotes);
     } catch (error) { /* usa o emote inicial */ }
     ownedEmotes.add(SHOP_EMOTES[0].avatar);
+    const talismanUnlockMinutes = (index) => index === 0 ? 0 : index === 1 ? 10 : 30 + (index - 2) * 20;
+    function unlockTalismansByListening() {
+      const listeningMinutes = Math.floor(grooveCoins.seconds / 60);
+      let unlockedAny = false;
+      SHOP_EMOTES.forEach((item, index) => {
+        if (listeningMinutes >= talismanUnlockMinutes(index) && !ownedEmotes.has(item.avatar)) {
+          ownedEmotes.add(item.avatar);
+          unlockedAny = true;
+        }
+      });
+      if (unlockedAny) {
+        try { localStorage.setItem('groove-owned-emotes', JSON.stringify([...ownedEmotes])); } catch (error) { /* armazenamento indisponível */ }
+      }
+      return unlockedAny;
+    }
+    unlockTalismansByListening();
     try { localStorage.setItem('groove-owned-emotes', JSON.stringify([...ownedEmotes])); } catch (error) { /* armazenamento indisponível */ }
 
     function formatListeningTime(totalSeconds) {
@@ -2855,12 +2873,15 @@
 
     function renderShop() {
       const item = SHOP_EMOTES[shopIndex];
+      unlockTalismansByListening();
       const owned = ownedEmotes.has(item.avatar);
-      const canBuy = grooveCoins.coins >= item.cost;
-      shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
+      const unlockMinutes = talismanUnlockMinutes(shopIndex);
+      const remainingSeconds = Math.max(0, unlockMinutes * 60 - grooveCoins.seconds);
+      shopListeningTime.textContent = formatListeningTime(grooveCoins.seconds);
       shopItem.dataset.rarity = item.rarity;
-      shopItem.innerHTML = `<div class="shop-character-card"><div class="shop-card-top"><span class="shop-rarity shop-rarity-${item.rarity}">${item.rarityLabel}</span><span class="shop-card-number">CARTA ${String(shopIndex + 1).padStart(2, '0')}</span></div><div class="shop-emote anim-talisman-spin" aria-hidden="true"><img src="${item.image}" alt="${item.name}"></div><div class="shop-item-name">${item.name}</div><div class="shop-item-cost">${item.cost === 0 ? 'Grátis' : `🪙 ${item.cost.toLocaleString('pt-BR')} moedas`}</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'buy'}" ${!owned && !canBuy ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Usar personagem') : 'Desbloquear carta'}</button></div>`;
-      shopMessage.textContent = owned ? (item.cost === 0 ? 'Primeira carta liberada gratuitamente.' : 'Você já possui este personagem.') : (canBuy ? 'Use suas moedas para desbloquear.' : `Faltam ${item.cost - grooveCoins.coins} moedas.`);
+      shopItem.classList.toggle('is-locked', !owned);
+      shopItem.innerHTML = `<div class="shop-character-card"><div class="shop-card-top"><span class="shop-rarity shop-rarity-${item.rarity}">${item.rarityLabel}</span><span class="shop-card-number">TALISMÃ ${String(shopIndex + 1).padStart(2, '0')}</span></div><div class="shop-emote anim-talisman-spin" aria-hidden="true"><img src="${item.image}" alt="${item.name}"></div><div class="shop-item-name">${item.name}</div><div class="shop-item-cost">${owned ? `Liberado após ${unlockMinutes} min` : `🔒 Libera com ${unlockMinutes} min de música`}</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'locked'}" ${!owned ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Equipar talismã') : 'Continue ouvindo'}</button></div>`;
+      shopMessage.textContent = owned ? (chatAvatar === item.avatar ? 'Talismã liberado e equipado.' : 'Talismã liberado! Você pode equipá-lo no perfil.') : `Faltam ${formatListeningTime(remainingSeconds)} de música para liberar.`;
     }
 
     function openCoinsShop() {
@@ -2891,7 +2912,6 @@
       coinsBadgeValue.title = `${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas`;
       coinsBadge.setAttribute('aria-label', `${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas acumuladas`);
       radioCoinsValue.textContent = compactCoins;
-      shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
       radioCoinsFill.style.width = `${progress}%`;
       radioCoinsNext.textContent = `${formatListeningTime(remaining)} restantes`;
       radioCoinsTime.textContent = grooveCoins.seconds > 0
@@ -2994,6 +3014,7 @@
     window.setInterval(() => {
       if (!current || audio.paused || audio.ended || !document.body.classList.contains('is-playing')) return;
       grooveCoins.seconds += 1;
+      const talismanUnlocked = unlockTalismansByListening();
       const awardedMinutes = Math.floor(grooveCoins.seconds / GROOVE_COIN_INTERVAL);
       if (awardedMinutes > grooveCoins.awardedMinutes) {
         grooveCoins.coins += (awardedMinutes - grooveCoins.awardedMinutes) * GROOVE_COINS_PER_MINUTE;
@@ -3001,6 +3022,10 @@
       }
       saveGrooveCoins();
       renderGrooveCoins();
+      if (talismanUnlocked) {
+        updateAuthUi();
+        if (!coinsShop.hidden) renderShop();
+      }
       if (grooveCoins.seconds % 15 === 0) syncListenerProgress();
     }, 1000);
     renderGrooveCoins();
@@ -3016,14 +3041,7 @@
       const actionButton = event.target.closest('[data-shop-action]');
       if (!actionButton) return;
       const item = SHOP_EMOTES[shopIndex];
-      if (actionButton.dataset.shopAction === 'buy') {
-        if (grooveCoins.coins < item.cost) return;
-        grooveCoins.coins -= item.cost;
-        ownedEmotes.add(item.avatar);
-        localStorage.setItem('groove-owned-emotes', JSON.stringify([...ownedEmotes]));
-        saveGrooveCoins();
-        shopMessage.textContent = `${item.name} desbloqueado!`;
-      }
+      if (actionButton.dataset.shopAction !== 'use' || !ownedEmotes.has(item.avatar)) return;
       chatAvatar = item.avatar;
       localStorage.setItem('radio-online-chat-avatar', chatAvatar);
       updateAuthUi();
