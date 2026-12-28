@@ -2671,7 +2671,7 @@
 
     const GROOVE_COIN_INTERVAL = 60;
     const SHOP_EMOTES = [
-      { avatar: 'hero-pulse', image: 'assets/hero-pulse.png', name: 'PULSE', code: ':pulse:', rarity: 'comum', rarityLabel: 'Comum', cost: 40, animation: 'bounce' },
+      { avatar: 'hero-pulse', image: 'assets/hero-pulse.png', name: 'PULSE', code: ':pulse:', rarity: 'comum', rarityLabel: 'Comum', cost: 0, animation: 'bounce' },
       { avatar: 'hero-beat', image: 'assets/hero-beat.png', name: 'BEAT', code: ':beat:', rarity: 'comum', rarityLabel: 'Comum', cost: 80, animation: 'dance' },
       { avatar: 'hero-spark', image: 'assets/hero-spark.png', name: 'SPARK', code: ':spark:', rarity: 'epico', rarityLabel: 'Épico', cost: 180, animation: 'launch' },
       { avatar: 'hero-orbit', image: 'assets/hero-orbit.png', name: 'ORBIT', code: ':orbit:', rarity: 'epico', rarityLabel: 'Épico', cost: 280, animation: 'orbit' },
@@ -2697,6 +2697,8 @@
       const savedEmotes = JSON.parse(localStorage.getItem('groove-owned-emotes') || '[]');
       if (Array.isArray(savedEmotes)) ownedEmotes = new Set(savedEmotes);
     } catch (error) { /* usa o emote inicial */ }
+    ownedEmotes.add(SHOP_EMOTES[0].avatar);
+    try { localStorage.setItem('groove-owned-emotes', JSON.stringify([...ownedEmotes])); } catch (error) { /* armazenamento indisponível */ }
 
     function formatListeningTime(totalSeconds) {
       const hours = Math.floor(totalSeconds / 3600).toString().padStart(2, '0');
@@ -2711,8 +2713,8 @@
       const canBuy = grooveCoins.coins >= item.cost;
       shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
       shopItem.dataset.rarity = item.rarity;
-      shopItem.innerHTML = `<div class="shop-character-card"><div class="shop-card-top"><span class="shop-rarity shop-rarity-${item.rarity}">${item.rarityLabel}</span><span class="shop-card-number">CARTA ${String(shopIndex + 1).padStart(2, '0')}</span></div><div class="shop-emote anim-${item.animation}" aria-hidden="true"><img src="${item.image}" alt="${item.name}"></div><div class="shop-item-name">${item.name}</div><div class="shop-item-cost">🪙 ${item.cost.toLocaleString('pt-BR')} moedas</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'buy'}" ${!owned && !canBuy ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Usar personagem') : 'Desbloquear carta'}</button></div>`;
-      shopMessage.textContent = owned ? 'Você já possui este emote.' : (canBuy ? 'Use suas moedas para desbloquear.' : `Faltam ${item.cost - grooveCoins.coins} moedas.`);
+      shopItem.innerHTML = `<div class="shop-character-card"><div class="shop-card-top"><span class="shop-rarity shop-rarity-${item.rarity}">${item.rarityLabel}</span><span class="shop-card-number">CARTA ${String(shopIndex + 1).padStart(2, '0')}</span></div><div class="shop-emote anim-${item.animation}" aria-hidden="true"><img src="${item.image}" alt="${item.name}"></div><div class="shop-item-name">${item.name}</div><div class="shop-item-cost">${item.cost === 0 ? 'Grátis' : `🪙 ${item.cost.toLocaleString('pt-BR')} moedas`}</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'buy'}" ${!owned && !canBuy ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Usar personagem') : 'Desbloquear carta'}</button></div>`;
+      shopMessage.textContent = owned ? (item.cost === 0 ? 'Primeira carta liberada gratuitamente.' : 'Você já possui este personagem.') : (canBuy ? 'Use suas moedas para desbloquear.' : `Faltam ${item.cost - grooveCoins.coins} moedas.`);
     }
 
     function openCoinsShop() {
