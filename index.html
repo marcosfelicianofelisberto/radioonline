@@ -1239,6 +1239,21 @@
     .avatar-picker { display: flex; flex-wrap: wrap; gap: 8px; }
     .avatar-option { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: var(--glass); font-size: 1.25rem; cursor: pointer; }
     .avatar-option.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--glass)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
+    .coins-shop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: rgba(4, 5, 12, .72); backdrop-filter: blur(16px); }
+    .coins-shop[hidden] { display: none; }
+    .coins-shop-box { position: relative; width: min(100%, 430px); padding: 24px; border: 1px solid color-mix(in srgb, #facc15 34%, var(--glass-border)); border-radius: 26px; background: linear-gradient(145deg, color-mix(in srgb, #facc15 8%, var(--glass-strong)), var(--glass-strong)); box-shadow: 0 24px 80px rgba(0,0,0,.42); }
+    .coins-shop-box h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; }
+    .coins-shop-box p { color: var(--muted); font-size: .88rem; line-height: 1.45; }
+    .shop-balance { margin: 8px 0 0; color: #fde68a; font-size: .9rem; font-weight: 800; }
+    .shop-carousel { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 9px; margin: 18px 0 12px; }
+    .shop-arrow { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: var(--glass); color: var(--text); font-size: 1.5rem; cursor: pointer; }
+    .shop-item { min-height: 188px; display: grid; place-items: center; padding: 17px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--glass-border)); border-radius: 20px; background: rgba(255,255,255,.045); text-align: center; }
+    .shop-emote { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 28px; background: linear-gradient(145deg, color-mix(in srgb, #facc15 24%, var(--glass)), color-mix(in srgb, var(--accent) 20%, var(--glass))); font-size: 3.3rem; box-shadow: 0 0 28px color-mix(in srgb, #facc15 22%, transparent); }
+    .shop-item-name { margin: 10px 0 2px; font-weight: 850; }
+    .shop-item-cost { color: #fde68a; font-size: .78rem; }
+    .shop-buy { margin-top: 10px; padding: 9px 16px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #f59e0b, #a855f7); color: #fff; font-weight: 800; cursor: pointer; }
+    .shop-buy:disabled { cursor: not-allowed; opacity: .48; }
+    .shop-message { min-height: 20px; margin: 10px 0 0 !important; color: var(--cyan) !important; text-align: center; }
     .auth-dialog {
       position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px;
       background: rgba(0,0,0,.45); backdrop-filter: blur(10px);
@@ -2234,6 +2249,21 @@
     </form>
   </section>
 
+  <section id="coins-shop" class="coins-shop" hidden aria-hidden="true">
+    <div class="coins-shop-box" role="dialog" aria-modal="true" aria-labelledby="coins-shop-title">
+      <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar loja de emotes">×</button>
+      <h2 id="coins-shop-title">Loja de emotes</h2>
+      <p>Compre um emote e use-o como sua foto de perfil no Groove.</p>
+      <div class="shop-balance">Seu saldo: 🪙 <span id="shop-balance-value">0</span></div>
+      <div class="shop-carousel">
+        <button id="shop-prev" class="shop-arrow" type="button" aria-label="Emote anterior">‹</button>
+        <div id="shop-item" class="shop-item"></div>
+        <button id="shop-next" class="shop-arrow" type="button" aria-label="Próximo emote">›</button>
+      </div>
+      <p id="shop-message" class="shop-message" aria-live="polite"></p>
+    </div>
+  </section>
+
   <section id="radio-screen" class="radio-screen" aria-hidden="true" aria-labelledby="radio-screen-title">
     <div id="radio-screen-preview" class="radio-screen-preview" aria-hidden="true">
       <div id="radio-screen-preview-art" class="radio-screen-preview-art"></div>
@@ -2556,6 +2586,13 @@
     const radioCoinsTime = document.getElementById('radio-coins-time');
     const radioCoinsFill = document.getElementById('radio-coins-fill');
     const radioCoinsNext = document.getElementById('radio-coins-next');
+    const coinsShop = document.getElementById('coins-shop');
+    const coinsShopClose = document.getElementById('coins-shop-close');
+    const shopBalanceValue = document.getElementById('shop-balance-value');
+    const shopItem = document.getElementById('shop-item');
+    const shopMessage = document.getElementById('shop-message');
+    const shopPrev = document.getElementById('shop-prev');
+    const shopNext = document.getElementById('shop-next');
     const toggleBtn = document.getElementById('toggle-btn');
     const volumeInput = document.getElementById('volume');
     const radioScreen = document.getElementById('radio-screen');
@@ -2617,15 +2654,32 @@
     let chatLoadToken = 0;
 
     const GROOVE_COIN_INTERVAL = 60;
+    const SHOP_EMOTES = [
+      { avatar: '🎧', name: 'Fone clássico', cost: 0 },
+      { avatar: '🎸', name: 'Guitarra neon', cost: 3 },
+      { avatar: '🔥', name: 'Chama do Groove', cost: 5 },
+      { avatar: '⭐', name: 'Estrela dourada', cost: 8 },
+      { avatar: '😎', name: 'DJ descolado', cost: 10 },
+      { avatar: '💜', name: 'Coração roxo', cost: 12 },
+      { avatar: '🕺', name: 'Dançarino', cost: 15 },
+      { avatar: '💿', name: 'Disco vintage', cost: 20 }
+    ];
     let grooveCoins = (() => {
       try {
         const saved = JSON.parse(localStorage.getItem('groove-coins-state') || 'null');
         const seconds = Number(saved?.seconds) || 0;
-        return { seconds, coins: Math.floor(seconds / GROOVE_COIN_INTERVAL) };
+        const earnedMinutes = Math.floor(seconds / GROOVE_COIN_INTERVAL);
+        return { seconds, coins: Number.isFinite(saved?.coins) ? Number(saved.coins) : earnedMinutes, awardedMinutes: earnedMinutes };
       } catch (error) {
-        return { seconds: 0, coins: 0 };
+        return { seconds: 0, coins: 0, awardedMinutes: 0 };
       }
     })();
+    let ownedEmotes = new Set(['🎧']);
+    let shopIndex = 0;
+    try {
+      const savedEmotes = JSON.parse(localStorage.getItem('groove-owned-emotes') || '["🎧"]');
+      if (Array.isArray(savedEmotes)) ownedEmotes = new Set(savedEmotes);
+    } catch (error) { /* usa o emote inicial */ }
 
     function formatListeningTime(totalSeconds) {
       const hours = Math.floor(totalSeconds / 3600).toString().padStart(2, '0');
@@ -2634,13 +2688,34 @@
       return `${hours}:${minutes}:${seconds}`;
     }
 
+    function renderShop() {
+      const item = SHOP_EMOTES[shopIndex];
+      const owned = ownedEmotes.has(item.avatar);
+      const canBuy = grooveCoins.coins >= item.cost;
+      shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
+      shopItem.innerHTML = `<div><div class="shop-emote" aria-hidden="true">${item.avatar}</div><div class="shop-item-name">${item.name}</div><div class="shop-item-cost">${item.cost === 0 ? 'Grátis' : `${item.cost} moedas`}</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'buy'}" ${!owned && !canBuy ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Usar emote') : 'Comprar'}</button></div>`;
+      shopMessage.textContent = owned ? 'Você já possui este emote.' : (canBuy ? 'Use suas moedas para desbloquear.' : `Faltam ${item.cost - grooveCoins.coins} moedas.`);
+    }
+
+    function openCoinsShop() {
+      coinsShop.hidden = false;
+      coinsShop.setAttribute('aria-hidden', 'false');
+      renderShop();
+    }
+
+    function closeCoinsShop() {
+      coinsShop.hidden = true;
+      coinsShop.setAttribute('aria-hidden', 'true');
+    }
+
     function renderGrooveCoins() {
       const elapsed = grooveCoins.seconds % GROOVE_COIN_INTERVAL;
       const progress = (elapsed / GROOVE_COIN_INTERVAL) * 100;
       const remaining = GROOVE_COIN_INTERVAL - elapsed;
-      const visibleCoins = (grooveCoins.seconds / GROOVE_COIN_INTERVAL).toFixed(1).replace('.', ',');
+      const visibleCoins = (grooveCoins.coins + elapsed / GROOVE_COIN_INTERVAL).toFixed(1).replace('.', ',');
       coinsBadgeValue.textContent = visibleCoins;
       radioCoinsValue.textContent = visibleCoins;
+      shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
       radioCoinsFill.style.width = `${progress}%`;
       radioCoinsNext.textContent = `${formatListeningTime(remaining)} restantes`;
       radioCoinsTime.textContent = grooveCoins.seconds > 0
@@ -2656,11 +2731,38 @@
     window.setInterval(() => {
       if (!current || audio.paused || audio.ended || !document.body.classList.contains('is-playing')) return;
       grooveCoins.seconds += 1;
-      grooveCoins.coins = Math.floor(grooveCoins.seconds / GROOVE_COIN_INTERVAL);
+      const awardedMinutes = Math.floor(grooveCoins.seconds / GROOVE_COIN_INTERVAL);
+      if (awardedMinutes > grooveCoins.awardedMinutes) {
+        grooveCoins.coins += awardedMinutes - grooveCoins.awardedMinutes;
+        grooveCoins.awardedMinutes = awardedMinutes;
+      }
       saveGrooveCoins();
       renderGrooveCoins();
     }, 1000);
     renderGrooveCoins();
+
+    coinsBadge.addEventListener('click', openCoinsShop);
+    coinsShopClose.addEventListener('click', closeCoinsShop);
+    shopPrev.addEventListener('click', () => { shopIndex = (shopIndex - 1 + SHOP_EMOTES.length) % SHOP_EMOTES.length; renderShop(); });
+    shopNext.addEventListener('click', () => { shopIndex = (shopIndex + 1) % SHOP_EMOTES.length; renderShop(); });
+    shopItem.addEventListener('click', (event) => {
+      const actionButton = event.target.closest('[data-shop-action]');
+      if (!actionButton) return;
+      const item = SHOP_EMOTES[shopIndex];
+      if (actionButton.dataset.shopAction === 'buy') {
+        if (grooveCoins.coins < item.cost) return;
+        grooveCoins.coins -= item.cost;
+        ownedEmotes.add(item.avatar);
+        localStorage.setItem('groove-owned-emotes', JSON.stringify([...ownedEmotes]));
+        saveGrooveCoins();
+        shopMessage.textContent = `${item.name} desbloqueado!`;
+      }
+      chatAvatar = item.avatar;
+      localStorage.setItem('radio-online-chat-avatar', chatAvatar);
+      updateAuthUi();
+      renderGrooveCoins();
+      renderShop();
+    });
 
     const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
     const setAuthMessage = (text) => { authMessage.textContent = text; };
@@ -3352,10 +3454,6 @@
       updateRadioScreen(current);
       setRadioScreenOpen(true);
     }
-
-    coinsBadge.addEventListener('click', () => {
-      if (current) openCurrentRadioScreen();
-    });
 
     function updateRadioScreen(station) {
       radioScreenTitle.textContent = displayStationName(station.name);
