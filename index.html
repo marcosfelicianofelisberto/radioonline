@@ -1247,6 +1247,13 @@
     .shop-emote { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 28px; background: linear-gradient(145deg, color-mix(in srgb, #facc15 24%, var(--glass)), color-mix(in srgb, var(--accent) 20%, var(--glass))); font-size: 3.3rem; box-shadow: 0 0 28px color-mix(in srgb, #facc15 22%, transparent); }
     .shop-item-name { margin: 10px 0 2px; font-weight: 850; }
     .shop-item-cost { color: #fde68a; font-size: .78rem; }
+    .shop-rarity { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 999px; font-size: .64rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .shop-rarity-comum { color: #cbd5e1; background: rgba(148,163,184,.16); }
+    .shop-rarity-raro { color: #86efac; background: rgba(34,197,94,.15); }
+    .shop-rarity-lendario { color: #fde68a; background: rgba(245,158,11,.18); box-shadow: 0 0 10px rgba(245,158,11,.2); }
+    .shop-rarity-mitico { color: #f0abfc; background: rgba(217,70,239,.18); box-shadow: 0 0 10px rgba(217,70,239,.22); }
+    .shop-rarity-ultra { color: #67e8f9; background: rgba(6,182,212,.18); box-shadow: 0 0 10px rgba(34,211,238,.22); }
+    .shop-rarity-secreto { color: #f5d0fe; background: linear-gradient(90deg, rgba(244,114,182,.22), rgba(250,204,21,.2), rgba(56,189,248,.22)); box-shadow: 0 0 12px rgba(192,132,252,.25); }
     .shop-buy { margin-top: 10px; padding: 9px 16px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #f59e0b, #a855f7); color: #fff; font-weight: 800; cursor: pointer; }
     .shop-buy:disabled { cursor: not-allowed; opacity: .48; }
     .shop-message { min-height: 20px; margin: 10px 0 0 !important; color: var(--cyan) !important; text-align: center; }
@@ -2629,14 +2636,14 @@
 
     const GROOVE_COIN_INTERVAL = 60;
     const SHOP_EMOTES = [
-      { avatar: '🎧', name: 'Fone clássico', cost: 0 },
-      { avatar: '🎸', name: 'Guitarra neon', cost: 3 },
-      { avatar: '🔥', name: 'Chama do Groove', cost: 5 },
-      { avatar: '⭐', name: 'Estrela dourada', cost: 8 },
-      { avatar: '😎', name: 'DJ descolado', cost: 10 },
-      { avatar: '💜', name: 'Coração roxo', cost: 12 },
-      { avatar: '🕺', name: 'Dançarino', cost: 15 },
-      { avatar: '💿', name: 'Disco vintage', cost: 20 }
+      { avatar: '🎸', name: 'Guitarra Neon', rarity: 'raro', rarityLabel: 'Raro', cost: 40 },
+      { avatar: '🔥', name: 'Fogo nos Olhos', rarity: 'lendario', rarityLabel: 'Lendário', cost: 180 },
+      { avatar: '😺', name: 'Gato Hypado', rarity: 'lendario', rarityLabel: 'Lendário', cost: 300 },
+      { avatar: '😭', name: 'Choro de Ouro', rarity: 'lendario', rarityLabel: 'Lendário', cost: 420 },
+      { avatar: '🐼', name: 'Panda Furioso', rarity: 'mitico', rarityLabel: 'Mítico', cost: 600 },
+      { avatar: '🐸👑', name: 'GG Realeza', rarity: 'ultra', rarityLabel: 'Ultra Raro', cost: 750 },
+      { avatar: '💿', name: 'Disco Holográfico', rarity: 'ultra', rarityLabel: 'Ultra Raro', cost: 850 },
+      { avatar: '🌈✨', name: 'Código Secreto', rarity: 'secreto', rarityLabel: 'Secreto', cost: 1000 }
     ];
     let grooveCoins = (() => {
       try {
@@ -2648,10 +2655,10 @@
         return { seconds: 0, coins: 0, awardedMinutes: 0 };
       }
     })();
-    let ownedEmotes = new Set(['🎧']);
+    let ownedEmotes = new Set();
     let shopIndex = 0;
     try {
-      const savedEmotes = JSON.parse(localStorage.getItem('groove-owned-emotes') || '["🎧"]');
+      const savedEmotes = JSON.parse(localStorage.getItem('groove-owned-emotes') || '[]');
       if (Array.isArray(savedEmotes)) ownedEmotes = new Set(savedEmotes);
     } catch (error) { /* usa o emote inicial */ }
 
@@ -2667,7 +2674,7 @@
       const owned = ownedEmotes.has(item.avatar);
       const canBuy = grooveCoins.coins >= item.cost;
       shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
-      shopItem.innerHTML = `<div><div class="shop-emote" aria-hidden="true">${item.avatar}</div><div class="shop-item-name">${item.name}</div><div class="shop-item-cost">${item.cost === 0 ? 'Grátis' : `${item.cost} moedas`}</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'buy'}" ${!owned && !canBuy ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Usar emote') : 'Comprar'}</button></div>`;
+      shopItem.innerHTML = `<div><div class="shop-emote" aria-hidden="true">${item.avatar}</div><div class="shop-item-name">${item.name}</div><span class="shop-rarity shop-rarity-${item.rarity}">${item.rarityLabel}</span><div class="shop-item-cost">${item.cost.toLocaleString('pt-BR')} moedas</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'buy'}" ${!owned && !canBuy ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Usar emote') : 'Comprar'}</button></div>`;
       shopMessage.textContent = owned ? 'Você já possui este emote.' : (canBuy ? 'Use suas moedas para desbloquear.' : `Faltam ${item.cost - grooveCoins.coins} moedas.`);
     }
 
