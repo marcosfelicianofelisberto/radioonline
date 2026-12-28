@@ -2787,6 +2787,9 @@
     let current = null;
     let radioScreenHistoryEntry = false;
     let coinsShopHistoryEntry = false;
+    let rankingHistoryEntry = false;
+    let authHistoryEntry = false;
+    let equalizerHistoryEntry = false;
     let floatingCommentsTimer = null;
     let floatingChatRows = [];
     let floatingChatIndex = 0;
@@ -3003,6 +3006,10 @@
     }
 
     function openRanking() {
+      if (rankingDialog.hidden) {
+        history.pushState({ grooveRanking: true }, '', `${location.pathname}${location.search}#ranking`);
+        rankingHistoryEntry = true;
+      }
       rankingDialog.hidden = false;
       rankingDialog.setAttribute('aria-hidden', 'false');
       syncListenerProgress();
@@ -3015,9 +3022,16 @@
       }, 20000);
     }
 
-    function closeRanking() {
+    function closeRanking({ fromHistory = false } = {}) {
+      if (rankingDialog.hidden) return;
+      if (rankingHistoryEntry && !fromHistory) {
+        rankingHistoryEntry = false;
+        history.back();
+        return;
+      }
       rankingDialog.hidden = true;
       rankingDialog.setAttribute('aria-hidden', 'true');
+      rankingHistoryEntry = false;
       window.clearInterval(rankingRefreshTimer);
       rankingRows = [];
       rankingList.innerHTML = '<div class="ranking-loading">Carregando ranking...</div>';
@@ -3109,9 +3123,29 @@
       }
       updateAuthUi();
     });
-    const openAuth = () => { authDialog.hidden = false; authDialog.setAttribute('aria-hidden', 'false'); authNickname.value = chatNickname; updateAuthUi(); if (!chatNickname) authNickname.focus(); };
+    const openAuth = () => {
+      if (authDialog.hidden) {
+        history.pushState({ grooveProfile: true }, '', `${location.pathname}${location.search}#perfil`);
+        authHistoryEntry = true;
+      }
+      authDialog.hidden = false;
+      authDialog.setAttribute('aria-hidden', 'false');
+      authNickname.value = chatNickname;
+      updateAuthUi();
+      if (!chatNickname) authNickname.focus();
+    };
     authEditName.addEventListener('click', () => { authNickname.hidden = false; authEditName.hidden = true; authSubmit.hidden = false; authSubmit.textContent = 'Salvar novo nome'; authNickname.focus(); });
-    const closeAuth = () => { authDialog.hidden = true; authDialog.setAttribute('aria-hidden', 'true'); };
+    const closeAuth = ({ fromHistory = false } = {}) => {
+      if (authDialog.hidden) return;
+      if (authHistoryEntry && !fromHistory) {
+        authHistoryEntry = false;
+        history.back();
+        return;
+      }
+      authDialog.hidden = true;
+      authDialog.setAttribute('aria-hidden', 'true');
+      authHistoryEntry = false;
+    };
     function authenticate() {
       const nickname = authNickname.value.trim().replace(/\s+/g, ' ');
       if (nickname.length < 2) { setAuthMessage('Digite um apelido com pelo menos 2 caracteres.'); return; }
@@ -3458,11 +3492,22 @@
       return true;
     }
 
-    function setEqualizerPanelOpen(open) {
-      if (open && !unlockEqualizer()) return;
+    function setEqualizerPanelOpen(open, { fromHistory = false } = {}) {
+      const isOpen = eqPanel.classList.contains('open');
+      if (open && !isOpen) {
+        if (!unlockEqualizer()) return;
+        history.pushState({ grooveEqualizer: true }, '', `${location.pathname}${location.search}#equalizador`);
+        equalizerHistoryEntry = true;
+      }
+      if (!open && isOpen && equalizerHistoryEntry && !fromHistory) {
+        equalizerHistoryEntry = false;
+        history.back();
+        return;
+      }
       eqPanel.classList.toggle('open', open);
       eqToggle.setAttribute('aria-expanded', String(open));
       eqHeaderToggle.setAttribute('aria-expanded', String(open));
+      if (!open) equalizerHistoryEntry = false;
     }
 
     eqToggle.addEventListener('click', () => setEqualizerPanelOpen(!eqPanel.classList.contains('open')));
@@ -4147,8 +4192,20 @@
       if (radioScreen.classList.contains('open') && event.key === 'ArrowRight') navigateRadio(1);
     });
     window.addEventListener('popstate', () => {
+      if (!authDialog.hidden) {
+        closeAuth({ fromHistory: true });
+        return;
+      }
+      if (!rankingDialog.hidden) {
+        closeRanking({ fromHistory: true });
+        return;
+      }
       if (!coinsShop.hidden) {
         closeCoinsShop({ fromHistory: true });
+        return;
+      }
+      if (eqPanel.classList.contains('open')) {
+        setEqualizerPanelOpen(false, { fromHistory: true });
         return;
       }
       if (radioScreen.classList.contains('open')) setRadioScreenOpen(false, { fromHistory: true });
