@@ -3022,6 +3022,7 @@
       }
       saveGrooveCoins();
       renderGrooveCoins();
+      if (!coinsShop.hidden) shopListeningTime.textContent = formatListeningTime(grooveCoins.seconds);
       if (talismanUnlocked) {
         updateAuthUi();
         if (!coinsShop.hidden) renderShop();
