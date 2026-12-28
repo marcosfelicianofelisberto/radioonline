@@ -1348,6 +1348,9 @@
     .ranking-name { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
     .ranking-time { color: var(--muted); font-size: .72rem; font-weight: 700; white-space: nowrap; }
     .ranking-loading, .ranking-empty { padding: 18px 8px; color: var(--muted); text-align: center; font-size: .85rem; }
+    .ranking-name small { color: #fde68a; font-weight: 700; }
+    .ranking-row.is-me { border-color: rgba(250,204,21,.55); background: rgba(250,204,21,.12); }
+    .ranking-gap { color: var(--muted); text-align: center; letter-spacing: .3em; }
     .floating-comments { position: fixed; z-index: 45; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); width: min(92vw, 420px); display: grid; gap: 8px; transform: translateX(-50%); pointer-events: none; }
     .floating-comment { justify-self: center; max-width: 100%; padding: 9px 14px; border: 1px solid color-mix(in srgb, var(--screen-c1) 35%, var(--border)); border-radius: 999px; background: color-mix(in srgb, var(--glass-strong) 88%, var(--screen-c2)); color: var(--text); box-shadow: 0 10px 28px rgba(0,0,0,.22); font-size: .82rem; animation: floatingCommentIn 5.5s ease both; }
     .floating-comment strong { color: var(--screen-c1); }
@@ -2852,31 +2855,62 @@
       if (listenerSyncInFlight || !visitorId || grooveCoins.seconds <= 0) return;
       listenerSyncInFlight = true;
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/radio_listener_rankings?on_conflict=visitor_id`, {
+        await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_listening`, {
           method: 'POST',
-          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify({ visitor_id: visitorId, nickname: chatNickname.trim() || 'Ouvinte Groove', listening_seconds: Math.floor(grooveCoins.seconds), updated_at: new Date().toISOString() })
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_visitor_id: visitorId, p_nickname: chatNickname.trim().slice(0, 24) || 'Ouvinte Groove', p_seconds: Math.floor(grooveCoins.seconds) })
         });
       } catch (error) { /* ranking fica disponível quando o Supabase responder */ }
       listenerSyncInFlight = false;
     }
 
+    let rankingRows = [];
+    function renderRankingRow(row, extraClass = '') {
+      const isMe = row.is_me ? ' is-me' : '';
+      const name = row.is_me ? `${escapeHtml(row.nickname || 'Ouvinte Groove')} <small>(você)</small>` : escapeHtml(row.nickname || 'Ouvinte Groove');
+      const medal = row.rank_position === 1 ? '🥇' : row.rank_position === 2 ? '🥈' : row.rank_position === 3 ? '🥉' : row.rank_position;
+      return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><span class="ranking-name">${name}</span><span class="ranking-time">${formatListeningTime(Number(row.listening_seconds) || 0)}</span></div>`;
+    }
+
     function renderRanking(rows) {
-      if (!rows.length) {
+      rankingRows = Array.isArray(rows) ? rows : [];
+      if (!rankingRows.length) {
         rankingList.innerHTML = '<div class="ranking-empty">Ainda não há ouvintes no ranking.</div>';
         return;
       }
-      rankingList.innerHTML = rows.map((row, index) => `<div class="ranking-row"><span class="ranking-position">${index + 1}</span><span class="ranking-name">${escapeHtml(row.nickname || 'Ouvinte Groove')}</span><span class="ranking-time">${formatListeningTime(Number(row.listening_seconds) || 0)}</span></div>`).join('');
+      const top = rankingRows.filter((row) => Number(row.rank_position) <= 50);
+      const me = rankingRows.find((row) => row.is_me);
+      let html = top.map((row) => renderRankingRow(row)).join('');
+      // Se o ouvinte estiver fora do Top 50, mostra a posição dele no final.
+      if (me && Number(me.rank_position) > 50) {
+        html += '<div class="ranking-gap">···</div>' + renderRankingRow(me, ' is-detached');
+      }
+      rankingList.innerHTML = html;
+      const myRow = rankingList.querySelector('.ranking-row.is-me');
+      if (me) rankingMessage.textContent = `Sua posição: ${me.rank_position}º lugar com ${formatListeningTime(Number(me.listening_seconds) || 0)} ouvidos.`;
+      else if (!chatNickname) rankingMessage.textContent = 'Escolha um apelido no perfil para aparecer com seu nome no ranking.';
+      if (myRow && me && Number(me.rank_position) > 50) myRow.scrollIntoView({ block: 'nearest' });
     }
 
+    let rankingRefreshTimer = null;
+    let rankingLoadToken = 0;
     async function loadRanking() {
+      const token = ++rankingLoadToken;
       rankingMessage.textContent = '';
-      rankingList.innerHTML = '<div class="ranking-loading">Carregando ranking...</div>';
+      if (!rankingRows.length) rankingList.innerHTML = '<div class="ranking-loading">Carregando ranking...</div>';
       try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_listener_rankings?select=nickname%2Clistening_seconds&order=listening_seconds.desc&limit=50`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' } });
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_listener_ranking`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_visitor_id: visitorId, p_limit: 50 })
+        });
         if (!response.ok) throw new Error('ranking indisponível');
-        renderRanking(await response.json());
+        const rows = await response.json();
+        if (token !== rankingLoadToken) return;
+        renderRanking(rows);
       } catch (error) {
+        if (token !== rankingLoadToken) return;
+        rankingRows = [];
         rankingList.innerHTML = '<div class="ranking-empty">O ranking ainda está sendo preparado.</div>';
         rankingMessage.textContent = 'Execute a migração Supabase do Groove para ativar o ranking.';
       }
@@ -2887,11 +2921,20 @@
       rankingDialog.setAttribute('aria-hidden', 'false');
       syncListenerProgress();
       loadRanking();
+      window.clearInterval(rankingRefreshTimer);
+      rankingRefreshTimer = window.setInterval(() => {
+        if (rankingDialog.hidden || document.hidden) return;
+        syncListenerProgress();
+        loadRanking();
+      }, 20000);
     }
 
     function closeRanking() {
       rankingDialog.hidden = true;
       rankingDialog.setAttribute('aria-hidden', 'true');
+      window.clearInterval(rankingRefreshTimer);
+      rankingRows = [];
+      rankingList.innerHTML = '<div class="ranking-loading">Carregando ranking...</div>';
     }
 
     window.setInterval(() => {
@@ -2989,6 +3032,7 @@
       if (nickname.length < 2) { setAuthMessage('Digite um apelido com pelo menos 2 caracteres.'); return; }
       chatNickname = nickname.slice(0, 40);
       localStorage.setItem('radio-online-chat-nickname', chatNickname);
+      syncListenerProgress();
       localStorage.setItem('radio-online-chat-avatar', chatAvatar);
       setAuthMessage('Apelido salvo.'); updateAuthUi(); closeAuth(); if (current) loadChat(current);
     }
