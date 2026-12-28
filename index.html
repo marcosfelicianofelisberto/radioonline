@@ -1300,6 +1300,14 @@
     .auth-box { width: min(100%, 390px); padding: 24px; border-radius: 24px; background: var(--glass-strong); border: 1px solid var(--glass-border); box-shadow: var(--shadow); }
     .auth-box h2 { margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; }
     .auth-box p { margin: 0 0 16px; color: var(--muted); font-size: .9rem; }
+    .profile-card-stage { position: relative; margin: 16px 0 18px; padding: 14px; border: 1px solid rgba(250,204,21,.34); border-radius: 22px; background: radial-gradient(circle at 50% 20%, rgba(168,85,247,.2), transparent 58%), linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,.025)); text-align: center; overflow: hidden; }
+    .profile-card-stage::before { content: ''; position: absolute; inset: -45% 18% auto; height: 130px; background: radial-gradient(ellipse, rgba(250,204,21,.2), transparent 68%); pointer-events: none; }
+    .profile-card-label { position: relative; color: var(--muted); font-size: .65rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+    .profile-card-art { position: relative; display: grid; place-items: center; width: 150px; height: 150px; margin: 8px auto 5px; border: 1px solid rgba(255,255,255,.18); border-radius: 34px; background: linear-gradient(145deg, rgba(250,204,21,.2), rgba(124,58,237,.2)); box-shadow: 0 0 30px rgba(250,204,21,.18), inset 0 0 24px rgba(255,255,255,.08); animation: profileCardFloat 3s ease-in-out infinite; }
+    .profile-card-art img { width: 100%; height: 100%; padding: 8px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0,0,0,.35)); }
+    .profile-card-name { position: relative; font-weight: 950; letter-spacing: .08em; }
+    .profile-card-meta { position: relative; margin: 4px 0 0 !important; font-size: .72rem !important; }
+    @keyframes profileCardFloat { 50% { transform: translateY(-5px) rotate(1deg); } }
     .auth-box input, .chat-compose input { width: 100%; padding: 12px 14px; margin: 6px 0; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass); color: var(--text); font: inherit; }
     .auth-actions { display: flex; gap: 8px; margin-top: 12px; }
     .auth-actions button, .chat-compose button { flex: 1; padding: 11px 14px; border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--accent), #a855f7); color: #fff; font-weight: 800; cursor: pointer; }
@@ -2260,6 +2268,7 @@
       <button id="auth-close" class="radio-screen-close" type="button" aria-label="Fechar login">×</button>
       <h2>Seu perfil</h2>
       <p>Escolha um apelido para comentar na rádio. Não é preciso criar conta.</p>
+      <div id="profile-card-stage" class="profile-card-stage" aria-live="polite"></div>
       <input id="auth-nickname" type="text" autocomplete="nickname" placeholder="Seu apelido" maxlength="40" required>
       <div class="auth-actions"><button id="auth-submit" type="submit">Entrar</button></div>
       <p id="auth-message" class="auth-message" aria-live="polite"></p>
@@ -2638,6 +2647,7 @@
     const authClose = document.getElementById('auth-close');
     const authNickname = document.getElementById('auth-nickname');
     const authMessage = document.getElementById('auth-message');
+    const profileCardStage = document.getElementById('profile-card-stage');
     const chatStatus = document.getElementById('chat-status');
     const chatPanel = document.getElementById('chat-panel');
     const chatToggle = document.getElementById('chat-toggle');
@@ -2787,7 +2797,12 @@
     const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
     const setAuthMessage = (text) => { authMessage.textContent = text; };
     const updateAuthUi = () => {
-      const selectedAvatar = SHOP_EMOTES.find((item) => item.avatar === chatAvatar);
+      const selectedAvatar = SHOP_EMOTES.find((item) => item.avatar === chatAvatar) || SHOP_EMOTES[0];
+      if (chatAvatar !== selectedAvatar.avatar) {
+        chatAvatar = selectedAvatar.avatar;
+        localStorage.setItem('radio-online-chat-avatar', chatAvatar);
+      }
+      profileCardStage.innerHTML = `<span class="profile-card-label">Carta equipada</span><div class="profile-card-art"><img src="${selectedAvatar.image}" alt="${selectedAvatar.name}"></div><div class="profile-card-name">${selectedAvatar.name}</div><p class="profile-card-meta"><span class="shop-rarity shop-rarity-${selectedAvatar.rarity}">${selectedAvatar.rarityLabel}</span></p>`;
       authOpen.innerHTML = chatNickname ? `<span class="profile-avatar" aria-hidden="true">${selectedAvatar ? `<img src="${selectedAvatar.image}" alt="${selectedAvatar.name}">` : '👤'}</span>` : '<span class="profile-avatar" aria-hidden="true">👤</span>';
       authOpen.setAttribute('aria-label', chatNickname ? `Perfil de ${chatNickname}` : 'Escolher apelido');
       authOpen.title = chatNickname || 'Escolher apelido';
