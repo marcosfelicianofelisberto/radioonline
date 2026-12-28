@@ -1235,7 +1235,8 @@
       font-weight: 800;
     }
     .profile-avatar { display: grid; place-items: center; width: 100%; height: 100%; font-size: 1.15rem; line-height: 1; }
-    .profile-avatar img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 0 5px rgba(168,85,247,.7)); }
+    .profile-avatar img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 0 5px rgba(168,85,247,.7)); animation: profileAvatarFloat 2.6s ease-in-out infinite; }
+    @keyframes profileAvatarFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.06); } }
     .coins-shop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 18%, rgba(124,58,237,.22), transparent 42%), rgba(4, 5, 12, .82); backdrop-filter: blur(18px); }
     .coins-shop[hidden] { display: none; }
     .coins-shop-box { position: relative; width: min(100%, 462px); padding: 25px; border: 1px solid rgba(250,204,21,.34); border-radius: 30px; background: linear-gradient(145deg, rgba(30,25,65,.96), rgba(8,10,24,.98)); box-shadow: 0 28px 100px rgba(0,0,0,.62), 0 0 55px rgba(124,58,237,.18); overflow: hidden; }
@@ -2820,7 +2821,7 @@
       authEditName.hidden = !chatNickname;
       authSubmit.hidden = Boolean(chatNickname);
       authSubmit.textContent = chatNickname ? 'Salvar novo nome' : 'Entrar';
-      authOpen.innerHTML = chatNickname ? `<span class="profile-avatar" aria-hidden="true">${selectedAvatar ? `<img src="${selectedAvatar.image}" alt="${selectedAvatar.name}">` : '👤'}</span>` : '<span class="profile-avatar" aria-hidden="true">👤</span>';
+      authOpen.innerHTML = `<span class="profile-avatar" aria-hidden="true"><img src="${selectedAvatar.image}" alt="${selectedAvatar.name}"></span>`;
       authOpen.setAttribute('aria-label', chatNickname ? `Perfil de ${chatNickname}` : 'Escolher apelido');
       authOpen.title = chatNickname || 'Escolher apelido';
       chatStatus.textContent = chatNickname ? `Comentando como ${chatNickname}` : 'Entre para comentar';
