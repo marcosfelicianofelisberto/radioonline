@@ -1247,18 +1247,20 @@
     .shop-carousel { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 10px; margin: 19px 0 12px; }
     .shop-arrow { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); color: var(--text); font-size: 1.65rem; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
     .shop-arrow:hover { transform: translateY(-2px); border-color: #facc15; background: rgba(250,204,21,.14); }
-    .shop-item { min-height: 292px; display: grid; place-items: center; padding: 15px; border: 1px solid rgba(255,255,255,.14); border-radius: 23px; background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025)); text-align: center; transition: border-color .25s, box-shadow .25s; }
-    .shop-item[data-rarity="comum"] { border-color: rgba(148,163,184,.5); box-shadow: inset 0 0 35px rgba(148,163,184,.07), 0 0 14px rgba(148,163,184,.12); }
-    .shop-item[data-rarity="epico"] { border-color: rgba(217,70,239,.65); box-shadow: inset 0 0 38px rgba(217,70,239,.12), 0 0 28px rgba(217,70,239,.2); animation: shopRarityEpic 2.4s ease-in-out infinite; }
-    .shop-item[data-rarity="raro"] { border-color: rgba(56,189,248,.65); box-shadow: inset 0 0 38px rgba(56,189,248,.12), 0 0 40px rgba(56,189,248,.28); animation: shopRarityRare 2.1s ease-in-out infinite; }
-    .shop-item[data-rarity="lendario"] { border-color: rgba(250,204,21,.78); box-shadow: inset 0 0 42px rgba(250,204,21,.14), 0 0 58px rgba(250,204,21,.4); animation: shopRarityLegendary 1.65s ease-in-out infinite; }
-    @keyframes shopRarityEpic { 50% { box-shadow: inset 0 0 44px rgba(217,70,239,.2), 0 0 42px rgba(217,70,239,.36); } }
-    @keyframes shopRarityRare { 50% { box-shadow: inset 0 0 48px rgba(56,189,248,.2), 0 0 58px rgba(56,189,248,.46); } }
-    @keyframes shopRarityLegendary { 50% { box-shadow: inset 0 0 56px rgba(250,204,21,.24), 0 0 82px rgba(250,204,21,.64), 0 0 120px rgba(249,115,22,.2); } }
-    .shop-character-card { width: 100%; }
+    .shop-item { position: relative; isolation: isolate; min-height: 292px; display: grid; place-items: center; padding: 15px; border: 1px solid rgba(255,255,255,.14); border-radius: 23px; background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025)); text-align: center; transition: border-color .25s, box-shadow .25s; }
+    .shop-item::before { content: ''; position: absolute; z-index: -1; inset: -28px; border-radius: 42px; background: radial-gradient(ellipse at center, var(--shop-glow, rgba(148,163,184,.18)) 0%, transparent 68%); filter: blur(15px); opacity: .7; animation: shopAura 2.2s ease-in-out infinite; pointer-events: none; }
+    .shop-item[data-rarity="comum"] { --shop-glow: rgba(148,163,184,.3); border-color: rgba(148,163,184,.62); box-shadow: inset 0 0 35px rgba(148,163,184,.09), 0 0 22px rgba(148,163,184,.2); }
+    .shop-item[data-rarity="epico"] { --shop-glow: rgba(217,70,239,.62); border-color: rgba(217,70,239,.8); box-shadow: inset 0 0 42px rgba(217,70,239,.16), 0 0 46px rgba(217,70,239,.42); animation: shopRarityEpic 2.2s ease-in-out infinite; }
+    .shop-item[data-rarity="raro"] { --shop-glow: rgba(56,189,248,.82); border-color: rgba(56,189,248,.9); box-shadow: inset 0 0 48px rgba(56,189,248,.2), 0 0 68px rgba(56,189,248,.58); animation: shopRarityRare 1.9s ease-in-out infinite; }
+    .shop-item[data-rarity="lendario"] { --shop-glow: rgba(250,204,21,.98); border-color: rgba(250,204,21,1); box-shadow: inset 0 0 58px rgba(250,204,21,.24), 0 0 92px rgba(250,204,21,.76), 0 0 150px rgba(249,115,22,.36); animation: shopRarityLegendary 1.45s ease-in-out infinite; }
+    @keyframes shopAura { 50% { opacity: 1; transform: scale(1.12); } }
+    @keyframes shopRarityEpic { 50% { box-shadow: inset 0 0 52px rgba(217,70,239,.25), 0 0 68px rgba(217,70,239,.62); } }
+    @keyframes shopRarityRare { 50% { box-shadow: inset 0 0 60px rgba(56,189,248,.3), 0 0 92px rgba(56,189,248,.82), 0 0 130px rgba(34,211,238,.3); } }
+    @keyframes shopRarityLegendary { 50% { box-shadow: inset 0 0 70px rgba(250,204,21,.36), 0 0 125px rgba(250,204,21,1), 0 0 190px rgba(249,115,22,.58); } }
+    .shop-character-card { position: relative; z-index: 1; width: 100%; }
     .shop-card-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .shop-card-number { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; }
-    .shop-emote { display: grid; place-items: center; width: 142px; height: 142px; margin: 4px auto 7px; border: 1px solid rgba(255,255,255,.18); border-radius: 32px; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.22), transparent 32%), linear-gradient(145deg, rgba(250,204,21,.22), rgba(124,58,237,.22)); box-shadow: 0 0 32px rgba(250,204,21,.2), inset 0 0 22px rgba(255,255,255,.07); overflow: hidden; }
+    .shop-emote { display: grid; place-items: center; width: 142px; height: 142px; margin: 4px auto 7px; border: 1px solid rgba(255,255,255,.24); border-radius: 32px; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.3), transparent 32%), linear-gradient(145deg, rgba(250,204,21,.28), rgba(124,58,237,.28)); box-shadow: 0 0 48px rgba(250,204,21,.38), 0 0 82px var(--shop-glow, rgba(168,85,247,.26)), inset 0 0 22px rgba(255,255,255,.1); overflow: hidden; }
     .shop-emote img { width: 100%; height: 100%; object-fit: contain; padding: 7px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.32)); }
     .shop-item-name { margin: 7px 0 2px; font-weight: 900; letter-spacing: .04em; }
     .shop-item-cost { color: #fde68a; font-size: .78rem; }
