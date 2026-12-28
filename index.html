@@ -292,7 +292,9 @@
       .eq-header-toggle { width: 42px; padding: 0; }
       .eq-header-toggle.is-locked { width: auto; min-width: 68px; padding: 0 6px; }
       .eq-header-toggle .eq-header-label { display: none; }
-      .eq-header-toggle.is-locked .eq-header-label { display: inline; }
+    .eq-header-toggle.is-locked .eq-header-label { display: inline; }
+    .ranking-open { color: #fde68a; border-color: rgba(250,204,21,.35); }
+    .ranking-open svg { width: 18px; height: 18px; }
       .auth-button { flex-basis: 42px; width: 42px; max-width: 42px; padding: 0 4px; }
       .brand { gap: 7px; font-size: .95rem; }
       .header-actions { gap: 4px; }
@@ -1339,6 +1341,13 @@
     .auth-actions { display: flex; gap: 8px; margin-top: 12px; }
     .auth-actions button, .chat-compose button { flex: 1; padding: 11px 14px; border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--accent), #a855f7); color: #fff; font-weight: 800; cursor: pointer; }
     .auth-message { min-height: 1.2em; margin-top: 10px !important; color: var(--accent) !important; }
+    .ranking-box { position: relative; }
+    .ranking-list { display: grid; gap: 8px; max-height: min(52vh, 390px); overflow-y: auto; margin-top: 14px; }
+    .ranking-row { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; background: rgba(255,255,255,.05); }
+    .ranking-position { color: #fde68a; font-weight: 900; text-align: center; }
+    .ranking-name { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .ranking-time { color: var(--muted); font-size: .72rem; font-weight: 700; white-space: nowrap; }
+    .ranking-loading, .ranking-empty { padding: 18px 8px; color: var(--muted); text-align: center; font-size: .85rem; }
     .floating-comments { position: fixed; z-index: 45; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); width: min(92vw, 420px); display: grid; gap: 8px; transform: translateX(-50%); pointer-events: none; }
     .floating-comment { justify-self: center; max-width: 100%; padding: 9px 14px; border: 1px solid color-mix(in srgb, var(--screen-c1) 35%, var(--border)); border-radius: 999px; background: color-mix(in srgb, var(--glass-strong) 88%, var(--screen-c2)); color: var(--text); box-shadow: 0 10px 28px rgba(0,0,0,.22); font-size: .82rem; animation: floatingCommentIn 5.5s ease both; }
     .floating-comment strong { color: var(--screen-c1); }
@@ -2227,6 +2236,9 @@
       <div class="header-actions">
         <button id="coins-badge" class="icon-btn coins-badge" type="button" aria-label="Moedas acumuladas"><span class="coin-icon" aria-hidden="true">🪙</span><span id="coins-badge-value">0</span></button>
         <button id="auth-open" class="icon-btn auth-button" type="button">Entrar</button>
+        <button id="ranking-open" class="icon-btn ranking-open" type="button" aria-label="Abrir ranking de ouvintes" title="Ranking de ouvintes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 7H4v2a4 4 0 0 0 4 4M17 7h3v2a4 4 0 0 1-4 4M9 4V2h6v2"/></svg>
+        </button>
         <button id="site-share" class="icon-btn" type="button" aria-label="Compartilhar o Groove" title="Compartilhar o Groove">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4"></path><path d="m15.4 6.5-6.8 4"></path></svg>
         </button>
@@ -2303,6 +2315,16 @@
       <div class="auth-actions"><button id="auth-edit-name" type="button" hidden>Editar nome</button><button id="auth-submit" type="submit">Entrar</button></div>
       <p id="auth-message" class="auth-message" aria-live="polite"></p>
     </form>
+  </section>
+
+  <section id="ranking-dialog" class="auth-dialog" hidden aria-hidden="true">
+    <div class="auth-box ranking-box" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
+      <button id="ranking-close" class="radio-screen-close" type="button" aria-label="Fechar ranking">×</button>
+      <h2 id="ranking-title">Ranking de ouvintes</h2>
+      <p>Veja quem mais ouve o Groove. O tempo é atualizado enquanto a rádio estiver tocando.</p>
+      <div id="ranking-list" class="ranking-list" aria-live="polite"><div class="ranking-loading">Carregando ranking...</div></div>
+      <p id="ranking-message" class="auth-message" aria-live="polite"></p>
+    </div>
   </section>
 
   <section id="coins-shop" class="coins-shop" hidden aria-hidden="true">
@@ -2673,6 +2695,11 @@
     const radioScreenLikeCount = radioScreenLike.querySelector('.radio-like-count');
     const authOpen = document.getElementById('auth-open');
     const siteShare = document.getElementById('site-share');
+    const rankingOpen = document.getElementById('ranking-open');
+    const rankingDialog = document.getElementById('ranking-dialog');
+    const rankingClose = document.getElementById('ranking-close');
+    const rankingList = document.getElementById('ranking-list');
+    const rankingMessage = document.getElementById('ranking-message');
     const authDialog = document.getElementById('auth-dialog');
     const authForm = document.getElementById('auth-form');
     const authClose = document.getElementById('auth-close');
@@ -2820,6 +2847,53 @@
       try { localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins)); } catch (error) { /* armazenamento indisponível */ }
     }
 
+    let listenerSyncInFlight = false;
+    async function syncListenerProgress() {
+      if (listenerSyncInFlight || !visitorId || grooveCoins.seconds <= 0) return;
+      listenerSyncInFlight = true;
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/radio_listener_rankings?on_conflict=visitor_id`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ visitor_id: visitorId, nickname: chatNickname.trim() || 'Ouvinte Groove', listening_seconds: Math.floor(grooveCoins.seconds), updated_at: new Date().toISOString() })
+        });
+      } catch (error) { /* ranking fica disponível quando o Supabase responder */ }
+      listenerSyncInFlight = false;
+    }
+
+    function renderRanking(rows) {
+      if (!rows.length) {
+        rankingList.innerHTML = '<div class="ranking-empty">Ainda não há ouvintes no ranking.</div>';
+        return;
+      }
+      rankingList.innerHTML = rows.map((row, index) => `<div class="ranking-row"><span class="ranking-position">${index + 1}</span><span class="ranking-name">${escapeHtml(row.nickname || 'Ouvinte Groove')}</span><span class="ranking-time">${formatListeningTime(Number(row.listening_seconds) || 0)}</span></div>`).join('');
+    }
+
+    async function loadRanking() {
+      rankingMessage.textContent = '';
+      rankingList.innerHTML = '<div class="ranking-loading">Carregando ranking...</div>';
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/radio_listener_rankings?select=nickname%2Clistening_seconds&order=listening_seconds.desc&limit=50`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' } });
+        if (!response.ok) throw new Error('ranking indisponível');
+        renderRanking(await response.json());
+      } catch (error) {
+        rankingList.innerHTML = '<div class="ranking-empty">O ranking ainda está sendo preparado.</div>';
+        rankingMessage.textContent = 'Execute a migração Supabase do Groove para ativar o ranking.';
+      }
+    }
+
+    function openRanking() {
+      rankingDialog.hidden = false;
+      rankingDialog.setAttribute('aria-hidden', 'false');
+      syncListenerProgress();
+      loadRanking();
+    }
+
+    function closeRanking() {
+      rankingDialog.hidden = true;
+      rankingDialog.setAttribute('aria-hidden', 'true');
+    }
+
     window.setInterval(() => {
       if (!current || audio.paused || audio.ended || !document.body.classList.contains('is-playing')) return;
       grooveCoins.seconds += 1;
@@ -2830,10 +2904,14 @@
       }
       saveGrooveCoins();
       renderGrooveCoins();
+      if (grooveCoins.seconds % 15 === 0) syncListenerProgress();
     }, 1000);
     renderGrooveCoins();
 
     coinsBadge.addEventListener('click', openCoinsShop);
+    rankingOpen.addEventListener('click', openRanking);
+    rankingClose.addEventListener('click', closeRanking);
+    rankingDialog.addEventListener('click', (event) => { if (event.target === rankingDialog) closeRanking(); });
     coinsShopClose.addEventListener('click', closeCoinsShop);
     shopPrev.addEventListener('click', () => { shopIndex = (shopIndex - 1 + SHOP_EMOTES.length) % SHOP_EMOTES.length; renderShop(); });
     shopNext.addEventListener('click', () => { shopIndex = (shopIndex + 1) % SHOP_EMOTES.length; renderShop(); });
