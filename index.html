@@ -2767,21 +2767,23 @@
       coinsShop.setAttribute('aria-hidden', 'true');
     }
 
+    const formatCompactCoins = (value) => {
+      const wholeCoins = Math.floor(value);
+      if (wholeCoins >= 1000000) return `${Math.floor(wholeCoins / 1000000)}M`;
+      if (wholeCoins >= 1000) return `${Math.floor(wholeCoins / 1000)}k`;
+      return String(wholeCoins);
+    };
+
     function renderGrooveCoins() {
       const elapsed = grooveCoins.seconds % GROOVE_COIN_INTERVAL;
       const progress = (elapsed / GROOVE_COIN_INTERVAL) * 100;
       const remaining = GROOVE_COIN_INTERVAL - elapsed;
       const visibleCoins = grooveCoins.coins + (elapsed / GROOVE_COIN_INTERVAL) * GROOVE_COINS_PER_MINUTE;
-      const compactCoins = visibleCoins >= 1000000
-        ? `${Math.floor(visibleCoins / 1000000)}M`
-        : visibleCoins >= 1000
-          ? `${Math.floor(visibleCoins / 1000)}k`
-          : Math.floor(visibleCoins).toString();
+      const compactCoins = formatCompactCoins(visibleCoins);
       coinsBadgeValue.textContent = compactCoins;
       coinsBadgeValue.title = `${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas`;
       coinsBadge.setAttribute('aria-label', `${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas acumuladas`);
-      const visibleCoinsLabel = Math.floor(visibleCoins).toLocaleString('pt-BR');
-      radioCoinsValue.textContent = visibleCoinsLabel;
+      radioCoinsValue.textContent = compactCoins;
       shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
       radioCoinsFill.style.width = `${progress}%`;
       radioCoinsNext.textContent = `${formatListeningTime(remaining)} restantes`;
