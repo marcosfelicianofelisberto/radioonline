@@ -2719,6 +2719,14 @@
         return { seconds: 0, coins: 0, awardedMinutes: 0 };
       }
     })();
+    const GROOVE_COIN_BONUS_KEY = 'groove-coins-bonus-10000-v1';
+    try {
+      if (localStorage.getItem(GROOVE_COIN_BONUS_KEY) !== 'claimed') {
+        grooveCoins.coins += 10000;
+        localStorage.setItem(GROOVE_COIN_BONUS_KEY, 'claimed');
+        localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins));
+      }
+    } catch (error) { /* bônus permanece disponível quando o armazenamento voltar */ }
     let ownedEmotes = new Set();
     let shopIndex = 0;
     try {
