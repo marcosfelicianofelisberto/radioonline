@@ -2034,6 +2034,8 @@
       font-weight: 700;
     }
 
+    .eq-lock-notice { margin-left: 8px; color: #fde68a; font-size: .7rem; font-weight: 800; }
+
     .eq-close, .eq-reset {
       border: 0;
       color: var(--muted);
@@ -2388,7 +2390,7 @@
 
   <section id="eq-panel" class="eq-panel glass" aria-label="Equalizador profissional">
     <div class="eq-header">
-      <div><span class="eq-title">Equalizador profissional</span></div>
+      <div><span class="eq-title">Equalizador profissional</span><span id="eq-lock-notice" class="eq-lock-notice" hidden>🔒 2k moedas</span></div>
       <button id="eq-close" class="eq-close" type="button" aria-label="Fechar equalizador">×</button>
     </div>
     <div class="eq-actions">
@@ -2689,6 +2691,8 @@
     const eqPreset = document.getElementById('eq-preset');
     const eqReset = document.getElementById('eq-reset');
     const eqBands = document.getElementById('eq-bands');
+    const eqLockNotice = document.getElementById('eq-lock-notice');
+    const eqHeaderLabel = document.querySelector('.eq-header-label');
     const stationsEl = document.getElementById('stations');
     const genreFilters = document.getElementById('genre-filters');
     const genrePrev = document.getElementById('genre-prev');
@@ -2708,6 +2712,8 @@
     const GROOVE_COINS_PER_MINUTE = 20;
     const RADIO_UNLOCK_COST = 500;
     const RADIO_UNLOCK_STORAGE_KEY = 'groove-unlocked-stations-v1';
+    const EQ_UNLOCK_COST = 2000;
+    const EQ_UNLOCK_STORAGE_KEY = 'groove-equalizer-unlocked-v1';
     const SHOP_EMOTES = [
       { avatar: 'hero-pulse', image: 'assets/hero-pulse.png', name: 'PULSE', code: ':pulse:', rarity: 'comum', rarityLabel: 'Comum', cost: 0, animation: 'bounce' },
       { avatar: 'hero-beat', image: 'assets/hero-beat.png', name: 'BEAT', code: ':beat:', rarity: 'comum', rarityLabel: 'Comum', cost: 80, animation: 'dance' },
@@ -2737,6 +2743,8 @@
         localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins));
       }
     } catch (error) { /* mantém o saldo atual se o armazenamento estiver indisponível */ }
+    let equalizerUnlocked = false;
+    try { equalizerUnlocked = localStorage.getItem(EQ_UNLOCK_STORAGE_KEY) === 'unlocked'; } catch (error) { /* recurso bloqueado até a compra */ }
     let ownedEmotes = new Set();
     let shopIndex = 0;
     let profileTalismanIndex = null;
@@ -3202,7 +3210,40 @@
       applyEqualizer(EQ_PRESETS.flat);
     })();
 
+    function updateEqualizerUnlockUi() {
+      eqLockNotice.hidden = equalizerUnlocked;
+      eqHeaderLabel.textContent = equalizerUnlocked ? 'EQ' : 'EQ · 2k';
+      const label = equalizerUnlocked
+        ? 'Abrir equalizador profissional'
+        : `Equalizador bloqueado: desbloquear por ${formatCompactCoins(EQ_UNLOCK_COST)} moedas`;
+      eqToggle.setAttribute('aria-label', label);
+      eqToggle.title = label;
+      eqHeaderToggle.setAttribute('aria-label', label);
+      eqHeaderToggle.title = label;
+    }
+
+    function unlockEqualizer() {
+      if (equalizerUnlocked) return true;
+      if (grooveCoins.coins < EQ_UNLOCK_COST) {
+        const missing = EQ_UNLOCK_COST - grooveCoins.coins;
+        const label = `Faltam ${missing.toLocaleString('pt-BR')} moedas para liberar o equalizador`;
+        eqToggle.title = label;
+        eqHeaderToggle.title = label;
+        eqHeaderLabel.textContent = `Faltam ${formatCompactCoins(missing)}`;
+        window.setTimeout(updateEqualizerUnlockUi, 2200);
+        return false;
+      }
+      grooveCoins.coins -= EQ_UNLOCK_COST;
+      equalizerUnlocked = true;
+      try { localStorage.setItem(EQ_UNLOCK_STORAGE_KEY, 'unlocked'); } catch (error) { /* mantém liberado nesta sessão */ }
+      saveGrooveCoins();
+      renderGrooveCoins();
+      updateEqualizerUnlockUi();
+      return true;
+    }
+
     function setEqualizerPanelOpen(open) {
+      if (open && !unlockEqualizer()) return;
       eqPanel.classList.toggle('open', open);
       eqToggle.setAttribute('aria-expanded', String(open));
       eqHeaderToggle.setAttribute('aria-expanded', String(open));
@@ -3220,6 +3261,7 @@
       applyEqualizer(EQ_PRESETS.flat);
       persistEqualizer();
     });
+    updateEqualizerUnlockUi();
 
     const stationNameCollator = new Intl.Collator('pt-BR', {
       sensitivity: 'base',
