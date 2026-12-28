@@ -283,6 +283,9 @@
     }
 
     .eq-header-toggle svg { width: 17px; height: 17px; }
+    .eq-lock-tag { display: none; color: #fde68a; font-size: .62rem; font-weight: 900; white-space: nowrap; }
+    .eq-toggle.is-locked { width: auto; min-width: 62px; padding: 0 6px; gap: 3px; border-radius: 999px; }
+    .eq-toggle.is-locked .eq-lock-tag { display: inline; }
 
     @media (max-width: 560px) {
       .eq-header-toggle { width: 42px; padding: 0; }
@@ -2417,8 +2420,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
       <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
     </label>
-    <button id="eq-toggle" class="icon-btn" type="button" aria-label="Abrir equalizador profissional" aria-expanded="false">
+    <button id="eq-toggle" class="icon-btn eq-toggle" type="button" aria-label="Abrir equalizador profissional" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+      <span class="eq-lock-tag" aria-hidden="true">🔒 2k</span>
     </button>
     <button id="toggle-btn" class="icon-btn player-toggle" type="button" aria-label="Pausar ou tocar">
       <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
@@ -3212,7 +3216,9 @@
 
     function updateEqualizerUnlockUi() {
       eqLockNotice.hidden = equalizerUnlocked;
-      eqHeaderLabel.textContent = equalizerUnlocked ? 'EQ' : 'EQ · 2k';
+      eqHeaderLabel.textContent = equalizerUnlocked ? 'EQ' : '🔒 EQ · 2k';
+      eqToggle.classList.toggle('is-locked', !equalizerUnlocked);
+      eqHeaderToggle.classList.toggle('is-locked', !equalizerUnlocked);
       const label = equalizerUnlocked
         ? 'Abrir equalizador profissional'
         : `Equalizador bloqueado: desbloquear por ${formatCompactCoins(EQ_UNLOCK_COST)} moedas`;
@@ -3229,7 +3235,7 @@
         const label = `Faltam ${missing.toLocaleString('pt-BR')} moedas para liberar o equalizador`;
         eqToggle.title = label;
         eqHeaderToggle.title = label;
-        eqHeaderLabel.textContent = `Faltam ${formatCompactCoins(missing)}`;
+        eqHeaderLabel.textContent = `🔒 Faltam ${formatCompactCoins(missing)}`;
         window.setTimeout(updateEqualizerUnlockUi, 2200);
         return false;
       }
