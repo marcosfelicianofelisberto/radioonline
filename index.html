@@ -2698,6 +2698,7 @@
     let chatLoadToken = 0;
 
     const GROOVE_COIN_INTERVAL = 60;
+    const GROOVE_COINS_PER_MINUTE = 20;
     const SHOP_EMOTES = [
       { avatar: 'hero-pulse', image: 'assets/hero-pulse.png', name: 'PULSE', code: ':pulse:', rarity: 'comum', rarityLabel: 'Comum', cost: 0, animation: 'bounce' },
       { avatar: 'hero-beat', image: 'assets/hero-beat.png', name: 'BEAT', code: ':beat:', rarity: 'comum', rarityLabel: 'Comum', cost: 80, animation: 'dance' },
@@ -2719,6 +2720,14 @@
         return { seconds: 0, coins: 0, awardedMinutes: 0 };
       }
     })();
+    const GROOVE_COIN_RESET_KEY = 'groove-coins-reset-20-per-minute-v1';
+    try {
+      if (localStorage.getItem(GROOVE_COIN_RESET_KEY) !== 'applied') {
+        grooveCoins = { seconds: 0, coins: 0, awardedMinutes: 0 };
+        localStorage.setItem(GROOVE_COIN_RESET_KEY, 'applied');
+        localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins));
+      }
+    } catch (error) { /* mantém o saldo atual se o armazenamento estiver indisponível */ }
     let ownedEmotes = new Set();
     let shopIndex = 0;
     try {
@@ -2760,7 +2769,7 @@
       const elapsed = grooveCoins.seconds % GROOVE_COIN_INTERVAL;
       const progress = (elapsed / GROOVE_COIN_INTERVAL) * 100;
       const remaining = GROOVE_COIN_INTERVAL - elapsed;
-      const visibleCoins = (grooveCoins.coins + elapsed / GROOVE_COIN_INTERVAL).toFixed(1).replace('.', ',');
+      const visibleCoins = (grooveCoins.coins + (elapsed / GROOVE_COIN_INTERVAL) * GROOVE_COINS_PER_MINUTE).toFixed(1).replace('.', ',');
       coinsBadgeValue.textContent = visibleCoins;
       radioCoinsValue.textContent = visibleCoins;
       shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
@@ -2781,7 +2790,7 @@
       grooveCoins.seconds += 1;
       const awardedMinutes = Math.floor(grooveCoins.seconds / GROOVE_COIN_INTERVAL);
       if (awardedMinutes > grooveCoins.awardedMinutes) {
-        grooveCoins.coins += awardedMinutes - grooveCoins.awardedMinutes;
+        grooveCoins.coins += (awardedMinutes - grooveCoins.awardedMinutes) * GROOVE_COINS_PER_MINUTE;
         grooveCoins.awardedMinutes = awardedMinutes;
       }
       saveGrooveCoins();
