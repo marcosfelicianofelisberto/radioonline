@@ -1307,6 +1307,8 @@
     .profile-card-art img { width: 100%; height: 100%; padding: 8px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0,0,0,.35)); }
     .profile-card-name { position: relative; font-weight: 950; letter-spacing: .08em; }
     .profile-card-meta { position: relative; margin: 4px 0 0 !important; font-size: .72rem !important; }
+    .profile-card-message { position: relative; margin: 10px 0 0 !important; color: var(--text) !important; font-size: .78rem !important; line-height: 1.4 !important; }
+    .profile-saved-name { margin: 0 0 12px !important; color: var(--text) !important; text-align: center; }
     @keyframes profileCardFloat { 50% { transform: translateY(-5px) rotate(1deg); } }
     .auth-box input, .chat-compose input { width: 100%; padding: 12px 14px; margin: 6px 0; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass); color: var(--text); font: inherit; }
     .auth-actions { display: flex; gap: 8px; margin-top: 12px; }
@@ -2269,8 +2271,9 @@
       <h2>Seu perfil</h2>
       <p>Escolha um apelido para comentar na rádio. Não é preciso criar conta.</p>
       <div id="profile-card-stage" class="profile-card-stage" aria-live="polite"></div>
+      <p id="profile-saved-name" class="profile-saved-name" hidden></p>
       <input id="auth-nickname" type="text" autocomplete="nickname" placeholder="Seu apelido" maxlength="40" required>
-      <div class="auth-actions"><button id="auth-submit" type="submit">Entrar</button></div>
+      <div class="auth-actions"><button id="auth-edit-name" type="button" hidden>Editar nome</button><button id="auth-submit" type="submit">Entrar</button></div>
       <p id="auth-message" class="auth-message" aria-live="polite"></p>
     </form>
   </section>
@@ -2647,6 +2650,9 @@
     const authClose = document.getElementById('auth-close');
     const authNickname = document.getElementById('auth-nickname');
     const authMessage = document.getElementById('auth-message');
+    const authSubmit = document.getElementById('auth-submit');
+    const authEditName = document.getElementById('auth-edit-name');
+    const profileSavedName = document.getElementById('profile-saved-name');
     const profileCardStage = document.getElementById('profile-card-stage');
     const chatStatus = document.getElementById('chat-status');
     const chatPanel = document.getElementById('chat-panel');
@@ -2802,14 +2808,26 @@
         chatAvatar = selectedAvatar.avatar;
         localStorage.setItem('radio-online-chat-avatar', chatAvatar);
       }
-      profileCardStage.innerHTML = `<span class="profile-card-label">Carta equipada</span><div class="profile-card-art"><img src="${selectedAvatar.image}" alt="${selectedAvatar.name}"></div><div class="profile-card-name">${selectedAvatar.name}</div><p class="profile-card-meta"><span class="shop-rarity shop-rarity-${selectedAvatar.rarity}">${selectedAvatar.rarityLabel}</span></p>`;
+      const listenerLevel = selectedAvatar.rarityLabel.toLowerCase();
+      const safeNickname = escapeHtml(chatNickname);
+      const welcomeMessage = chatNickname
+        ? `Bem-vindo de volta, ${safeNickname}! Você é um ouvinte ${listenerLevel} da rádio.`
+        : `Parabéns! Você é um ouvinte ${listenerLevel} da rádio.`;
+      profileCardStage.innerHTML = `<span class="profile-card-label">Carta equipada</span><div class="profile-card-art"><img src="${selectedAvatar.image}" alt="${selectedAvatar.name}"></div><div class="profile-card-name">${selectedAvatar.name}</div><p class="profile-card-meta"><span class="shop-rarity shop-rarity-${selectedAvatar.rarity}">${selectedAvatar.rarityLabel}</span></p><p class="profile-card-message">${welcomeMessage}</p>`;
+      profileSavedName.hidden = !chatNickname;
+      profileSavedName.textContent = chatNickname ? `Nome salvo: ${chatNickname}` : '';
+      authNickname.hidden = Boolean(chatNickname);
+      authEditName.hidden = !chatNickname;
+      authSubmit.hidden = Boolean(chatNickname);
+      authSubmit.textContent = chatNickname ? 'Salvar novo nome' : 'Entrar';
       authOpen.innerHTML = chatNickname ? `<span class="profile-avatar" aria-hidden="true">${selectedAvatar ? `<img src="${selectedAvatar.image}" alt="${selectedAvatar.name}">` : '👤'}</span>` : '<span class="profile-avatar" aria-hidden="true">👤</span>';
       authOpen.setAttribute('aria-label', chatNickname ? `Perfil de ${chatNickname}` : 'Escolher apelido');
       authOpen.title = chatNickname || 'Escolher apelido';
       chatStatus.textContent = chatNickname ? `Comentando como ${chatNickname}` : 'Entre para comentar';
       chatCompose.hidden = !chatNickname;
     };
-    const openAuth = () => { authDialog.hidden = false; authDialog.setAttribute('aria-hidden', 'false'); authNickname.value = chatNickname; updateAuthUi(); authNickname.focus(); };
+    const openAuth = () => { authDialog.hidden = false; authDialog.setAttribute('aria-hidden', 'false'); authNickname.value = chatNickname; updateAuthUi(); if (!chatNickname) authNickname.focus(); };
+    authEditName.addEventListener('click', () => { authNickname.hidden = false; authEditName.hidden = true; authSubmit.hidden = false; authSubmit.textContent = 'Salvar novo nome'; authNickname.focus(); });
     const closeAuth = () => { authDialog.hidden = true; authDialog.setAttribute('aria-hidden', 'true'); };
     function authenticate() {
       const nickname = authNickname.value.trim().replace(/\s+/g, ' ');
