@@ -311,6 +311,22 @@
     @media (max-width: 560px) {
       header.glass { flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-radius: 22px; }
       header.glass > .brand { flex: 1 1 100%; min-height: 38px; align-items: center; justify-content: flex-start; }
+      header.glass > .brand::after {
+        content: '';
+        flex: 1 1 auto;
+        min-width: 20px;
+        height: 22px;
+        margin-left: 8px;
+        background:
+          radial-gradient(circle at 7px 15px, #facc15 0 2px, transparent 3px),
+          radial-gradient(circle at 19px 8px, #c084fc 0 2px, transparent 3px),
+          radial-gradient(circle at 31px 15px, #fb7185 0 2px, transparent 3px);
+        background-size: 38px 22px;
+        background-repeat: repeat-x;
+        filter: drop-shadow(0 0 4px rgba(250, 204, 21, .6));
+        opacity: .82;
+        animation: headerFrameLights 2.8s ease-in-out infinite alternate;
+      }
       .brand-logo { animation: none; box-shadow: none; transform: none; }
       .brand-logo svg { animation: none; transform: none; }
       header.glass > .header-actions { flex: 1 1 100%; justify-content: flex-end; }
