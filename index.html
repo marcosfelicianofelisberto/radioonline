@@ -1234,8 +1234,13 @@
       font-size: .58rem;
       font-weight: 800;
     }
-    .profile-avatar { display: grid; place-items: center; width: 100%; height: 100%; font-size: 1.15rem; line-height: 1; }
-    .profile-avatar img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 0 5px rgba(168,85,247,.7)); transform-style: preserve-3d; animation: shopTalismanSpin 6s linear infinite; }
+    .profile-avatar { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; font-size: 1.15rem; line-height: 1; animation: profileAvatarGlow 2.2s ease-in-out infinite; }
+    .profile-avatar img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 0 5px var(--profile-avatar-glow, rgba(168,85,247,.7))) drop-shadow(0 0 11px var(--profile-avatar-glow, rgba(168,85,247,.42))); transform-style: preserve-3d; animation: shopTalismanSpin 6s linear infinite; }
+    .profile-avatar-comum { --profile-avatar-glow: rgba(148,163,184,.85); box-shadow: 0 0 10px rgba(148,163,184,.58), inset 0 0 8px rgba(148,163,184,.2); }
+    .profile-avatar-epico { --profile-avatar-glow: rgba(217,70,239,.95); box-shadow: 0 0 14px rgba(217,70,239,.82), 0 0 25px rgba(217,70,239,.34), inset 0 0 9px rgba(217,70,239,.25); }
+    .profile-avatar-raro { --profile-avatar-glow: rgba(56,189,248,1); box-shadow: 0 0 17px rgba(56,189,248,.92), 0 0 32px rgba(34,211,238,.48), inset 0 0 10px rgba(56,189,248,.3); }
+    .profile-avatar-lendario { --profile-avatar-glow: rgba(250,204,21,1); box-shadow: 0 0 20px rgba(250,204,21,1), 0 0 38px rgba(249,115,22,.62), inset 0 0 12px rgba(250,204,21,.35); }
+    @keyframes profileAvatarGlow { 50% { filter: brightness(1.18); } }
     .coins-shop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 18%, rgba(124,58,237,.22), transparent 42%), rgba(4, 5, 12, .82); backdrop-filter: blur(18px); }
     .coins-shop[hidden] { display: none; }
     .coins-shop-box { position: relative; width: min(100%, 462px); padding: 25px; border: 1px solid rgba(250,204,21,.34); border-radius: 30px; background: linear-gradient(145deg, rgba(30,25,65,.96), rgba(8,10,24,.98)); box-shadow: 0 28px 100px rgba(0,0,0,.62), 0 0 55px rgba(124,58,237,.18); overflow: hidden; }
@@ -2833,7 +2838,7 @@
       authEditName.hidden = !chatNickname;
       authSubmit.hidden = Boolean(chatNickname);
       authSubmit.textContent = chatNickname ? 'Salvar novo nome' : 'Entrar';
-      authOpen.innerHTML = `<span class="profile-avatar" aria-hidden="true"><img src="${selectedAvatar.image}" alt="${selectedAvatar.name}"></span>`;
+      authOpen.innerHTML = `<span class="profile-avatar profile-avatar-${selectedAvatar.rarity}" aria-hidden="true"><img src="${selectedAvatar.image}" alt="${selectedAvatar.name}"></span>`;
       authOpen.setAttribute('aria-label', chatNickname ? `Perfil de ${chatNickname}` : 'Escolher apelido');
       authOpen.title = chatNickname || 'Escolher apelido';
       chatStatus.textContent = chatNickname ? `Comentando como ${chatNickname}` : 'Entre para comentar';
