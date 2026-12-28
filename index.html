@@ -1047,6 +1047,12 @@
       z-index: 1;
     }
 
+    .station.is-locked { filter: saturate(.68); }
+    .station.is-locked .station-play { filter: grayscale(.72); opacity: .78; }
+    .station-lock-badge { display: inline-flex; align-items: center; width: fit-content; margin-top: 7px; padding: 4px 9px; border: 1px solid rgba(250,204,21,.5); border-radius: 999px; background: rgba(15,12,5,.62); color: #fde68a; font-size: .7rem; font-weight: 800; }
+    .station-lock-badge[hidden] { display: none; }
+    .station.is-locked .station-lock-badge { box-shadow: 0 0 12px rgba(250,204,21,.16); }
+
     .station:hover {
       transform: translateY(-3px);
     }
@@ -2700,6 +2706,8 @@
 
     const GROOVE_COIN_INTERVAL = 60;
     const GROOVE_COINS_PER_MINUTE = 20;
+    const RADIO_UNLOCK_COST = 500;
+    const RADIO_UNLOCK_STORAGE_KEY = 'groove-unlocked-stations-v1';
     const SHOP_EMOTES = [
       { avatar: 'hero-pulse', image: 'assets/hero-pulse.png', name: 'PULSE', code: ':pulse:', rarity: 'comum', rarityLabel: 'Comum', cost: 0, animation: 'bounce' },
       { avatar: 'hero-beat', image: 'assets/hero-beat.png', name: 'BEAT', code: ':beat:', rarity: 'comum', rarityLabel: 'Comum', cost: 80, animation: 'dance' },
@@ -3221,6 +3229,70 @@
     STATIONS.sort((a, b) => stationNameCollator.compare(displayStationName(a.name), displayStationName(b.name)));
     STATIONS.forEach((station) => { station.slug = stationSlug(station); });
 
+    const stationCollection = (station) => {
+      if (station.category) return station.category;
+      const text = `${station.genre} ${station.name}`.toLocaleLowerCase('pt-BR');
+      if (/rock|metal|ac\/dc|led zeppelin|queen|pink floyd|metallica|iron maiden|black sabbath/.test(text)) return 'rock';
+      if (/dance|edm|trance|house|electr|techno|insomniac|gamer|tropical/.test(text)) return 'electronic';
+      if (/pop|hit|romântica|jovem pan/.test(text)) return 'pop';
+      if (/mpb|samba|bossa/.test(text)) return 'mpb';
+      if (/gospel/.test(text)) return 'gospel';
+      if (/sertane|forró|pisad|moda/.test(text)) return 'sertanejo';
+      if (/pagode/.test(text)) return 'pagode';
+      if (/reggae/.test(text)) return 'reggae';
+      if (/jazz|blues/.test(text)) return 'jazz';
+      if (/lo-?fi/.test(text)) return 'lofi';
+      if (/80s|anos 80|hairband/.test(text)) return '80s';
+      if (/90s|anos 90|flashback/.test(text)) return '90s';
+      if (/2000/.test(text)) return '2000s';
+      return station.region === 'br' ? 'brasil' : 'internacional';
+    };
+    STATIONS.forEach((station) => { station.collection = stationCollection(station); });
+    let unlockedStations = new Set();
+    try {
+      const savedStations = JSON.parse(localStorage.getItem(RADIO_UNLOCK_STORAGE_KEY) || '[]');
+      if (Array.isArray(savedStations)) unlockedStations = new Set(savedStations);
+    } catch (error) { /* usa apenas as primeiras rádios de cada coleção */ }
+    const firstStationByCollection = new Map();
+    STATIONS.forEach((station) => {
+      if (!firstStationByCollection.has(station.collection)) firstStationByCollection.set(station.collection, station);
+    });
+    firstStationByCollection.forEach((station) => unlockedStations.add(station.slug));
+    try { localStorage.setItem(RADIO_UNLOCK_STORAGE_KEY, JSON.stringify([...unlockedStations])); } catch (error) { /* armazenamento indisponível */ }
+    const isStationUnlocked = (station) => unlockedStations.has(station.slug);
+    const saveUnlockedStations = () => {
+      try { localStorage.setItem(RADIO_UNLOCK_STORAGE_KEY, JSON.stringify([...unlockedStations])); } catch (error) { /* armazenamento indisponível */ }
+    };
+    const updateStationCard = (station) => {
+      if (!station.card) return;
+      const unlocked = isStationUnlocked(station);
+      station.card.classList.toggle('is-locked', !unlocked);
+      const lockBadge = station.card.querySelector('.station-lock-badge');
+      if (lockBadge) {
+        lockBadge.hidden = unlocked;
+        lockBadge.textContent = `🔒 ${RADIO_UNLOCK_COST} moedas`;
+      }
+      station.card.setAttribute('aria-label', unlocked ? `Ouvir ${displayStationName(station.name)}` : `Desbloquear ${displayStationName(station.name)} por ${RADIO_UNLOCK_COST} moedas`);
+    };
+    const unlockStation = (station) => {
+      if (isStationUnlocked(station)) return true;
+      if (grooveCoins.coins < RADIO_UNLOCK_COST) {
+        const lockBadge = station.card?.querySelector('.station-lock-badge');
+        if (lockBadge) {
+          lockBadge.textContent = `Faltam ${RADIO_UNLOCK_COST - grooveCoins.coins} moedas`;
+          window.setTimeout(() => updateStationCard(station), 1800);
+        }
+        return false;
+      }
+      grooveCoins.coins -= RADIO_UNLOCK_COST;
+      unlockedStations.add(station.slug);
+      saveUnlockedStations();
+      saveGrooveCoins();
+      renderGrooveCoins();
+      updateStationCard(station);
+      return true;
+    };
+
     document.getElementById('station-count').textContent = `${STATIONS.length} rádios ao vivo`;
 
     // Monta os cartões das estações a partir da lista.
@@ -3246,10 +3318,11 @@
           <span class="station-play">${PLAY_ICON}${MINI_EQ}</span>
         </span>
         <span class="station-bottom">
-          <span class="station-genre-sm">${station.genre}</span>
-          <span class="station-name">${displayStationName(station.name)}</span>
-          <span class="station-source">${station.source}</span>
-          <span class="station-meta">
+            <span class="station-genre-sm">${station.genre}</span>
+            <span class="station-name">${displayStationName(station.name)}</span>
+            <span class="station-source">${station.source}</span>
+            <span class="station-lock-badge" hidden>🔒 ${RADIO_UNLOCK_COST} moedas</span>
+            <span class="station-meta">
             <span class="station-likes" role="button" tabindex="0" aria-label="Curtir ${displayStationName(station.name)}: 0 curtidas"><span class="station-likes-heart" aria-hidden="true">♡</span><span class="station-likes-count">0</span></span>
             <span class="station-plays"><span class="station-plays-count">0</span></span>
           </span>
@@ -3271,9 +3344,11 @@
           window.open(station.externalUrl, '_blank', 'noopener,noreferrer');
           return;
         }
+        if (!unlockStation(station)) return;
         tocar(index);
       });
       station.card = card;
+      updateStationCard(station);
       stationsEl.appendChild(card);
     });
 
@@ -3656,7 +3731,7 @@
     }
 
     function getAdjacentStation(direction) {
-      const availableStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl);
+      const availableStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl && isStationUnlocked(station));
       if (!availableStations.length) return null;
       const currentPosition = Math.max(0, availableStations.indexOf(current));
       return availableStations[(currentPosition + direction + availableStations.length) % availableStations.length];
@@ -3676,7 +3751,7 @@
     }
 
     function updateRadioNavigationLabels() {
-      const availableStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl);
+      const availableStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl && isStationUnlocked(station));
       if (!current || !availableStations.length) return;
       const currentPosition = availableStations.indexOf(current);
       const previous = availableStations[(currentPosition - 1 + availableStations.length) % availableStations.length];
@@ -3686,7 +3761,7 @@
     }
 
     function navigateRadio(direction, animate = true) {
-      const availableStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl);
+      const availableStations = STATIONS.filter((station) => !station.card.hidden && !station.externalUrl && isStationUnlocked(station));
       if (!availableStations.length) return;
       const currentPosition = Math.max(0, availableStations.indexOf(current));
       const nextPosition = (currentPosition + direction + availableStations.length) % availableStations.length;
@@ -3819,6 +3894,7 @@
 
     function tocar(index, transitionDirection = 0, animate = true) {
       const station = STATIONS[index];
+      if (!station || !isStationUnlocked(station)) return;
       const changingStation = current && current !== station;
 
       if (current) current.card.classList.remove('active', 'playing');
