@@ -2912,8 +2912,9 @@
 
     const formatCompactCoins = (value) => {
       const wholeCoins = Math.floor(value);
-      if (wholeCoins >= 1000000) return `${Math.floor(wholeCoins / 1000000)}M`;
-      if (wholeCoins >= 1000) return `${Math.floor(wholeCoins / 1000)}k`;
+      const compact = (divisor, suffix) => `${(value / divisor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${suffix}`;
+      if (wholeCoins >= 1000000) return compact(1000000, 'M');
+      if (wholeCoins >= 1000) return compact(1000, 'k');
       return String(wholeCoins);
     };
 
