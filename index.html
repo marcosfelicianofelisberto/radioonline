@@ -1255,19 +1255,15 @@
     .shop-arrow { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); color: var(--text); font-size: 1.65rem; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
     .shop-arrow:hover { transform: translateY(-2px); border-color: #facc15; background: rgba(250,204,21,.14); }
     .shop-item { position: relative; isolation: isolate; min-height: 292px; display: grid; place-items: center; padding: 15px; border: 1px solid rgba(255,255,255,.14); border-radius: 23px; background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025)); text-align: center; transition: border-color .25s, box-shadow .25s; }
-    .shop-item::before { content: ''; position: absolute; z-index: -1; inset: -28px; border-radius: 42px; background: radial-gradient(ellipse at center, var(--shop-glow, rgba(148,163,184,.18)) 0%, transparent 68%); filter: blur(15px); opacity: .7; animation: shopAura 2.2s ease-in-out infinite; pointer-events: none; }
-    .shop-item[data-rarity="comum"] { --shop-glow: rgba(148,163,184,.3); border-color: rgba(148,163,184,.62); box-shadow: inset 0 0 35px rgba(148,163,184,.09), 0 0 22px rgba(148,163,184,.2); }
-    .shop-item[data-rarity="epico"] { --shop-glow: rgba(217,70,239,.62); border-color: rgba(217,70,239,.8); box-shadow: inset 0 0 42px rgba(217,70,239,.16), 0 0 46px rgba(217,70,239,.42); animation: shopRarityEpic 2.2s ease-in-out infinite; }
-    .shop-item[data-rarity="raro"] { --shop-glow: rgba(56,189,248,.82); border-color: rgba(56,189,248,.9); box-shadow: inset 0 0 48px rgba(56,189,248,.2), 0 0 68px rgba(56,189,248,.58); animation: shopRarityRare 1.9s ease-in-out infinite; }
-    .shop-item[data-rarity="lendario"] { --shop-glow: rgba(250,204,21,.98); border-color: rgba(250,204,21,1); box-shadow: inset 0 0 58px rgba(250,204,21,.24), 0 0 92px rgba(250,204,21,.76), 0 0 150px rgba(249,115,22,.36); animation: shopRarityLegendary 1.45s ease-in-out infinite; }
-    @keyframes shopAura { 50% { opacity: 1; transform: scale(1.12); } }
-    @keyframes shopRarityEpic { 50% { box-shadow: inset 0 0 52px rgba(217,70,239,.25), 0 0 68px rgba(217,70,239,.62); } }
-    @keyframes shopRarityRare { 50% { box-shadow: inset 0 0 60px rgba(56,189,248,.3), 0 0 92px rgba(56,189,248,.82), 0 0 130px rgba(34,211,238,.3); } }
-    @keyframes shopRarityLegendary { 50% { box-shadow: inset 0 0 70px rgba(250,204,21,.36), 0 0 125px rgba(250,204,21,1), 0 0 190px rgba(249,115,22,.58); } }
+    .shop-item::before { content: ''; position: absolute; z-index: -1; inset: -18px; border-radius: 34px; background: radial-gradient(ellipse at center, var(--shop-glow, rgba(148,163,184,.18)) 0%, transparent 68%); filter: blur(13px); opacity: .38; pointer-events: none; }
+    .shop-item[data-rarity="comum"] { --shop-glow: rgba(148,163,184,.5); border-color: rgba(148,163,184,.62); box-shadow: inset 0 0 24px rgba(148,163,184,.08), 0 0 18px rgba(148,163,184,.16); }
+    .shop-item[data-rarity="epico"] { --shop-glow: rgba(217,70,239,.8); border-color: rgba(217,70,239,.8); box-shadow: inset 0 0 28px rgba(217,70,239,.12), 0 0 34px rgba(217,70,239,.3); }
+    .shop-item[data-rarity="raro"] { --shop-glow: rgba(56,189,248,.9); border-color: rgba(56,189,248,.9); box-shadow: inset 0 0 34px rgba(56,189,248,.15), 0 0 52px rgba(56,189,248,.42); }
+    .shop-item[data-rarity="lendario"] { --shop-glow: rgba(250,204,21,1); border-color: rgba(250,204,21,1); box-shadow: inset 0 0 40px rgba(250,204,21,.18), 0 0 70px rgba(250,204,21,.52), 0 0 105px rgba(249,115,22,.18); }
     .shop-character-card { position: relative; z-index: 1; width: 100%; }
     .shop-card-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .shop-card-number { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; }
-    .shop-emote { position: relative; display: grid; place-items: center; width: 154px; height: 154px; margin: 4px auto 7px; border: 2px solid rgba(255,255,255,.3); border-radius: 50%; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.38), transparent 28%), repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 8deg, transparent 8deg 22deg), radial-gradient(circle, rgba(250,204,21,.36), rgba(124,58,237,.32) 62%, rgba(5,8,24,.85)); box-shadow: 0 0 48px rgba(250,204,21,.38), 0 0 82px var(--shop-glow, rgba(168,85,247,.26)), inset 0 0 22px rgba(255,255,255,.1); overflow: hidden; perspective: 700px; }
+    .shop-emote { position: relative; display: grid; place-items: center; width: 154px; height: 154px; margin: 4px auto 7px; border: 2px solid rgba(255,255,255,.32); border-radius: 50%; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.38), transparent 28%), repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 8deg, transparent 8deg 22deg), radial-gradient(circle, rgba(250,204,21,.36), rgba(124,58,237,.32) 62%, rgba(5,8,24,.85)); box-shadow: 0 0 34px var(--shop-glow, rgba(250,204,21,.3)), 0 0 72px color-mix(in srgb, var(--shop-glow, rgba(168,85,247,.26)) 72%, transparent), inset 0 0 22px rgba(255,255,255,.1); overflow: hidden; perspective: 700px; }
     .shop-emote::before { content: ''; position: absolute; width: 82%; height: 82%; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; box-shadow: inset 0 0 18px rgba(255,255,255,.2), 0 0 14px rgba(255,255,255,.16); pointer-events: none; }
     .shop-emote img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; padding: 7px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.32)); }
     .shop-item-name { margin: 7px 0 2px; font-weight: 900; letter-spacing: .04em; }
@@ -2784,7 +2780,7 @@
       coinsBadgeValue.textContent = compactCoins;
       coinsBadgeValue.title = `${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas`;
       coinsBadge.setAttribute('aria-label', `${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas acumuladas`);
-      const visibleCoinsLabel = visibleCoins.toFixed(1).replace('.', ',');
+      const visibleCoinsLabel = Math.floor(visibleCoins).toLocaleString('pt-BR');
       radioCoinsValue.textContent = visibleCoinsLabel;
       shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
       radioCoinsFill.style.width = `${progress}%`;
