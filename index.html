@@ -1235,27 +1235,60 @@
       font-weight: 800;
     }
     .profile-avatar { font-size: 1.15rem; line-height: 1; }
-    .coins-shop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: rgba(4, 5, 12, .72); backdrop-filter: blur(16px); }
+    .coins-shop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 18%, rgba(124,58,237,.22), transparent 42%), rgba(4, 5, 12, .82); backdrop-filter: blur(18px); }
     .coins-shop[hidden] { display: none; }
-    .coins-shop-box { position: relative; width: min(100%, 430px); padding: 24px; border: 1px solid color-mix(in srgb, #facc15 34%, var(--glass-border)); border-radius: 26px; background: linear-gradient(145deg, color-mix(in srgb, #facc15 8%, var(--glass-strong)), var(--glass-strong)); box-shadow: 0 24px 80px rgba(0,0,0,.42); }
-    .coins-shop-box h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; }
+    .coins-shop-box { position: relative; width: min(100%, 462px); padding: 25px; border: 1px solid rgba(250,204,21,.34); border-radius: 30px; background: linear-gradient(145deg, rgba(30,25,65,.96), rgba(8,10,24,.98)); box-shadow: 0 28px 100px rgba(0,0,0,.62), 0 0 55px rgba(124,58,237,.18); overflow: hidden; }
+    .coins-shop-box::before { content: ''; position: absolute; inset: -40% 15% auto; height: 180px; background: radial-gradient(ellipse, rgba(250,204,21,.16), transparent 68%); pointer-events: none; }
+    .coins-shop-box h2 { position: relative; margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 1.55rem; letter-spacing: -.03em; }
     .coins-shop-box p { color: var(--muted); font-size: .88rem; line-height: 1.45; }
     .shop-balance { margin: 8px 0 0; color: #fde68a; font-size: .9rem; font-weight: 800; }
-    .shop-carousel { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 9px; margin: 18px 0 12px; }
-    .shop-arrow { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: var(--glass); color: var(--text); font-size: 1.5rem; cursor: pointer; }
-    .shop-item { min-height: 188px; display: grid; place-items: center; padding: 17px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--glass-border)); border-radius: 20px; background: rgba(255,255,255,.045); text-align: center; }
-    .shop-emote { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 28px; background: linear-gradient(145deg, color-mix(in srgb, #facc15 24%, var(--glass)), color-mix(in srgb, var(--accent) 20%, var(--glass))); font-size: 3.3rem; box-shadow: 0 0 28px color-mix(in srgb, #facc15 22%, transparent); }
-    .shop-item-name { margin: 10px 0 2px; font-weight: 850; }
+    .shop-carousel { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 10px; margin: 19px 0 12px; }
+    .shop-arrow { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); color: var(--text); font-size: 1.65rem; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
+    .shop-arrow:hover { transform: translateY(-2px); border-color: #facc15; background: rgba(250,204,21,.14); }
+    .shop-item { min-height: 292px; display: grid; place-items: center; padding: 15px; border: 1px solid rgba(255,255,255,.14); border-radius: 23px; background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025)); text-align: center; transition: border-color .25s, box-shadow .25s; }
+    .shop-item[data-rarity="comum"] { border-color: rgba(148,163,184,.5); box-shadow: inset 0 0 35px rgba(148,163,184,.07); }
+    .shop-item[data-rarity="epico"] { border-color: rgba(217,70,239,.65); box-shadow: inset 0 0 38px rgba(217,70,239,.12), 0 0 22px rgba(217,70,239,.12); }
+    .shop-item[data-rarity="raro"] { border-color: rgba(56,189,248,.65); box-shadow: inset 0 0 38px rgba(56,189,248,.12), 0 0 22px rgba(56,189,248,.12); }
+    .shop-item[data-rarity="lendario"] { border-color: rgba(250,204,21,.78); box-shadow: inset 0 0 42px rgba(250,204,21,.14), 0 0 28px rgba(250,204,21,.16); }
+    .shop-character-card { width: 100%; }
+    .shop-card-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .shop-card-number { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; }
+    .shop-emote { display: grid; place-items: center; width: 112px; height: 112px; margin: 4px auto 7px; border: 1px solid rgba(255,255,255,.18); border-radius: 32px; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.22), transparent 32%), linear-gradient(145deg, rgba(250,204,21,.22), rgba(124,58,237,.22)); font-size: 4.35rem; box-shadow: 0 0 32px rgba(250,204,21,.2), inset 0 0 22px rgba(255,255,255,.07); }
+    .shop-item-name { margin: 7px 0 2px; font-weight: 900; letter-spacing: .04em; }
     .shop-item-cost { color: #fde68a; font-size: .78rem; }
-    .shop-rarity { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 999px; font-size: .64rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .shop-rarity { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px; font-size: .62rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
     .shop-rarity-comum { color: #cbd5e1; background: rgba(148,163,184,.16); }
-    .shop-rarity-raro { color: #86efac; background: rgba(34,197,94,.15); }
+    .shop-rarity-epico { color: #f0abfc; background: rgba(217,70,239,.2); box-shadow: 0 0 10px rgba(217,70,239,.22); }
+    .shop-rarity-raro { color: #7dd3fc; background: rgba(56,189,248,.17); box-shadow: 0 0 10px rgba(56,189,248,.2); }
     .shop-rarity-lendario { color: #fde68a; background: rgba(245,158,11,.18); box-shadow: 0 0 10px rgba(245,158,11,.2); }
     .shop-rarity-mitico { color: #f0abfc; background: rgba(217,70,239,.18); box-shadow: 0 0 10px rgba(217,70,239,.22); }
     .shop-rarity-ultra { color: #67e8f9; background: rgba(6,182,212,.18); box-shadow: 0 0 10px rgba(34,211,238,.22); }
     .shop-rarity-secreto { color: #f5d0fe; background: linear-gradient(90deg, rgba(244,114,182,.22), rgba(250,204,21,.2), rgba(56,189,248,.22)); box-shadow: 0 0 12px rgba(192,132,252,.25); }
-    .shop-buy { margin-top: 10px; padding: 9px 16px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #f59e0b, #a855f7); color: #fff; font-weight: 800; cursor: pointer; }
+    .shop-buy { margin-top: 11px; padding: 10px 20px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #facc15, #f97316 48%, #a855f7); color: #160b2b; font-weight: 950; cursor: pointer; box-shadow: 0 8px 20px rgba(249,115,22,.22); transition: transform .2s, filter .2s; }
+    .shop-buy:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.12); }
     .shop-buy:disabled { cursor: not-allowed; opacity: .48; }
+    .shop-emote.anim-bounce { animation: shopBounce 1.7s ease-in-out infinite; }
+    .shop-emote.anim-float { animation: shopFloat 2.5s ease-in-out infinite; }
+    .shop-emote.anim-sway { animation: shopSway 2s ease-in-out infinite; }
+    .shop-emote.anim-launch { animation: shopLaunch 1.6s ease-in-out infinite; }
+    .shop-emote.anim-dance { animation: shopDance .9s ease-in-out infinite; }
+    .shop-emote.anim-orbit { animation: shopOrbit 2.4s linear infinite; }
+    .shop-emote.anim-rage { animation: shopRage .5s ease-in-out infinite; }
+    .shop-emote.anim-pulse { animation: shopPulse 1.3s ease-in-out infinite; }
+    .shop-emote.anim-glitch { animation: shopGlitch 1.1s steps(2, end) infinite; }
+    .shop-emote.anim-shake { animation: shopShake .45s ease-in-out infinite; }
+    .shop-emote.anim-rainbow { animation: shopRainbow 2.2s ease-in-out infinite; }
+    @keyframes shopBounce { 50% { transform: translateY(-11px) scale(1.06); } }
+    @keyframes shopFloat { 50% { transform: translateY(-9px) rotate(3deg); } }
+    @keyframes shopSway { 50% { transform: rotate(8deg) scale(1.05); } }
+    @keyframes shopLaunch { 50% { transform: translateY(-14px) rotate(-5deg); filter: drop-shadow(0 0 16px #fb923c); } }
+    @keyframes shopDance { 25% { transform: rotate(-9deg) translateX(-5px); } 75% { transform: rotate(9deg) translateX(5px); } }
+    @keyframes shopOrbit { 50% { transform: rotateY(180deg) scale(1.08); } }
+    @keyframes shopRage { 25% { transform: translateX(-4px) rotate(-4deg); } 75% { transform: translateX(4px) rotate(4deg); } }
+    @keyframes shopPulse { 50% { transform: scale(1.12); filter: drop-shadow(0 0 18px #fb7185); } }
+    @keyframes shopGlitch { 50% { transform: translate(3px, -2px) skewX(-7deg); filter: hue-rotate(80deg); } }
+    @keyframes shopShake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    @keyframes shopRainbow { 50% { transform: scale(1.13) rotate(5deg); filter: hue-rotate(130deg) drop-shadow(0 0 18px #c084fc); } }
     .shop-message { min-height: 20px; margin: 10px 0 0 !important; color: var(--cyan) !important; text-align: center; }
     .auth-dialog {
       position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px;
@@ -2234,8 +2267,8 @@
   <section id="coins-shop" class="coins-shop" hidden aria-hidden="true">
     <div class="coins-shop-box" role="dialog" aria-modal="true" aria-labelledby="coins-shop-title">
       <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar loja de emotes">×</button>
-      <h2 id="coins-shop-title">Loja de emotes</h2>
-      <p>Compre um emote e use-o como sua foto de perfil no Groove.</p>
+      <h2 id="coins-shop-title">Cartas do Groove</h2>
+      <p>Desbloqueie emotes colecionáveis e use sua carta como avatar no Groove.</p>
       <div class="shop-balance">Seu saldo: 🪙 <span id="shop-balance-value">0</span></div>
       <div class="shop-carousel">
         <button id="shop-prev" class="shop-arrow" type="button" aria-label="Emote anterior">‹</button>
@@ -2636,22 +2669,18 @@
 
     const GROOVE_COIN_INTERVAL = 60;
     const SHOP_EMOTES = [
-      { avatar: '🐱🎵', name: 'GATO HYPADO', code: ':gato_hypado:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 40 },
-      { avatar: '😭✨', name: 'CHORO DE OURO', code: ':choro_ouro:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 100 },
-      { avatar: '🦊🔥', name: 'FOGO NOS OLHOS', code: ':fogo_olhos:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 180 },
-      { avatar: '🐈🪙', name: 'LUCKY CAT', code: ':lucky_cat:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 260 },
-      { avatar: '☕⚡', name: 'CAFÉ ENÉRGICO', code: ':cafe_energico:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 340 },
-      { avatar: '🐼🔥', name: 'PANDA FURIOSO', code: ':panda_furioso:', rarity: 'mitico', rarityLabel: 'Mítico', cost: 420 },
-      { avatar: '🤬💢', name: 'RAGE SUPREMO', code: ':rage_supremo:', rarity: 'mitico', rarityLabel: 'Mítico', cost: 500 },
-      { avatar: '🐸👑', name: 'GG REALEZA', code: ':gg_realeza:', rarity: 'ultra', rarityLabel: 'Ultra Raro', cost: 600 },
-      { avatar: '🏆👍', name: 'GG SUPREMO', code: ':gg_supremo:', rarity: 'ultra', rarityLabel: 'Ultra Raro', cost: 680 },
-      { avatar: '🤦‍♂️🌌', name: 'SUPER FACEPALM', code: ':super_facepalm:', rarity: 'ultra', rarityLabel: 'Ultra Raro', cost: 760 },
-      { avatar: '🐶🕶️', name: 'CACHORRO DE ÓCULOS', code: ':dog_oculos:', rarity: 'ultra', rarityLabel: 'Ultra Raro', cost: 820 },
-      { avatar: '🧑‍🚀⭐', name: 'SURPRESA CÓSMICA', code: ':surpresa_cosmica:', rarity: 'ultra', rarityLabel: 'Ultra Raro', cost: 880 },
-      { avatar: '🪩🕺', name: 'DANCE PARTY', code: ':dance_party:', rarity: 'secreto', rarityLabel: 'Secreto', cost: 920 },
-      { avatar: '🐉🌈', name: 'CHAMPION DRAGON', code: ':champion_dragon:', rarity: 'secreto', rarityLabel: 'Secreto', cost: 950 },
-      { avatar: '🦎🎉', name: 'HYPE AXOLOTL', code: ':hype_axolotl:', rarity: 'secreto', rarityLabel: 'Secreto', cost: 980 },
-      { avatar: '🐐😎', name: 'CHILL GOAT', code: ':chill_goat:', rarity: 'secreto', rarityLabel: 'Secreto', cost: 1000 }
+      { avatar: '🙂✨', name: 'SORRISO GLOW', code: ':sorriso_glow:', rarity: 'comum', rarityLabel: 'Comum', cost: 40, animation: 'bounce' },
+      { avatar: '🎧💫', name: 'BATIDA LEVE', code: ':batida_leve:', rarity: 'comum', rarityLabel: 'Comum', cost: 60, animation: 'float' },
+      { avatar: '😎🎵', name: 'DJ DE BOA', code: ':dj_de_boa:', rarity: 'comum', rarityLabel: 'Comum', cost: 80, animation: 'sway' },
+      { avatar: '🚀🔥', name: 'TURBO GROOVE', code: ':turbo_groove:', rarity: 'epico', rarityLabel: 'Épico', cost: 180, animation: 'launch' },
+      { avatar: '🪩🕺', name: 'NEON DANCE', code: ':neon_dance:', rarity: 'epico', rarityLabel: 'Épico', cost: 240, animation: 'dance' },
+      { avatar: '🌌🎶', name: 'COSMIC BEAT', code: ':cosmic_beat:', rarity: 'epico', rarityLabel: 'Épico', cost: 300, animation: 'orbit' },
+      { avatar: '🐉⚡', name: 'DRAGON BASS', code: ':dragon_bass:', rarity: 'raro', rarityLabel: 'Raro', cost: 420, animation: 'rage' },
+      { avatar: '🦊🔥', name: 'FIRE FOX', code: ':fire_fox:', rarity: 'raro', rarityLabel: 'Raro', cost: 500, animation: 'pulse' },
+      { avatar: '👾💜', name: 'PIXEL MASTER', code: ':pixel_master:', rarity: 'raro', rarityLabel: 'Raro', cost: 600, animation: 'glitch' },
+      { avatar: '👑🎛️', name: 'GROOVE KING', code: ':groove_king:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 750, animation: 'float' },
+      { avatar: '⚡🎤', name: 'ELECTRIC SOUL', code: ':electric_soul:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 850, animation: 'shake' },
+      { avatar: '🌈✨', name: 'SPECTRUM GOD', code: ':spectrum_god:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 1000, animation: 'rainbow' }
     ];
     let grooveCoins = (() => {
       try {
@@ -2682,7 +2711,8 @@
       const owned = ownedEmotes.has(item.avatar);
       const canBuy = grooveCoins.coins >= item.cost;
       shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
-      shopItem.innerHTML = `<div><div class="shop-emote" aria-hidden="true">${item.avatar}</div><div class="shop-item-name">${item.name}</div><span class="shop-rarity shop-rarity-${item.rarity}">${item.rarityLabel}</span><div class="shop-item-cost">${item.cost.toLocaleString('pt-BR')} moedas</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'buy'}" ${!owned && !canBuy ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Usar emote') : 'Comprar'}</button></div>`;
+      shopItem.dataset.rarity = item.rarity;
+      shopItem.innerHTML = `<div class="shop-character-card"><div class="shop-card-top"><span class="shop-rarity shop-rarity-${item.rarity}">${item.rarityLabel}</span><span class="shop-card-number">CARTA ${String(shopIndex + 1).padStart(2, '0')}</span></div><div class="shop-emote anim-${item.animation}" aria-hidden="true">${item.avatar}</div><div class="shop-item-name">${item.name}</div><div class="shop-item-cost">🪙 ${item.cost.toLocaleString('pt-BR')} moedas</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'buy'}" ${!owned && !canBuy ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Usar personagem') : 'Desbloquear carta'}</button></div>`;
       shopMessage.textContent = owned ? 'Você já possui este emote.' : (canBuy ? 'Use suas moedas para desbloquear.' : `Faltam ${item.cost - grooveCoins.coins} moedas.`);
     }
 
