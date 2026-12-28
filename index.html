@@ -189,6 +189,7 @@
     }
 
     .brand {
+      flex: 1;
       min-width: 0;
       display: flex;
       align-items: center;
@@ -222,7 +223,7 @@
       0%, 100% { transform: translateY(0) rotate(0deg); }
       50% { transform: translateY(-1px) rotate(-5deg); }
     }
-    .brand-name { white-space: nowrap; }
+    .brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .icon-btn {
       display: inline-flex;
@@ -285,6 +286,9 @@
       .eq-header-toggle .eq-header-label { display: none; }
       .auth-button { flex-basis: 42px; width: 42px; max-width: 42px; padding: 0 4px; }
       .brand { gap: 7px; font-size: .95rem; }
+      .header-actions { gap: 4px; }
+      .coins-badge { min-width: 52px; width: 52px; padding: 0 6px; font-size: .7rem; }
+      .coins-badge .coin-icon { font-size: .82rem; }
     }
 
     /* Destaque compacto: título + tocando agora */
@@ -2633,8 +2637,9 @@
       const elapsed = grooveCoins.seconds % GROOVE_COIN_INTERVAL;
       const progress = (elapsed / GROOVE_COIN_INTERVAL) * 100;
       const remaining = GROOVE_COIN_INTERVAL - elapsed;
-      coinsBadgeValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
-      radioCoinsValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
+      const visibleCoins = (grooveCoins.seconds / GROOVE_COIN_INTERVAL).toFixed(1).replace('.', ',');
+      coinsBadgeValue.textContent = visibleCoins;
+      radioCoinsValue.textContent = visibleCoins;
       radioCoinsFill.style.width = `${progress}%`;
       radioCoinsNext.textContent = `${formatListeningTime(remaining)} restantes`;
       radioCoinsTime.textContent = grooveCoins.seconds > 0
