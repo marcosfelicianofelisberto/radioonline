@@ -289,6 +289,9 @@
     .eq-header-toggle.is-locked { width: auto; min-width: 70px; padding: 0 7px; gap: 4px; font-size: .68rem; }
 
     @media (max-width: 560px) {
+      header.glass { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+      header.glass > .brand { flex: 1 1 100%; }
+      header.glass > .header-actions { flex: 1 1 100%; justify-content: flex-end; }
       .eq-header-toggle { width: 42px; padding: 0; }
       .eq-header-toggle.is-locked { width: auto; min-width: 68px; padding: 0 6px; }
       .eq-header-toggle .eq-header-label { display: none; }
