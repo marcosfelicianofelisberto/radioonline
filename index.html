@@ -1234,7 +1234,8 @@
       font-size: .58rem;
       font-weight: 800;
     }
-    .profile-avatar { font-size: 1.15rem; line-height: 1; }
+    .profile-avatar { display: grid; place-items: center; width: 100%; height: 100%; font-size: 1.15rem; line-height: 1; }
+    .profile-avatar img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 0 5px rgba(168,85,247,.7)); }
     .coins-shop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 18%, rgba(124,58,237,.22), transparent 42%), rgba(4, 5, 12, .82); backdrop-filter: blur(18px); }
     .coins-shop[hidden] { display: none; }
     .coins-shop-box { position: relative; width: min(100%, 462px); padding: 25px; border: 1px solid rgba(250,204,21,.34); border-radius: 30px; background: linear-gradient(145deg, rgba(30,25,65,.96), rgba(8,10,24,.98)); box-shadow: 0 28px 100px rgba(0,0,0,.62), 0 0 55px rgba(124,58,237,.18); overflow: hidden; }
@@ -1253,7 +1254,8 @@
     .shop-character-card { width: 100%; }
     .shop-card-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .shop-card-number { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; }
-    .shop-emote { display: grid; place-items: center; width: 112px; height: 112px; margin: 4px auto 7px; border: 1px solid rgba(255,255,255,.18); border-radius: 32px; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.22), transparent 32%), linear-gradient(145deg, rgba(250,204,21,.22), rgba(124,58,237,.22)); font-size: 4.35rem; box-shadow: 0 0 32px rgba(250,204,21,.2), inset 0 0 22px rgba(255,255,255,.07); }
+    .shop-emote { display: grid; place-items: center; width: 142px; height: 142px; margin: 4px auto 7px; border: 1px solid rgba(255,255,255,.18); border-radius: 32px; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.22), transparent 32%), linear-gradient(145deg, rgba(250,204,21,.22), rgba(124,58,237,.22)); box-shadow: 0 0 32px rgba(250,204,21,.2), inset 0 0 22px rgba(255,255,255,.07); overflow: hidden; }
+    .shop-emote img { width: 100%; height: 100%; object-fit: contain; padding: 7px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.32)); }
     .shop-item-name { margin: 7px 0 2px; font-weight: 900; letter-spacing: .04em; }
     .shop-item-cost { color: #fde68a; font-size: .78rem; }
     .shop-rarity { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px; font-size: .62rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
@@ -2669,18 +2671,15 @@
 
     const GROOVE_COIN_INTERVAL = 60;
     const SHOP_EMOTES = [
-      { avatar: '🙂✨', name: 'SORRISO GLOW', code: ':sorriso_glow:', rarity: 'comum', rarityLabel: 'Comum', cost: 40, animation: 'bounce' },
-      { avatar: '🎧💫', name: 'BATIDA LEVE', code: ':batida_leve:', rarity: 'comum', rarityLabel: 'Comum', cost: 60, animation: 'float' },
-      { avatar: '😎🎵', name: 'DJ DE BOA', code: ':dj_de_boa:', rarity: 'comum', rarityLabel: 'Comum', cost: 80, animation: 'sway' },
-      { avatar: '🚀🔥', name: 'TURBO GROOVE', code: ':turbo_groove:', rarity: 'epico', rarityLabel: 'Épico', cost: 180, animation: 'launch' },
-      { avatar: '🪩🕺', name: 'NEON DANCE', code: ':neon_dance:', rarity: 'epico', rarityLabel: 'Épico', cost: 240, animation: 'dance' },
-      { avatar: '🌌🎶', name: 'COSMIC BEAT', code: ':cosmic_beat:', rarity: 'epico', rarityLabel: 'Épico', cost: 300, animation: 'orbit' },
-      { avatar: '🐉⚡', name: 'DRAGON BASS', code: ':dragon_bass:', rarity: 'raro', rarityLabel: 'Raro', cost: 420, animation: 'rage' },
-      { avatar: '🦊🔥', name: 'FIRE FOX', code: ':fire_fox:', rarity: 'raro', rarityLabel: 'Raro', cost: 500, animation: 'pulse' },
-      { avatar: '👾💜', name: 'PIXEL MASTER', code: ':pixel_master:', rarity: 'raro', rarityLabel: 'Raro', cost: 600, animation: 'glitch' },
-      { avatar: '👑🎛️', name: 'GROOVE KING', code: ':groove_king:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 750, animation: 'float' },
-      { avatar: '⚡🎤', name: 'ELECTRIC SOUL', code: ':electric_soul:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 850, animation: 'shake' },
-      { avatar: '🌈✨', name: 'SPECTRUM GOD', code: ':spectrum_god:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 1000, animation: 'rainbow' }
+      { avatar: 'hero-pulse', image: 'assets/hero-pulse.png', name: 'PULSE', code: ':pulse:', rarity: 'comum', rarityLabel: 'Comum', cost: 40, animation: 'bounce' },
+      { avatar: 'hero-beat', image: 'assets/hero-beat.png', name: 'BEAT', code: ':beat:', rarity: 'comum', rarityLabel: 'Comum', cost: 80, animation: 'dance' },
+      { avatar: 'hero-spark', image: 'assets/hero-spark.png', name: 'SPARK', code: ':spark:', rarity: 'epico', rarityLabel: 'Épico', cost: 180, animation: 'launch' },
+      { avatar: 'hero-orbit', image: 'assets/hero-orbit.png', name: 'ORBIT', code: ':orbit:', rarity: 'epico', rarityLabel: 'Épico', cost: 280, animation: 'orbit' },
+      { avatar: 'hero-riff', image: 'assets/hero-riff.png', name: 'RIFF', code: ':riff:', rarity: 'raro', rarityLabel: 'Raro', cost: 420, animation: 'sway' },
+      { avatar: 'hero-voltage', image: 'assets/hero-voltage.png', name: 'VOLTAGE', code: ':voltage:', rarity: 'raro', rarityLabel: 'Raro', cost: 560, animation: 'pulse' },
+      { avatar: 'hero-bass', image: 'assets/hero-bass.png', name: 'BASS TITAN', code: ':bass_titan:', rarity: 'raro', rarityLabel: 'Raro', cost: 680, animation: 'rage' },
+      { avatar: 'hero-lumen', image: 'assets/hero-lumen.png', name: 'LUMEN', code: ':lumen:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 800, animation: 'float' },
+      { avatar: 'hero-echo', image: 'assets/hero-echo.png', name: 'ECHO', code: ':echo:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 1000, animation: 'glitch' }
     ];
     let grooveCoins = (() => {
       try {
@@ -2712,7 +2711,7 @@
       const canBuy = grooveCoins.coins >= item.cost;
       shopBalanceValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
       shopItem.dataset.rarity = item.rarity;
-      shopItem.innerHTML = `<div class="shop-character-card"><div class="shop-card-top"><span class="shop-rarity shop-rarity-${item.rarity}">${item.rarityLabel}</span><span class="shop-card-number">CARTA ${String(shopIndex + 1).padStart(2, '0')}</span></div><div class="shop-emote anim-${item.animation}" aria-hidden="true">${item.avatar}</div><div class="shop-item-name">${item.name}</div><div class="shop-item-cost">🪙 ${item.cost.toLocaleString('pt-BR')} moedas</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'buy'}" ${!owned && !canBuy ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Usar personagem') : 'Desbloquear carta'}</button></div>`;
+      shopItem.innerHTML = `<div class="shop-character-card"><div class="shop-card-top"><span class="shop-rarity shop-rarity-${item.rarity}">${item.rarityLabel}</span><span class="shop-card-number">CARTA ${String(shopIndex + 1).padStart(2, '0')}</span></div><div class="shop-emote anim-${item.animation}" aria-hidden="true"><img src="${item.image}" alt="${item.name}"></div><div class="shop-item-name">${item.name}</div><div class="shop-item-cost">🪙 ${item.cost.toLocaleString('pt-BR')} moedas</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'buy'}" ${!owned && !canBuy ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Usar personagem') : 'Desbloquear carta'}</button></div>`;
       shopMessage.textContent = owned ? 'Você já possui este emote.' : (canBuy ? 'Use suas moedas para desbloquear.' : `Faltam ${item.cost - grooveCoins.coins} moedas.`);
     }
 
@@ -2786,7 +2785,8 @@
     const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
     const setAuthMessage = (text) => { authMessage.textContent = text; };
     const updateAuthUi = () => {
-      authOpen.innerHTML = chatNickname ? `<span class="profile-avatar" aria-hidden="true">${chatAvatar}</span>` : '<span class="profile-avatar" aria-hidden="true">👤</span>';
+      const selectedAvatar = SHOP_EMOTES.find((item) => item.avatar === chatAvatar);
+      authOpen.innerHTML = chatNickname ? `<span class="profile-avatar" aria-hidden="true">${selectedAvatar ? `<img src="${selectedAvatar.image}" alt="${selectedAvatar.name}">` : '👤'}</span>` : '<span class="profile-avatar" aria-hidden="true">👤</span>';
       authOpen.setAttribute('aria-label', chatNickname ? `Perfil de ${chatNickname}` : 'Escolher apelido');
       authOpen.title = chatNickname || 'Escolher apelido';
       chatStatus.textContent = chatNickname ? `Comentando como ${chatNickname}` : 'Entre para comentar';
