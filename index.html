@@ -2786,6 +2786,7 @@
 
     let current = null;
     let radioScreenHistoryEntry = false;
+    let coinsShopHistoryEntry = false;
     let floatingCommentsTimer = null;
     let floatingChatRows = [];
     let floatingChatIndex = 0;
@@ -2885,14 +2886,25 @@
     }
 
     function openCoinsShop() {
+      if (coinsShop.hidden) {
+        history.pushState({ talismanCollection: true }, '', `${location.pathname}${location.search}#talismas`);
+        coinsShopHistoryEntry = true;
+      }
       coinsShop.hidden = false;
       coinsShop.setAttribute('aria-hidden', 'false');
       renderShop();
     }
 
-    function closeCoinsShop() {
+    function closeCoinsShop({ fromHistory = false } = {}) {
+      if (coinsShop.hidden) return;
+      if (coinsShopHistoryEntry && !fromHistory) {
+        coinsShopHistoryEntry = false;
+        history.back();
+        return;
+      }
       coinsShop.hidden = true;
       coinsShop.setAttribute('aria-hidden', 'true');
+      coinsShopHistoryEntry = false;
     }
 
     const formatCompactCoins = (value) => {
@@ -4135,6 +4147,10 @@
       if (radioScreen.classList.contains('open') && event.key === 'ArrowRight') navigateRadio(1);
     });
     window.addEventListener('popstate', () => {
+      if (!coinsShop.hidden) {
+        closeCoinsShop({ fromHistory: true });
+        return;
+      }
       if (radioScreen.classList.contains('open')) setRadioScreenOpen(false, { fromHistory: true });
     });
 
