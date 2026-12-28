@@ -1248,10 +1248,13 @@
     .shop-arrow { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); color: var(--text); font-size: 1.65rem; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
     .shop-arrow:hover { transform: translateY(-2px); border-color: #facc15; background: rgba(250,204,21,.14); }
     .shop-item { min-height: 292px; display: grid; place-items: center; padding: 15px; border: 1px solid rgba(255,255,255,.14); border-radius: 23px; background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025)); text-align: center; transition: border-color .25s, box-shadow .25s; }
-    .shop-item[data-rarity="comum"] { border-color: rgba(148,163,184,.5); box-shadow: inset 0 0 35px rgba(148,163,184,.07); }
-    .shop-item[data-rarity="epico"] { border-color: rgba(217,70,239,.65); box-shadow: inset 0 0 38px rgba(217,70,239,.12), 0 0 22px rgba(217,70,239,.12); }
-    .shop-item[data-rarity="raro"] { border-color: rgba(56,189,248,.65); box-shadow: inset 0 0 38px rgba(56,189,248,.12), 0 0 22px rgba(56,189,248,.12); }
-    .shop-item[data-rarity="lendario"] { border-color: rgba(250,204,21,.78); box-shadow: inset 0 0 42px rgba(250,204,21,.14), 0 0 28px rgba(250,204,21,.16); }
+    .shop-item[data-rarity="comum"] { border-color: rgba(148,163,184,.5); box-shadow: inset 0 0 35px rgba(148,163,184,.07), 0 0 14px rgba(148,163,184,.12); }
+    .shop-item[data-rarity="epico"] { border-color: rgba(217,70,239,.65); box-shadow: inset 0 0 38px rgba(217,70,239,.12), 0 0 28px rgba(217,70,239,.2); animation: shopRarityEpic 2.4s ease-in-out infinite; }
+    .shop-item[data-rarity="raro"] { border-color: rgba(56,189,248,.65); box-shadow: inset 0 0 38px rgba(56,189,248,.12), 0 0 40px rgba(56,189,248,.28); animation: shopRarityRare 2.1s ease-in-out infinite; }
+    .shop-item[data-rarity="lendario"] { border-color: rgba(250,204,21,.78); box-shadow: inset 0 0 42px rgba(250,204,21,.14), 0 0 58px rgba(250,204,21,.4); animation: shopRarityLegendary 1.65s ease-in-out infinite; }
+    @keyframes shopRarityEpic { 50% { box-shadow: inset 0 0 44px rgba(217,70,239,.2), 0 0 42px rgba(217,70,239,.36); } }
+    @keyframes shopRarityRare { 50% { box-shadow: inset 0 0 48px rgba(56,189,248,.2), 0 0 58px rgba(56,189,248,.46); } }
+    @keyframes shopRarityLegendary { 50% { box-shadow: inset 0 0 56px rgba(250,204,21,.24), 0 0 82px rgba(250,204,21,.64), 0 0 120px rgba(249,115,22,.2); } }
     .shop-character-card { width: 100%; }
     .shop-card-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .shop-card-number { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; }
@@ -1303,6 +1306,12 @@
     .auth-box p { margin: 0 0 16px; color: var(--muted); font-size: .9rem; }
     .profile-card-stage { position: relative; margin: 16px 0 18px; padding: 14px; border: 1px solid rgba(250,204,21,.34); border-radius: 22px; background: radial-gradient(circle at 50% 20%, rgba(168,85,247,.2), transparent 58%), linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,.025)); text-align: center; overflow: hidden; }
     .profile-card-stage::before { content: ''; position: absolute; inset: -45% 18% auto; height: 130px; background: radial-gradient(ellipse, rgba(250,204,21,.2), transparent 68%); pointer-events: none; }
+    .profile-card-stage::after { content: ''; position: absolute; inset: 3px; border: 1px solid var(--profile-glow, rgba(148,163,184,.35)); border-radius: 19px; box-shadow: 0 0 18px var(--profile-glow, rgba(148,163,184,.2)); pointer-events: none; animation: profileGlow 2.4s ease-in-out infinite; }
+    .profile-card-stage[data-rarity="comum"] { --profile-glow: rgba(148,163,184,.5); box-shadow: 0 0 18px rgba(148,163,184,.16); }
+    .profile-card-stage[data-rarity="epico"] { --profile-glow: rgba(217,70,239,.8); box-shadow: 0 0 34px rgba(217,70,239,.3); }
+    .profile-card-stage[data-rarity="raro"] { --profile-glow: rgba(56,189,248,.9); box-shadow: 0 0 52px rgba(56,189,248,.42); }
+    .profile-card-stage[data-rarity="lendario"] { --profile-glow: rgba(250,204,21,1); box-shadow: 0 0 70px rgba(250,204,21,.58), 0 0 110px rgba(249,115,22,.22); }
+    @keyframes profileGlow { 50% { opacity: .62; transform: scale(1.015); } }
     .profile-card-label { position: relative; color: var(--muted); font-size: .65rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
     .profile-card-art { position: relative; display: grid; place-items: center; width: 150px; height: 150px; margin: 8px auto 5px; border: 1px solid rgba(255,255,255,.18); border-radius: 34px; background: linear-gradient(145deg, rgba(250,204,21,.2), rgba(124,58,237,.2)); box-shadow: 0 0 30px rgba(250,204,21,.18), inset 0 0 24px rgba(255,255,255,.08); animation: profileCardFloat 3s ease-in-out infinite; }
     .profile-card-art img { width: 100%; height: 100%; padding: 8px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0,0,0,.35)); }
@@ -2814,6 +2823,7 @@
       const welcomeMessage = chatNickname
         ? `Bem-vindo de volta, ${safeNickname}! Você é um ouvinte ${listenerLevel} da rádio.`
         : `Parabéns! Você é um ouvinte ${listenerLevel} da rádio.`;
+      profileCardStage.dataset.rarity = selectedAvatar.rarity;
       profileCardStage.innerHTML = `<span class="profile-card-label">Carta equipada</span><div class="profile-card-art"><img src="${selectedAvatar.image}" alt="${selectedAvatar.name}"></div><div class="profile-card-name">${selectedAvatar.name}</div><p class="profile-card-meta"><span class="shop-rarity shop-rarity-${selectedAvatar.rarity}">${selectedAvatar.rarityLabel}</span></p><p class="profile-card-message">${welcomeMessage}</p>`;
       profileSavedName.hidden = !chatNickname;
       profileSavedName.textContent = chatNickname ? `Nome salvo: ${chatNickname}` : '';
