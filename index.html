@@ -2802,24 +2802,8 @@
     const EQ_UNLOCK_COST = 2000;
     const EQ_UNLOCK_STORAGE_KEY = 'groove-equalizer-unlocked-v1';
     const SHOP_EMOTES = [
-      { avatar: 'hero-pulse', image: 'assets/hero-pulse.png', name: 'PULSE', code: ':pulse:', rarity: 'comum', rarityLabel: 'Comum', cost: 0, animation: 'bounce' },
-      { avatar: 'hero-beat', image: 'assets/hero-beat.png', name: 'BEAT', code: ':beat:', rarity: 'comum', rarityLabel: 'Comum', cost: 80, animation: 'dance' },
-      { avatar: 'hero-spark', image: 'assets/hero-spark.png', name: 'SPARK', code: ':spark:', rarity: 'epico', rarityLabel: 'Épico', cost: 180, animation: 'launch' },
-      { avatar: 'hero-orbit', image: 'assets/hero-orbit.png', name: 'ORBIT', code: ':orbit:', rarity: 'epico', rarityLabel: 'Épico', cost: 280, animation: 'orbit' },
-      { avatar: 'hero-riff', image: 'assets/hero-riff.png', name: 'RIFF', code: ':riff:', rarity: 'raro', rarityLabel: 'Raro', cost: 420, animation: 'sway' },
-      { avatar: 'hero-voltage', image: 'assets/hero-voltage.png', name: 'VOLTAGE', code: ':voltage:', rarity: 'raro', rarityLabel: 'Raro', cost: 560, animation: 'pulse' },
-      { avatar: 'hero-bass', image: 'assets/hero-bass.png', name: 'BASS TITAN', code: ':bass_titan:', rarity: 'raro', rarityLabel: 'Raro', cost: 680, animation: 'rage' },
-      { avatar: 'hero-lumen', image: 'assets/hero-lumen.png', name: 'LUMEN', code: ':lumen:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 800, animation: 'float' },
-      { avatar: 'hero-echo', image: 'assets/hero-echo.png', name: 'ECHO', code: ':echo:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 1000, animation: 'glitch' },
-      { avatar: 'talisman-vera', image: 'assets/talisman-vera.webp', name: 'VERA', code: ':vera:', rarity: 'comum', rarityLabel: 'Comum', cost: 1500, animation: 'dance' },
-      { avatar: 'talisman-nitro', image: 'assets/talisman-nitro.webp', name: 'NITRO', code: ':nitro:', rarity: 'epico', rarityLabel: 'Épico', cost: 2000, animation: 'launch' },
-      { avatar: 'talisman-sol', image: 'assets/talisman-sol.webp', name: 'SOL', code: ':sol:', rarity: 'epico', rarityLabel: 'Épico', cost: 2500, animation: 'orbit' },
-      { avatar: 'talisman-miles', image: 'assets/talisman-miles.webp', name: 'MILES', code: ':miles:', rarity: 'raro', rarityLabel: 'Raro', cost: 3200, animation: 'sway' },
-      { avatar: 'talisman-jade', image: 'assets/talisman-jade.webp', name: 'JADE', code: ':jade:', rarity: 'raro', rarityLabel: 'Raro', cost: 4000, animation: 'pulse' },
-      { avatar: 'talisman-iron-maestro', image: 'assets/talisman-iron-maestro.webp', name: 'IRON MAESTRO', code: ':iron_maestro:', rarity: 'raro', rarityLabel: 'Raro', cost: 4800, animation: 'rage' },
-      { avatar: 'talisman-nova', image: 'assets/talisman-nova.webp', name: 'NOVA', code: ':nova:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 6000, animation: 'float' },
-      { avatar: 'talisman-raven', image: 'assets/talisman-raven.webp', name: 'RAVEN', code: ':raven:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 7500, animation: 'glitch' },
-      { avatar: 'talisman-cobra', image: 'assets/talisman-cobra.webp', name: 'COBRA', code: ':cobra:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 9000, animation: 'shake' }
+      { avatar: 'hero-pulse', image: 'assets/hero-pulse.png', name: 'PULSE', code: ':pulse:', rarity: 'comum', rarityLabel: 'Comum', animation: 'bounce' },
+      { avatar: 'hero-spark', image: 'assets/hero-spark.png', name: 'SPARK', code: ':spark:', rarity: 'epico', rarityLabel: 'Épico', animation: 'launch' }
     ];
     let grooveCoins = (() => {
       try {
@@ -2846,9 +2830,11 @@
     let profileTalismanIndex = null;
     try {
       const savedEmotes = JSON.parse(localStorage.getItem('groove-owned-emotes') || '[]');
-      if (Array.isArray(savedEmotes)) ownedEmotes = new Set(savedEmotes);
+      if (Array.isArray(savedEmotes)) {
+        const validAvatars = new Set(SHOP_EMOTES.map((item) => item.avatar));
+        ownedEmotes = new Set(savedEmotes.filter((avatar) => validAvatars.has(avatar)));
+      }
     } catch (error) { /* usa o emote inicial */ }
-    ownedEmotes.delete('talisman-axel');
     ownedEmotes.add(SHOP_EMOTES[0].avatar);
     const talismanUnlockMinutes = (index) => index === 0 ? 0 : index === 1 ? 10 : 30 + (index - 2) * 20;
     function unlockTalismansByListening() {
