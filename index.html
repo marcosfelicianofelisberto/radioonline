@@ -1317,6 +1317,12 @@
     .profile-card-name { position: relative; font-weight: 950; letter-spacing: .08em; }
     .profile-card-meta { position: relative; margin: 4px 0 0 !important; font-size: .72rem !important; }
     .profile-card-message { position: relative; margin: 10px 0 0 !important; color: var(--text) !important; font-size: .78rem !important; line-height: 1.4 !important; }
+    .profile-talisman-nav { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px auto 0; width: min(100%, 250px); }
+    .profile-talisman-arrow { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 1px solid color-mix(in srgb, var(--profile-glow, #a855f7) 55%, var(--glass-border)); border-radius: 50%; background: rgba(255,255,255,.08); color: var(--text); font-size: 1.35rem; line-height: 1; cursor: pointer; transition: transform .2s, background .2s, box-shadow .2s; }
+    .profile-talisman-arrow:hover, .profile-talisman-arrow:focus-visible { transform: scale(1.08); background: color-mix(in srgb, var(--profile-glow, #a855f7) 24%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--profile-glow, #a855f7) 55%, transparent); outline: none; }
+    .profile-talisman-count { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .profile-equip-button { position: relative; width: min(100%, 250px); margin-top: 10px; padding: 9px 14px; border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--accent), #a855f7); color: #fff; font-weight: 850; cursor: pointer; box-shadow: 0 7px 18px color-mix(in srgb, var(--profile-glow, #a855f7) 28%, transparent); }
+    .profile-equip-button:disabled { cursor: default; opacity: .55; filter: saturate(.65); }
     .profile-saved-name { margin: 0 0 12px !important; color: var(--text) !important; text-align: center; }
     .auth-box input, .chat-compose input { width: 100%; padding: 12px 14px; margin: 6px 0; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass); color: var(--text); font: inherit; }
     .auth-actions { display: flex; gap: 8px; margin-top: 12px; }
@@ -2726,6 +2732,7 @@
     } catch (error) { /* mantém o saldo atual se o armazenamento estiver indisponível */ }
     let ownedEmotes = new Set();
     let shopIndex = 0;
+    let profileTalismanIndex = null;
     try {
       const savedEmotes = JSON.parse(localStorage.getItem('groove-owned-emotes') || '[]');
       if (Array.isArray(savedEmotes)) ownedEmotes = new Set(savedEmotes);
@@ -2830,8 +2837,13 @@
       const welcomeMessage = chatNickname
         ? `Bem-vindo de volta, ${safeNickname}! Você é um ouvinte ${listenerLevel} da rádio.`
         : `Parabéns! Você é um ouvinte ${listenerLevel} da rádio.`;
-      profileCardStage.dataset.rarity = selectedAvatar.rarity;
-      profileCardStage.innerHTML = `<span class="profile-card-label">Carta equipada</span><div class="profile-card-art"><img src="${selectedAvatar.image}" alt="${selectedAvatar.name}"></div><div class="profile-card-name">${selectedAvatar.name}</div><p class="profile-card-meta"><span class="shop-rarity shop-rarity-${selectedAvatar.rarity}">${selectedAvatar.rarityLabel}</span></p><p class="profile-card-message">${welcomeMessage}</p>`;
+      const ownedTalismans = SHOP_EMOTES.filter((item) => ownedEmotes.has(item.avatar));
+      const equippedIndex = ownedTalismans.findIndex((item) => item.avatar === selectedAvatar.avatar);
+      if (profileTalismanIndex === null || !ownedTalismans[profileTalismanIndex]) profileTalismanIndex = Math.max(0, equippedIndex);
+      const profileTalisman = ownedTalismans[profileTalismanIndex] || selectedAvatar;
+      const isEquipped = profileTalisman.avatar === selectedAvatar.avatar;
+      profileCardStage.dataset.rarity = profileTalisman.rarity;
+      profileCardStage.innerHTML = `<span class="profile-card-label">${isEquipped ? 'Talismã equipado' : 'Talismã desbloqueado'}</span><div class="profile-card-art"><img src="${profileTalisman.image}" alt="${profileTalisman.name}"></div><div class="profile-card-name">${profileTalisman.name}</div><p class="profile-card-meta"><span class="shop-rarity shop-rarity-${profileTalisman.rarity}">${profileTalisman.rarityLabel}</span></p><div class="profile-talisman-nav"><button class="profile-talisman-arrow" type="button" data-profile-talisman="prev" aria-label="Talismã anterior">‹</button><span class="profile-talisman-count">${profileTalismanIndex + 1} de ${ownedTalismans.length}</span><button class="profile-talisman-arrow" type="button" data-profile-talisman="next" aria-label="Próximo talismã">›</button></div><button class="profile-equip-button" type="button" data-profile-talisman="equip" ${isEquipped ? 'disabled' : ''}>${isEquipped ? 'Equipado agora' : 'Equipar talismã'}</button><p class="profile-card-message">${welcomeMessage}</p>`;
       profileSavedName.hidden = !chatNickname;
       profileSavedName.textContent = chatNickname ? `Nome salvo: ${chatNickname}` : '';
       authNickname.hidden = Boolean(chatNickname);
@@ -2844,6 +2856,21 @@
       chatStatus.textContent = chatNickname ? `Comentando como ${chatNickname}` : 'Entre para comentar';
       chatCompose.hidden = !chatNickname;
     };
+    profileCardStage.addEventListener('click', (event) => {
+      const control = event.target.closest('[data-profile-talisman]');
+      if (!control) return;
+      const ownedTalismans = SHOP_EMOTES.filter((item) => ownedEmotes.has(item.avatar));
+      if (!ownedTalismans.length) return;
+      if (control.dataset.profileTalisman === 'prev') profileTalismanIndex = (profileTalismanIndex - 1 + ownedTalismans.length) % ownedTalismans.length;
+      if (control.dataset.profileTalisman === 'next') profileTalismanIndex = (profileTalismanIndex + 1) % ownedTalismans.length;
+      if (control.dataset.profileTalisman === 'equip') {
+        const item = ownedTalismans[profileTalismanIndex];
+        if (!item) return;
+        chatAvatar = item.avatar;
+        localStorage.setItem('radio-online-chat-avatar', chatAvatar);
+      }
+      updateAuthUi();
+    });
     const openAuth = () => { authDialog.hidden = false; authDialog.setAttribute('aria-hidden', 'false'); authNickname.value = chatNickname; updateAuthUi(); if (!chatNickname) authNickname.focus(); };
     authEditName.addEventListener('click', () => { authNickname.hidden = false; authEditName.hidden = true; authSubmit.hidden = false; authSubmit.textContent = 'Salvar novo nome'; authNickname.focus(); });
     const closeAuth = () => { authDialog.hidden = true; authDialog.setAttribute('aria-hidden', 'true'); };
