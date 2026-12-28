@@ -254,6 +254,21 @@
       gap: 8px;
     }
 
+    .coins-badge {
+      width: auto;
+      min-width: 58px;
+      padding: 0 11px;
+      gap: 5px;
+      border-radius: 999px;
+      color: #fde68a;
+      font-size: .78rem;
+      font-weight: 800;
+      background: color-mix(in srgb, #facc15 12%, var(--glass-strong));
+      border-color: color-mix(in srgb, #facc15 32%, var(--glass-border));
+    }
+
+    .coins-badge .coin-icon { font-size: .95rem; }
+
     .eq-header-toggle {
       width: auto;
       padding: 0 12px;
@@ -1801,6 +1816,23 @@
       white-space: nowrap;
     }
 
+    .radio-coins {
+      margin-top: 12px;
+      padding: 13px 15px;
+      border: 1px solid color-mix(in srgb, #facc15 28%, var(--border));
+      border-radius: 18px;
+      background: color-mix(in srgb, #facc15 7%, rgba(255,255,255,.04));
+      text-align: left;
+    }
+
+    .radio-coins-top, .radio-coins-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .radio-coins-title { color: #fde68a; font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .radio-coins-balance { color: #fef3c7; font-size: .9rem; font-weight: 900; white-space: nowrap; }
+    .radio-coins-time { margin-top: 6px; color: var(--muted); font-size: .78rem; }
+    .radio-coins-bar { height: 6px; margin-top: 10px; overflow: hidden; border-radius: 99px; background: rgba(0,0,0,.24); }
+    .radio-coins-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #facc15, #f59e0b, var(--screen-c1)); transition: width .35s ease; }
+    .radio-coins-bottom { margin-top: 6px; color: var(--muted); font-size: .7rem; }
+
     .radio-screen-actions {
       display: flex;
       align-items: center;
@@ -2099,6 +2131,7 @@
     <header class="glass">
       <div class="brand"><span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2z"/><path d="M18 18c-.6 1.3-1.8 2-3.5 2H13"/></svg></span><span class="brand-name">Groove</span></div>
       <div class="header-actions">
+        <button id="coins-badge" class="icon-btn coins-badge" type="button" aria-label="Moedas acumuladas"><span class="coin-icon" aria-hidden="true">🪙</span><span id="coins-badge-value">0</span></button>
         <button id="auth-open" class="icon-btn auth-button" type="button">Entrar</button>
         <button id="site-share" class="icon-btn" type="button" aria-label="Compartilhar o Groove" title="Compartilhar o Groove">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4"></path><path d="m15.4 6.5-6.8 4"></path></svg>
@@ -2250,6 +2283,12 @@
       <div class="radio-screen-track">
         <span class="radio-screen-track-label">Tocando agora</span>
         <span id="radio-screen-track-name" class="radio-screen-track-name">Selecione uma estação para começar</span>
+      </div>
+      <div class="radio-coins" aria-live="polite">
+        <div class="radio-coins-top"><span class="radio-coins-title">Groove Coins</span><span class="radio-coins-balance">🪙 <span id="radio-coins-value">0</span></span></div>
+        <div id="radio-coins-time" class="radio-coins-time">Ouça a rádio para começar a acumular</div>
+        <div class="radio-coins-bar" aria-label="Progresso até a próxima moeda"><div id="radio-coins-fill" class="radio-coins-fill"></div></div>
+        <div class="radio-coins-bottom"><span>1 moeda a cada 10 minutos</span><span id="radio-coins-next">10:00 restantes</span></div>
       </div>
       <div class="radio-screen-actions">
         <button id="radio-screen-play" class="radio-screen-play" type="button">Ouvir agora</button>
@@ -2507,6 +2546,12 @@
     const nowName = document.getElementById('now-name');
     const nowPlaying = document.getElementById('now-playing');
     const statusEl = document.getElementById('player-status');
+    const coinsBadge = document.getElementById('coins-badge');
+    const coinsBadgeValue = document.getElementById('coins-badge-value');
+    const radioCoinsValue = document.getElementById('radio-coins-value');
+    const radioCoinsTime = document.getElementById('radio-coins-time');
+    const radioCoinsFill = document.getElementById('radio-coins-fill');
+    const radioCoinsNext = document.getElementById('radio-coins-next');
     const toggleBtn = document.getElementById('toggle-btn');
     const volumeInput = document.getElementById('volume');
     const radioScreen = document.getElementById('radio-screen');
@@ -2566,6 +2611,50 @@
     let floatingChatRows = [];
     let floatingChatIndex = 0;
     let chatLoadToken = 0;
+
+    const GROOVE_COIN_INTERVAL = 600;
+    let grooveCoins = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('groove-coins-state') || 'null');
+        return { seconds: Number(saved?.seconds) || 0, coins: Number(saved?.coins) || 0 };
+      } catch (error) {
+        return { seconds: 0, coins: 0 };
+      }
+    })();
+
+    function formatListeningTime(totalSeconds) {
+      const hours = Math.floor(totalSeconds / 3600).toString().padStart(2, '0');
+      const minutes = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, '0');
+      const seconds = Math.floor(totalSeconds % 60).toString().padStart(2, '0');
+      return `${hours}:${minutes}:${seconds}`;
+    }
+
+    function renderGrooveCoins() {
+      const elapsed = grooveCoins.seconds % GROOVE_COIN_INTERVAL;
+      const progress = (elapsed / GROOVE_COIN_INTERVAL) * 100;
+      const remaining = GROOVE_COIN_INTERVAL - elapsed;
+      coinsBadgeValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
+      radioCoinsValue.textContent = grooveCoins.coins.toLocaleString('pt-BR');
+      radioCoinsFill.style.width = `${progress}%`;
+      radioCoinsNext.textContent = `${formatListeningTime(remaining)} restantes`;
+      radioCoinsTime.textContent = grooveCoins.seconds > 0
+        ? `Tempo ouvido acumulado: ${formatListeningTime(grooveCoins.seconds)}`
+        : 'Ouça a rádio para começar a acumular';
+      coinsBadge.title = `${grooveCoins.coins} moedas acumuladas`;
+    }
+
+    function saveGrooveCoins() {
+      try { localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins)); } catch (error) { /* armazenamento indisponível */ }
+    }
+
+    window.setInterval(() => {
+      if (!current || audio.paused || audio.ended || !document.body.classList.contains('is-playing')) return;
+      grooveCoins.seconds += 1;
+      grooveCoins.coins = Math.floor(grooveCoins.seconds / GROOVE_COIN_INTERVAL);
+      saveGrooveCoins();
+      renderGrooveCoins();
+    }, 1000);
+    renderGrooveCoins();
 
     const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
     const setAuthMessage = (text) => { authMessage.textContent = text; };
@@ -3208,6 +3297,7 @@
       if (current) current.card.classList.toggle('playing', live);
       if (radioScreenPlay && current) radioScreenPlay.textContent = live ? 'Pausar rádio' : 'Ouvir agora';
       radioScreenArt.classList.toggle('is-playing', live);
+      renderGrooveCoins();
       if (live) startVisualizer();
       else stopVisualizer();
     }
@@ -3256,6 +3346,10 @@
       updateRadioScreen(current);
       setRadioScreenOpen(true);
     }
+
+    coinsBadge.addEventListener('click', () => {
+      if (current) openCurrentRadioScreen();
+    });
 
     function updateRadioScreen(station) {
       radioScreenTitle.textContent = displayStationName(station.name);
