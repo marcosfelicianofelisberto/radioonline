@@ -1026,16 +1026,16 @@
       color: #fff;
     }
 
-    .station[data-cover="cover-0"] { background-image: url('./covers/acdc-web.jpg'); }
-    .station[data-cover="cover-1"] { background-image: url('./covers/awesome-80s-web.jpg'); }
-    .station[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
-    .station[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
-    .station[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
-    .station[data-cover="cover-5"] { background-image: url('./covers/radio-colorida.jpg'); }
-    .station[data-cover="cover-6"] { background-image: url('./covers/radio-neon.jpg'); }
-    .station[data-cover="cover-7"] { background-image: url('./covers/radio-por-do-sol.jpg'); }
-    .station[data-cover="cover-8"] { background-image: url('./covers/radio-ondas-neon.jpg'); }
-    .station[data-cover="cover-9"] { background-image: url('./covers/radio-estrada.jpg'); }
+    .station[data-cover="cover-0"], .radio-store-card[data-cover="cover-0"] { background-image: url('./covers/acdc-web.jpg'); }
+    .station[data-cover="cover-1"], .radio-store-card[data-cover="cover-1"] { background-image: url('./covers/awesome-80s-web.jpg'); }
+    .station[data-cover="cover-2"], .radio-store-card[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
+    .station[data-cover="cover-3"], .radio-store-card[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
+    .station[data-cover="cover-4"], .radio-store-card[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
+    .station[data-cover="cover-5"], .radio-store-card[data-cover="cover-5"] { background-image: url('./covers/radio-colorida.jpg'); }
+    .station[data-cover="cover-6"], .radio-store-card[data-cover="cover-6"] { background-image: url('./covers/radio-neon.jpg'); }
+    .station[data-cover="cover-7"], .radio-store-card[data-cover="cover-7"] { background-image: url('./covers/radio-por-do-sol.jpg'); }
+    .station[data-cover="cover-8"], .radio-store-card[data-cover="cover-8"] { background-image: url('./covers/radio-ondas-neon.jpg'); }
+    .station[data-cover="cover-9"], .radio-store-card[data-cover="cover-9"] { background-image: url('./covers/radio-estrada.jpg'); }
 
     .stations {
       display: grid;
@@ -1310,6 +1310,9 @@
     .coins-shop-box p { color: var(--muted); font-size: .88rem; line-height: 1.45; }
     .radio-store-list { display: grid; gap: 10px; max-height: 62vh; margin-top: 18px; overflow-y: auto; padding: 2px 5px 5px 2px; overscroll-behavior: contain; }
     .radio-store-card { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px; border: 1px solid rgba(255,255,255,.13); border-radius: 17px; background: linear-gradient(135deg, color-mix(in srgb, var(--store-c1, #7c3aed) 15%, rgba(255,255,255,.06)), color-mix(in srgb, var(--store-c2, #facc15) 9%, rgba(255,255,255,.025))); }
+    .radio-store-card[data-cover] { position: relative; isolation: isolate; overflow: hidden; background-size: cover; background-position: center; border-color: rgba(255,255,255,.28); text-shadow: 0 2px 10px rgba(0,0,0,.65); }
+    .radio-store-card[data-cover]::before { content: ''; position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(0,0,0,.74), rgba(0,0,0,.48) 52%, rgba(0,0,0,.68)); pointer-events: none; }
+    .radio-store-card[data-cover] > * { position: relative; z-index: 1; }
     .radio-store-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, var(--store-c1, #7c3aed), var(--store-c2, #facc15)); color: #fff; font-size: 1.25rem; box-shadow: 0 0 16px color-mix(in srgb, var(--store-c1, #7c3aed) 40%, transparent); }
     .radio-store-info { display: grid; min-width: 0; gap: 3px; }
     .radio-store-name { overflow: hidden; color: var(--text); font-size: .86rem; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
@@ -2934,7 +2937,7 @@
         const name = escapeHtml(displayStationName(station.name));
         const genre = escapeHtml(station.genre || station.source || 'Rádio ao vivo');
         const cost = radioUnlockCostFor(station);
-        return `<article class="radio-store-card" style="--store-c1:${station.c1};--store-c2:${station.c2}"><span class="radio-store-icon" aria-hidden="true">♫</span><span class="radio-store-info"><strong class="radio-store-name">${name}</strong><span class="radio-store-genre">${genre}</span></span><button class="radio-store-buy" type="button" data-radio-store-unlock="${escapeHtml(station.slug)}" aria-label="Desbloquear ${name} por ${cost.toLocaleString('pt-BR')} moedas">Desbloquear · 🪙 ${cost.toLocaleString('pt-BR')}</button></article>`;
+        return `<article class="radio-store-card" data-cover="${station.coverKey || 'cover-0'}" style="--store-c1:${station.c1};--store-c2:${station.c2}"><span class="radio-store-icon" aria-hidden="true">♫</span><span class="radio-store-info"><strong class="radio-store-name">${name}</strong><span class="radio-store-genre">${genre}</span></span><button class="radio-store-buy" type="button" data-radio-store-unlock="${escapeHtml(station.slug)}" aria-label="Desbloquear ${name} por ${cost.toLocaleString('pt-BR')} moedas">Desbloquear · 🪙 ${cost.toLocaleString('pt-BR')}</button></article>`;
       }).join('');
     }
 
