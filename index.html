@@ -1303,10 +1303,21 @@
     @keyframes profileAvatarGlow { 50% { filter: brightness(1.18); } }
     .coins-shop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 18%, rgba(124,58,237,.22), transparent 42%), rgba(4, 5, 12, .82); backdrop-filter: blur(18px); }
     .coins-shop[hidden] { display: none; }
-    .coins-shop-box { position: relative; width: min(100%, 462px); padding: 25px; border: 1px solid rgba(250,204,21,.34); border-radius: 30px; background: linear-gradient(145deg, rgba(30,25,65,.96), rgba(8,10,24,.98)); box-shadow: 0 28px 100px rgba(0,0,0,.62), 0 0 55px rgba(124,58,237,.18); overflow: hidden; }
+    .coins-shop-box { position: relative; display: flex; flex-direction: column; width: min(100%, 520px); max-height: 88vh; padding: 25px; border: 1px solid rgba(250,204,21,.34); border-radius: 30px; background: linear-gradient(145deg, rgba(30,25,65,.96), rgba(8,10,24,.98)); box-shadow: 0 28px 100px rgba(0,0,0,.62), 0 0 55px rgba(124,58,237,.18); overflow: hidden; }
     .coins-shop-box::before { content: ''; position: absolute; inset: -40% 15% auto; height: 180px; background: radial-gradient(ellipse, rgba(250,204,21,.16), transparent 68%); pointer-events: none; }
     .coins-shop-box h2 { position: relative; margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 1.55rem; letter-spacing: -.03em; }
     .coins-shop-box p { color: var(--muted); font-size: .88rem; line-height: 1.45; }
+    .radio-store-list { display: grid; gap: 10px; max-height: 62vh; margin-top: 18px; overflow-y: auto; padding: 2px 5px 5px 2px; overscroll-behavior: contain; }
+    .radio-store-card { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px; border: 1px solid rgba(255,255,255,.13); border-radius: 17px; background: linear-gradient(135deg, color-mix(in srgb, var(--store-c1, #7c3aed) 15%, rgba(255,255,255,.06)), color-mix(in srgb, var(--store-c2, #facc15) 9%, rgba(255,255,255,.025))); }
+    .radio-store-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, var(--store-c1, #7c3aed), var(--store-c2, #facc15)); color: #fff; font-size: 1.25rem; box-shadow: 0 0 16px color-mix(in srgb, var(--store-c1, #7c3aed) 40%, transparent); }
+    .radio-store-info { display: grid; min-width: 0; gap: 3px; }
+    .radio-store-name { overflow: hidden; color: var(--text); font-size: .86rem; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+    .radio-store-genre { overflow: hidden; color: var(--muted); font-size: .68rem; text-overflow: ellipsis; white-space: nowrap; }
+    .radio-store-buy { padding: 9px 11px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #facc15, #f97316); color: #1b1027; font-size: .7rem; font-weight: 950; white-space: nowrap; cursor: pointer; }
+    .radio-store-buy:active { transform: scale(.97); }
+    .radio-store-empty { padding: 22px 10px; color: var(--muted); text-align: center; }
+    .radio-store-message { min-height: 1.2em; margin: 9px 0 0; color: var(--cyan); font-size: .78rem; text-align: center; }
+    @media (max-width: 420px) { .radio-store-card { grid-template-columns: 42px minmax(0, 1fr); } .radio-store-icon { width: 42px; height: 42px; } .radio-store-buy { grid-column: 2; justify-self: start; } }
     .shop-balance { margin: 8px 0 0; color: #fde68a; font-size: .9rem; font-weight: 800; }
     .shop-carousel { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 10px; margin: 19px 0 12px; }
     .shop-arrow { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); color: var(--text); font-size: 1.65rem; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
@@ -1367,6 +1378,13 @@
     .profile-card-stage[data-rarity="epico"] { --profile-glow: rgba(217,70,239,.8); box-shadow: 0 0 34px rgba(217,70,239,.3); }
     .profile-card-stage[data-rarity="raro"] { --profile-glow: rgba(56,189,248,.9); box-shadow: 0 0 52px rgba(56,189,248,.42); }
     .profile-card-stage[data-rarity="lendario"] { --profile-glow: rgba(250,204,21,1); box-shadow: 0 0 70px rgba(250,204,21,.58), 0 0 110px rgba(249,115,22,.22); }
+    .profile-talisman-only { width: min(100%, 360px); padding: 15px; }
+    .profile-talisman-only > h2, .profile-talisman-only > .profile-auth-intro, .profile-talisman-only > #profile-saved-name, .profile-talisman-only > #auth-nickname, .profile-talisman-only > .auth-actions, .profile-talisman-only > #auth-message { display: none !important; }
+    .profile-talisman-only .profile-card-stage { margin: 0; padding: 5px; border: 0; background: transparent; box-shadow: none; overflow: visible; }
+    .profile-talisman-only .profile-card-stage::before, .profile-talisman-only .profile-card-stage::after { display: none; }
+    .profile-talisman-only .profile-card-stage[data-rarity] { box-shadow: none; }
+    .profile-talisman-only .profile-card-art { margin: 0 auto 8px; }
+    .profile-talisman-only .profile-talisman-nav { justify-content: center; gap: 70px; margin: 8px auto 0; }
     @keyframes profileGlow { 50% { opacity: .62; transform: scale(1.015); } }
     .profile-card-label { position: relative; color: var(--muted); font-size: .65rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
     .profile-card-art { position: relative; display: grid; place-items: center; width: 150px; height: 150px; margin: 8px auto 5px; border: 2px solid rgba(255,255,255,.32); border-radius: 50%; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.38), transparent 28%), repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 8deg, transparent 8deg 22deg), radial-gradient(circle, rgba(250,204,21,.36), rgba(124,58,237,.32) 62%, rgba(5,8,24,.85)); box-shadow: 0 0 34px var(--profile-glow, rgba(250,204,21,.3)), 0 0 72px color-mix(in srgb, var(--profile-glow, rgba(168,85,247,.26)) 72%, transparent), inset 0 0 22px rgba(255,255,255,.1); overflow: hidden; perspective: 700px; transform-style: preserve-3d; animation: shopTalismanSpin 6s linear infinite; }
@@ -2380,10 +2398,10 @@
   </div>
 
   <section id="auth-dialog" class="auth-dialog" hidden aria-hidden="true">
-    <form id="auth-form" class="auth-box">
+    <form id="auth-form" class="auth-box profile-talisman-only">
       <button id="auth-close" class="radio-screen-close" type="button" aria-label="Fechar login">×</button>
       <h2>Seu perfil</h2>
-      <p>Escolha um apelido para comentar na rádio. Não é preciso criar conta.</p>
+      <p class="profile-auth-intro">Escolha um apelido para comentar na rádio. Não é preciso criar conta.</p>
       <div id="profile-card-stage" class="profile-card-stage" aria-live="polite"></div>
       <p id="profile-saved-name" class="profile-saved-name" hidden></p>
       <input id="auth-nickname" type="text" autocomplete="nickname" placeholder="Seu apelido" maxlength="40" required>
@@ -2405,16 +2423,10 @@
 
   <section id="coins-shop" class="coins-shop" hidden aria-hidden="true">
     <div class="coins-shop-box" role="dialog" aria-modal="true" aria-labelledby="coins-shop-title">
-      <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar coleção de talismãs">×</button>
-      <h2 id="coins-shop-title">Coleção de Talismãs</h2>
-      <p>Continue ouvindo a rádio para desbloquear cada criatura.</p>
-      <div class="shop-balance">Tempo de música ouvido: <span id="shop-listening-time">00:00:00</span></div>
-      <div class="shop-carousel">
-        <button id="shop-prev" class="shop-arrow" type="button" aria-label="Talismã anterior">‹</button>
-        <div id="shop-item" class="shop-item"></div>
-        <button id="shop-next" class="shop-arrow" type="button" aria-label="Próximo talismã">›</button>
-      </div>
-      <p id="shop-message" class="shop-message" aria-live="polite"></p>
+      <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar loja de rádios">×</button>
+      <h2 id="coins-shop-title">Loja de rádios</h2>
+      <div id="radio-store-list" class="radio-store-list" aria-live="polite"></div>
+      <p id="radio-store-message" class="radio-store-message" aria-live="polite"></p>
     </div>
   </section>
 
@@ -2743,11 +2755,8 @@
     const radioCoinsNext = document.getElementById('radio-coins-next');
     const coinsShop = document.getElementById('coins-shop');
     const coinsShopClose = document.getElementById('coins-shop-close');
-    const shopListeningTime = document.getElementById('shop-listening-time');
-    const shopItem = document.getElementById('shop-item');
-    const shopMessage = document.getElementById('shop-message');
-    const shopPrev = document.getElementById('shop-prev');
-    const shopNext = document.getElementById('shop-next');
+    const radioStoreList = document.getElementById('radio-store-list');
+    const radioStoreMessage = document.getElementById('radio-store-message');
     const toggleBtn = document.getElementById('toggle-btn');
     const volumeInput = document.getElementById('volume');
     const radioScreen = document.getElementById('radio-screen');
@@ -2878,7 +2887,6 @@
     let equalizerUnlocked = false;
     try { equalizerUnlocked = localStorage.getItem(EQ_UNLOCK_STORAGE_KEY) === 'unlocked'; } catch (error) { /* recurso bloqueado até a compra */ }
     let ownedEmotes = new Set();
-    let shopIndex = 0;
     let profileTalismanIndex = null;
     try {
       const savedEmotes = JSON.parse(localStorage.getItem('groove-owned-emotes') || '[]');
@@ -2913,27 +2921,29 @@
       return `${hours}:${minutes}:${seconds}`;
     }
 
-    function renderShop() {
-      const item = SHOP_EMOTES[shopIndex];
-      unlockTalismansByListening();
-      const owned = ownedEmotes.has(item.avatar);
-      const unlockMinutes = talismanUnlockMinutes(shopIndex);
-      const remainingSeconds = Math.max(0, unlockMinutes * 60 - grooveCoins.seconds);
-      shopListeningTime.textContent = formatListeningTime(grooveCoins.seconds);
-      shopItem.dataset.rarity = item.rarity;
-      shopItem.classList.toggle('is-locked', !owned);
-      shopItem.innerHTML = `<div class="shop-character-card"><div class="shop-card-top"><span class="shop-rarity shop-rarity-${item.rarity}">${item.rarityLabel}</span><span class="shop-card-number">TALISMÃ ${String(shopIndex + 1).padStart(2, '0')}</span></div><div class="shop-emote anim-talisman-spin" aria-hidden="true"><img src="${item.image}" alt="${item.name}"></div><div class="shop-item-name">${item.name}</div><div class="shop-item-cost">${owned ? `Liberado após ${unlockMinutes} min` : `🔒 Libera com ${unlockMinutes} min de música`}</div><button class="shop-buy" type="button" data-shop-action="${owned ? 'use' : 'locked'}" ${!owned ? 'disabled' : ''}>${owned ? (chatAvatar === item.avatar ? 'Usando agora' : 'Equipar talismã') : 'Continue ouvindo'}</button></div>`;
-      shopMessage.textContent = owned ? (chatAvatar === item.avatar ? 'Talismã liberado e equipado.' : 'Talismã liberado! Você pode equipá-lo no perfil.') : `Faltam ${formatListeningTime(remainingSeconds)} de música para liberar.`;
+    function renderRadioStore() {
+      const lockedStations = STATIONS.filter((station) => !station.externalUrl && !isStationUnlocked(station));
+      if (!lockedStations.length) {
+        radioStoreList.innerHTML = '<div class="radio-store-empty">Todas as rádios já foram desbloqueadas.</div>';
+        return;
+      }
+      radioStoreList.innerHTML = lockedStations.map((station) => {
+        const name = escapeHtml(displayStationName(station.name));
+        const genre = escapeHtml(station.genre || station.source || 'Rádio ao vivo');
+        const cost = radioUnlockCostFor(station);
+        return `<article class="radio-store-card" style="--store-c1:${station.c1};--store-c2:${station.c2}"><span class="radio-store-icon" aria-hidden="true">♫</span><span class="radio-store-info"><strong class="radio-store-name">${name}</strong><span class="radio-store-genre">${genre}</span></span><button class="radio-store-buy" type="button" data-radio-store-unlock="${escapeHtml(station.slug)}" aria-label="Desbloquear ${name} por ${cost.toLocaleString('pt-BR')} moedas">Desbloquear · 🪙 ${cost.toLocaleString('pt-BR')}</button></article>`;
+      }).join('');
     }
 
     function openCoinsShop() {
       if (coinsShop.hidden) {
-        history.pushState({ talismanCollection: true }, '', `${location.pathname}${location.search}#talismas`);
+        history.pushState({ radioStore: true }, '', `${location.pathname}${location.search}#loja-de-radios`);
         coinsShopHistoryEntry = true;
       }
       coinsShop.hidden = false;
       coinsShop.setAttribute('aria-hidden', 'false');
-      renderShop();
+      radioStoreMessage.textContent = '';
+      renderRadioStore();
     }
 
     function closeCoinsShop({ fromHistory = false } = {}) {
@@ -3059,7 +3069,6 @@
           saveGrooveCoins();
           const unlockedByRestoredTime = unlockTalismansByListening();
           renderGrooveCoins();
-          if (!coinsShop.hidden) renderShop();
           if (unlockedByRestoredTime) updateAuthUi();
           await syncListenerProgress();
         }
@@ -3211,10 +3220,8 @@
       }
       saveGrooveCoins();
       renderGrooveCoins();
-      if (!coinsShop.hidden) shopListeningTime.textContent = formatListeningTime(grooveCoins.seconds);
       if (talismanUnlocked) {
         updateAuthUi();
-        if (!coinsShop.hidden) renderShop();
       }
       if (grooveCoins.seconds % 5 === 0) syncListenerProgress();
     }, 1000);
@@ -3226,18 +3233,22 @@
     rankingClose.addEventListener('click', closeRanking);
     rankingDialog.addEventListener('click', (event) => { if (event.target === rankingDialog) closeRanking(); });
     coinsShopClose.addEventListener('click', closeCoinsShop);
-    shopPrev.addEventListener('click', () => { shopIndex = (shopIndex - 1 + SHOP_EMOTES.length) % SHOP_EMOTES.length; renderShop(); });
-    shopNext.addEventListener('click', () => { shopIndex = (shopIndex + 1) % SHOP_EMOTES.length; renderShop(); });
-    shopItem.addEventListener('click', (event) => {
-      const actionButton = event.target.closest('[data-shop-action]');
-      if (!actionButton) return;
-      const item = SHOP_EMOTES[shopIndex];
-      if (actionButton.dataset.shopAction !== 'use' || !ownedEmotes.has(item.avatar)) return;
-      chatAvatar = item.avatar;
-      localStorage.setItem('radio-online-chat-avatar', chatAvatar);
-      updateAuthUi();
-      renderGrooveCoins();
-      renderShop();
+    radioStoreList.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-radio-store-unlock]');
+      if (!button) return;
+      const station = STATIONS.find((item) => item.slug === button.dataset.radioStoreUnlock && !item.externalUrl);
+      if (!station || isStationUnlocked(station)) {
+        renderRadioStore();
+        return;
+      }
+      const cost = radioUnlockCostFor(station);
+      if (!unlockStation(station)) {
+        const missing = Math.max(0, cost - grooveCoins.coins);
+        radioStoreMessage.textContent = `Faltam ${missing.toLocaleString('pt-BR')} moedas para desbloquear ${displayStationName(station.name)}.`;
+        return;
+      }
+      renderRadioStore();
+      radioStoreMessage.textContent = `Compra concluída: ${displayStationName(station.name)} desbloqueada.`;
     });
 
     const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
@@ -3248,18 +3259,13 @@
         chatAvatar = selectedAvatar.avatar;
         localStorage.setItem('radio-online-chat-avatar', chatAvatar);
       }
-      const listenerLevel = selectedAvatar.rarityLabel.toLowerCase();
-      const safeNickname = escapeHtml(chatNickname);
-      const welcomeMessage = chatNickname
-        ? `Bem-vindo de volta, ${safeNickname}! Você é um ouvinte ${listenerLevel} da rádio.`
-        : `Parabéns! Você é um ouvinte ${listenerLevel} da rádio.`;
       const ownedTalismans = SHOP_EMOTES.filter((item) => ownedEmotes.has(item.avatar));
       const equippedIndex = ownedTalismans.findIndex((item) => item.avatar === selectedAvatar.avatar);
       if (profileTalismanIndex === null || !ownedTalismans[profileTalismanIndex]) profileTalismanIndex = Math.max(0, equippedIndex);
       const profileTalisman = ownedTalismans[profileTalismanIndex] || selectedAvatar;
       const isEquipped = profileTalisman.avatar === selectedAvatar.avatar;
       profileCardStage.dataset.rarity = profileTalisman.rarity;
-      profileCardStage.innerHTML = `<span class="profile-card-label">${isEquipped ? 'Talismã equipado' : 'Talismã desbloqueado'}</span><div class="profile-card-art"><img src="${profileTalisman.image}" alt="${profileTalisman.name}"></div><div class="profile-card-name">${profileTalisman.name}</div><p class="profile-card-meta"><span class="shop-rarity shop-rarity-${profileTalisman.rarity}">${profileTalisman.rarityLabel}</span></p><div class="profile-talisman-nav"><button class="profile-talisman-arrow" type="button" data-profile-talisman="prev" aria-label="Talismã anterior">‹</button><span class="profile-talisman-count">${profileTalismanIndex + 1} de ${ownedTalismans.length}</span><button class="profile-talisman-arrow" type="button" data-profile-talisman="next" aria-label="Próximo talismã">›</button></div><button class="profile-equip-button" type="button" data-profile-talisman="equip" ${isEquipped ? 'disabled' : ''}>${isEquipped ? 'Equipado agora' : 'Equipar talismã'}</button><p class="profile-card-message">${welcomeMessage}</p>`;
+      profileCardStage.innerHTML = `<div class="profile-card-art"><img src="${profileTalisman.image}" alt="${profileTalisman.name}"></div><div class="profile-talisman-nav"><button class="profile-talisman-arrow" type="button" data-profile-talisman="prev" aria-label="Talismã anterior">‹</button><button class="profile-talisman-arrow" type="button" data-profile-talisman="next" aria-label="Próximo talismã">›</button></div><button class="profile-equip-button" type="button" data-profile-talisman="equip" ${isEquipped ? 'disabled' : ''}>${isEquipped ? 'Equipado' : 'Equipar'}</button>`;
       profileSavedName.hidden = !chatNickname;
       profileSavedName.textContent = chatNickname ? `Nome salvo: ${chatNickname}` : '';
       authNickname.hidden = Boolean(chatNickname);
@@ -3300,7 +3306,7 @@
       authDialog.setAttribute('aria-hidden', 'false');
       authNickname.value = chatNickname;
       updateAuthUi();
-      if (!chatNickname) authNickname.focus();
+      profileCardStage.querySelector('.profile-talisman-arrow')?.focus();
     };
     const beginHeaderProfileEdit = () => {
       headerProfileName.hidden = true;
