@@ -1395,9 +1395,9 @@
     .ranking-name { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
     .ranking-now { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--muted); font-size: .72rem; }
     .ranking-now-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ranking-disc { position: relative; flex: 0 0 24px; width: 24px; height: 24px; border-radius: 50%; background: repeating-radial-gradient(circle, #17151f 0 2px, #393344 2.5px 3px, #181620 3.5px 5px); box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 40%, transparent); animation: rankingDiscSpin 2.5s linear infinite; }
-    .ranking-disc::after { content: ''; position: absolute; inset: 9px; border: 2px solid #ded8e9; border-radius: 50%; background: var(--accent); }
-    @keyframes rankingDiscSpin { to { transform: rotate(360deg); } }
+    .ranking-live-dot { position: relative; flex: 0 0 9px; width: 9px; height: 9px; border-radius: 50%; background: #ff334f; box-shadow: 0 0 8px rgba(255,51,79,.75); animation: rankingLiveBlink 1s ease-in-out infinite; }
+    @keyframes rankingLiveBlink { 50% { opacity: .35; box-shadow: 0 0 2px rgba(255,51,79,.4); transform: scale(.82); } }
+    .ranking-now-label { color: #ff6478; font-weight: 800; }
     .ranking-join { justify-self: start; padding: 5px 9px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); font: inherit; font-size: .68rem; font-weight: 800; cursor: pointer; }
     .ranking-join:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); }
     .ranking-time { color: var(--muted); font-size: .72rem; font-weight: 700; white-space: nowrap; }
@@ -2962,7 +2962,7 @@
       const medal = row.rank_position === 1 ? '🥇' : row.rank_position === 2 ? '🥈' : row.rank_position === 3 ? '🥉' : row.rank_position;
       const station = row.current_station_slug ? STATIONS.find((item) => item.slug === row.current_station_slug && !item.externalUrl) : null;
       const joinButton = station && !row.is_me && isStationUnlocked(station) ? `<button class="ranking-join" type="button" data-join-station="${escapeHtml(station.slug)}">Ouvir junto com ${escapeHtml(row.nickname || 'este ouvinte')}</button>` : '';
-      const nowPlaying = station ? `<div class="ranking-now"><span class="ranking-disc" aria-hidden="true"></span><span class="ranking-now-label">Ouvindo ${escapeHtml(displayStationName(station.name))}</span></div>${joinButton}` : '';
+      const nowPlaying = station ? `<div class="ranking-now"><span class="ranking-live-dot" aria-hidden="true"></span><span class="ranking-now-label">AO VIVO · Ouvindo ${escapeHtml(displayStationName(station.name))}</span></div>${joinButton}` : '';
       return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><div class="ranking-main"><span class="ranking-name">${name}</span>${nowPlaying}</div><span class="ranking-time">${formatListeningTime(Number(row.listening_seconds) || 0)}</span></div>`;
     }
 
@@ -3033,7 +3033,7 @@
         if (rankingDialog.hidden || document.hidden) return;
         syncListenerProgress();
         loadRanking();
-      }, 20000);
+      }, 5000);
     }
 
     function closeRanking({ fromHistory = false } = {}) {
@@ -3067,7 +3067,7 @@
         updateAuthUi();
         if (!coinsShop.hidden) renderShop();
       }
-      if (grooveCoins.seconds % 15 === 0) syncListenerProgress();
+      if (grooveCoins.seconds % 5 === 0) syncListenerProgress();
     }, 1000);
     renderGrooveCoins();
 
@@ -4282,3 +4282,4 @@
   </script>
 </body>
 </html>
+      if (grooveCoins.seconds % 5 === 0) syncListenerProgress();
