@@ -248,6 +248,9 @@
     .header-profile-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .header-profile-name svg { flex: 0 0 13px; width: 13px; height: 13px; opacity: .82; }
     .header-profile-name:hover, .header-profile-name:focus-visible { background: rgba(250,204,21,.2); box-shadow: 0 0 13px rgba(250,204,21,.28); outline: 2px solid rgba(250,204,21,.65); outline-offset: 2px; }
+    .header-profile-name-input { flex: 0 1 auto; width: min(38vw, 320px); max-width: min(38vw, 320px); min-width: 0; padding: 6px 9px; border: 1px solid rgba(250,204,21,.65); border-radius: 999px; background: rgba(250,204,21,.14); color: #fde68a; font: 800 .76rem/1.2 'Inter', sans-serif; outline: none; box-shadow: 0 0 13px rgba(250,204,21,.25); }
+    .header-profile-name-input:focus { border-color: #facc15; box-shadow: 0 0 16px rgba(250,204,21,.38); }
+    #header-profile-name[hidden], #header-profile-name-input[hidden] { display: none !important; }
 
     .icon-btn {
       display: inline-flex;
@@ -316,6 +319,7 @@
       header.glass { flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-radius: 22px; }
       header.glass > .brand { flex: 1 1 100%; min-height: 38px; align-items: center; justify-content: flex-start; }
       .header-profile-name { max-width: min(58vw, 250px); padding: 6px 8px; font-size: .72rem; }
+      .header-profile-name-input { width: min(58vw, 250px); max-width: min(58vw, 250px); padding: 6px 8px; font-size: .72rem; }
       .brand-logo { animation: none; box-shadow: none; transform: none; }
       .brand-logo svg { animation: none; transform: none; }
       header.glass > .header-actions { flex: 1 1 100%; justify-content: flex-end; }
@@ -2300,6 +2304,7 @@
         <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2z"/><path d="M18 18c-.6 1.3-1.8 2-3.5 2H13"/></svg></span>
         <span class="brand-name">Groove</span>
         <button id="header-profile-name" class="header-profile-name" type="button" aria-label="Definir nome do perfil" title="Definir nome do perfil"><span id="header-profile-name-text">Definir nome</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20z"/></svg></button>
+        <input id="header-profile-name-input" class="header-profile-name-input" type="text" autocomplete="nickname" maxlength="40" aria-label="Editar nome do perfil" placeholder="Seu nome" hidden>
       </div>
       <div class="header-actions">
         <button id="coins-badge" class="icon-btn coins-badge" type="button" aria-label="Moedas acumuladas"><span class="coin-icon" aria-hidden="true">🪙</span><span id="coins-badge-value">0</span></button>
@@ -2766,6 +2771,7 @@
     const authOpen = document.getElementById('auth-open');
     const headerProfileName = document.getElementById('header-profile-name');
     const headerProfileNameText = document.getElementById('header-profile-name-text');
+    const headerProfileNameInput = document.getElementById('header-profile-name-input');
     const siteShare = document.getElementById('site-share');
     const rankingOpen = document.getElementById('ranking-open');
     const rankingDialog = document.getElementById('ranking-dialog');
@@ -3290,6 +3296,40 @@
       updateAuthUi();
       if (!chatNickname) authNickname.focus();
     };
+    const beginHeaderProfileEdit = () => {
+      headerProfileName.hidden = true;
+      headerProfileNameInput.value = chatNickname;
+      headerProfileNameInput.hidden = false;
+      headerProfileNameInput.focus();
+      headerProfileNameInput.select();
+    };
+    const finishHeaderProfileEdit = () => {
+      const nextNickname = headerProfileNameInput.value.trim().replace(/\s+/g, ' ').slice(0, 40);
+      headerProfileNameInput.hidden = true;
+      headerProfileName.hidden = false;
+      if (nextNickname.length < 2) {
+        headerProfileNameInput.value = chatNickname;
+        return;
+      }
+      if (nextNickname === chatNickname) return;
+      chatNickname = nextNickname;
+      localStorage.setItem('radio-online-chat-nickname', chatNickname);
+      updateAuthUi();
+      syncListenerProgress();
+      if (current) loadChat(current);
+    };
+    headerProfileName.addEventListener('click', beginHeaderProfileEdit);
+    headerProfileNameInput.addEventListener('blur', finishHeaderProfileEdit);
+    headerProfileNameInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        headerProfileNameInput.blur();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        headerProfileNameInput.value = chatNickname;
+        headerProfileNameInput.blur();
+      }
+    });
     authEditName.addEventListener('click', () => { authNickname.hidden = false; authEditName.hidden = true; authSubmit.hidden = false; authSubmit.textContent = 'Salvar novo nome'; authNickname.focus(); });
     const closeAuth = ({ fromHistory = false } = {}) => {
       if (authDialog.hidden) return;
@@ -4278,7 +4318,6 @@
     }
 
     authOpen.addEventListener('click', () => openAuth());
-    headerProfileName.addEventListener('click', () => openAuth());
     siteShare.addEventListener('click', shareGrooveSite);
     authClose.addEventListener('click', closeAuth);
     authDialog.addEventListener('click', (event) => { if (event.target === authDialog) closeAuth(); });
