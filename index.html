@@ -2397,8 +2397,8 @@
     <div class="auth-box ranking-box" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
       <button id="ranking-close" class="radio-screen-close" type="button" aria-label="Fechar ranking">×</button>
       <h2 id="ranking-title">Ranking de ouvintes</h2>
-      <p>Ranking semanal: o tempo conta durante o ciclo atual e reinicia a cada 7 dias.</p>
-      <div class="ranking-weekly-prize"><strong>🏆 Prêmio semanal: 30.000 moedas para cada um dos 3 primeiros</strong><small>O pódio é definido no fechamento da semana; depois, uma nova disputa começa.</small></div>
+      <p>Classificação geral pela soma do tempo total acumulado de audição.</p>
+      <div class="ranking-weekly-prize"><strong>🏆 Prêmio semanal: 30.000 moedas para cada um dos 3 maiores tempos da semana</strong><small>O prêmio é apurado separadamente pelo tempo ouvido em cada ciclo de 7 dias; depois, uma nova disputa começa.</small></div>
       <div id="ranking-list" class="ranking-list" aria-live="polite"><div class="ranking-loading">Carregando ranking...</div></div>
       <p id="ranking-message" class="auth-message" aria-live="polite"></p>
     </div>
@@ -3076,7 +3076,7 @@
       const name = row.is_me ? `${escapeHtml(row.nickname || 'Usuário')} <small>(você)</small>` : escapeHtml(row.nickname || 'Usuário');
       const identityMarkup = `<span class="ranking-identity"><span class="ranking-position">${medal}</span><span class="ranking-name">${name}</span></span>`;
       const nameMarkup = isVip
-        ? `<span class="ranking-name-frame" title="Ouvinte VIP entre os três primeiros do ranking semanal"><span class="ranking-vip-label">Ouvinte VIP</span>${identityMarkup}</span>`
+        ? `<span class="ranking-name-frame" title="Ouvinte VIP entre os três maiores tempos totais acumulados"><span class="ranking-vip-label">Ouvinte VIP</span>${identityMarkup}</span>`
         : identityMarkup;
       const station = row.current_station_slug ? STATIONS.find((item) => item.slug === row.current_station_slug && !item.externalUrl) : null;
       const stationName = station ? escapeHtml(displayStationName(station.name)) : '';
