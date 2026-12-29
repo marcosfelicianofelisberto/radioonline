@@ -3065,7 +3065,7 @@
         ? `<button class="ranking-station-link" type="button" data-join-station="${escapeHtml(station.slug)}" aria-label="Ouvir ${escapeHtml(displayStationName(station.name))}">${stationLabel}</button>`
         : `<span class="ranking-now-label">${stationLabel}</span>`;
       const joinButton = station && !row.is_me && isStationUnlocked(station) ? `<button class="ranking-join" type="button" data-join-station="${escapeHtml(station.slug)}">Ouvir junto com ${escapeHtml(row.nickname || 'este ouvinte')}</button>` : '';
-      const prizeTag = Number(row.rank_position) <= 3 ? '<span class="ranking-prize-badge">Pódio · 30.000 moedas no fechamento</span>' : '';
+      const prizeTag = Number(row.rank_position) <= 3 ? '<span class="ranking-prize-badge">VIP da semana · 30.000 moedas no fechamento</span>' : '';
       const nowPlaying = station ? `<div class="ranking-now"><span class="ranking-live-dot" aria-hidden="true"></span>${stationAction}</div>${joinButton}` : '';
       const totalTime = formatListeningTime(Number(row.lifetime_listening_seconds ?? row.listening_seconds) || 0);
       return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><div class="ranking-main"><span class="ranking-name">${name}</span>${prizeTag}${nowPlaying}</div><span class="ranking-time" title="Tempo total acumulado">${totalTime}</span></div>`;
