@@ -1401,6 +1401,8 @@
     .ranking-live-dot { position: relative; flex: 0 0 9px; width: 9px; height: 9px; border-radius: 50%; background: #ff334f; box-shadow: 0 0 8px rgba(255,51,79,.75); animation: rankingLiveBlink 1s ease-in-out infinite; }
     @keyframes rankingLiveBlink { 50% { opacity: .35; box-shadow: 0 0 2px rgba(255,51,79,.4); transform: scale(.82); } }
     .ranking-now-label { color: #ff6478; font-weight: 800; }
+    .ranking-station-link { min-width: 0; overflow: hidden; padding: 0; border: 0; background: transparent; color: #ff6478; font: inherit; font-weight: 800; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+    .ranking-station-link:hover, .ranking-station-link:focus-visible { text-decoration: underline; outline: 2px solid rgba(255,100,120,.65); outline-offset: 2px; border-radius: 3px; }
     .ranking-join { justify-self: start; padding: 5px 9px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); font: inherit; font-size: .68rem; font-weight: 800; cursor: pointer; }
     .ranking-join:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); }
     .ranking-time { color: var(--muted); font-size: .72rem; font-weight: 700; white-space: nowrap; }
@@ -3058,9 +3060,13 @@
       const name = row.is_me ? `${escapeHtml(row.nickname || 'Usuário')} <small>(você)</small>` : escapeHtml(row.nickname || 'Usuário');
       const medal = row.rank_position === 1 ? '🥇' : row.rank_position === 2 ? '🥈' : row.rank_position === 3 ? '🥉' : row.rank_position;
       const station = row.current_station_slug ? STATIONS.find((item) => item.slug === row.current_station_slug && !item.externalUrl) : null;
+      const stationLabel = station ? `AO VIVO · Ouvindo ${escapeHtml(displayStationName(station.name))}` : '';
+      const stationAction = station && !row.is_me && isStationUnlocked(station)
+        ? `<button class="ranking-station-link" type="button" data-join-station="${escapeHtml(station.slug)}" aria-label="Ouvir ${escapeHtml(displayStationName(station.name))}">${stationLabel}</button>`
+        : `<span class="ranking-now-label">${stationLabel}</span>`;
       const joinButton = station && !row.is_me && isStationUnlocked(station) ? `<button class="ranking-join" type="button" data-join-station="${escapeHtml(station.slug)}">Ouvir junto com ${escapeHtml(row.nickname || 'este ouvinte')}</button>` : '';
       const prizeTag = Number(row.rank_position) <= 3 ? '<span class="ranking-prize-badge">Pódio · 30.000 moedas no fechamento</span>' : '';
-      const nowPlaying = station ? `<div class="ranking-now"><span class="ranking-live-dot" aria-hidden="true"></span><span class="ranking-now-label">AO VIVO · Ouvindo ${escapeHtml(displayStationName(station.name))}</span></div>${joinButton}` : '';
+      const nowPlaying = station ? `<div class="ranking-now"><span class="ranking-live-dot" aria-hidden="true"></span>${stationAction}</div>${joinButton}` : '';
       const totalTime = formatListeningTime(Number(row.lifetime_listening_seconds ?? row.listening_seconds) || 0);
       return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><div class="ranking-main"><span class="ranking-name">${name}</span>${prizeTag}${nowPlaying}</div><span class="ranking-time" title="Tempo total acumulado">${totalTime}</span></div>`;
     }
@@ -3080,8 +3086,10 @@
       }
       rankingList.innerHTML = html;
       const myRow = rankingList.querySelector('.ranking-row.is-me');
-      if (me) rankingMessage.textContent = `Sua posição: ${me.rank_position}º lugar com ${formatListeningTime(Number(me.listening_seconds) || 0)} ouvidos.`;
-      else if (!chatNickname) rankingMessage.textContent = 'Sem apelido, você aparece com um nome automático, como Usuário 1. Você pode editar no perfil.';
+      const positionMessage = me
+        ? `Sua posição: ${me.rank_position}º lugar.`
+        : !chatNickname ? 'Sem apelido, você aparece com um nome automático, como Usuário 1. Você pode editar no perfil.' : '';
+      if (positionMessage && rankingMessage.textContent !== positionMessage) rankingMessage.textContent = positionMessage;
       if (myRow && me && Number(me.rank_position) > 50) myRow.scrollIntoView({ block: 'nearest' });
     }
 
@@ -3089,7 +3097,6 @@
     let rankingLoadToken = 0;
     async function loadRanking() {
       const token = ++rankingLoadToken;
-      rankingMessage.textContent = '';
       if (!rankingRows.length) rankingList.innerHTML = '<div class="ranking-loading">Carregando ranking...</div>';
       try {
         const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_listener_ranking`, {
@@ -3105,7 +3112,8 @@
         if (token !== rankingLoadToken) return;
         rankingRows = [];
         rankingList.innerHTML = '<div class="ranking-empty">O ranking ainda está sendo preparado.</div>';
-        rankingMessage.textContent = 'Execute a migração Supabase do Groove para ativar o ranking.';
+        const errorMessage = 'Execute a migração Supabase do Groove para ativar o ranking.';
+        if (rankingMessage.textContent !== errorMessage) rankingMessage.textContent = errorMessage;
       }
     }
 
