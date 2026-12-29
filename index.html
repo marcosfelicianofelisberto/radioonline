@@ -3702,6 +3702,14 @@
     stationSearchInput.addEventListener('input', () => {
       stationSearch = stationSearchInput.value;
       stationSearchClear.hidden = !stationSearch;
+      if (stationSearch.trim() && genreFilter !== 'all') {
+        const allChip = genreFilters.querySelector('[data-genre="all"]');
+        genreFilter = 'all';
+        genreChips.forEach((chip) => chip.classList.toggle('active', chip === allChip));
+        genreWheelPosition = genreChips.indexOf(allChip);
+        applyGenreTheme('all');
+        updateGenreWheel();
+      }
       applyFilters();
       const searchIsActive = stationSearch.trim().length > 0;
       if (searchIsActive && !stationSearchWasActive) {
