@@ -2838,6 +2838,14 @@
         localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins));
       }
     } catch (error) { /* mantém o saldo atual se o armazenamento estiver indisponível */ }
+    const GROOVE_COIN_BONUS_KEY = 'groove-coins-bonus-10000-v1';
+    try {
+      if (localStorage.getItem(GROOVE_COIN_BONUS_KEY) !== 'applied') {
+        grooveCoins.coins += 10000;
+        localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins));
+        localStorage.setItem(GROOVE_COIN_BONUS_KEY, 'applied');
+      }
+    } catch (error) { /* bônus será aplicado quando o armazenamento puder ser gravado */ }
     let equalizerUnlocked = false;
     try { equalizerUnlocked = localStorage.getItem(EQ_UNLOCK_STORAGE_KEY) === 'unlocked'; } catch (error) { /* recurso bloqueado até a compra */ }
     let ownedEmotes = new Set();
