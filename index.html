@@ -1400,18 +1400,14 @@
     .ranking-list { display: grid; gap: 6px; max-height: min(52vh, 390px); overflow-y: auto; margin-top: 10px; }
     .ranking-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid rgba(250,204,21,.48); border-radius: 12px; background: rgba(255,255,255,.05); box-shadow: 0 0 7px rgba(250,204,21,.2), inset 0 0 8px rgba(250,204,21,.035); }
     .ranking-row.is-vip { border-color: rgba(250,204,21,.8); animation: rankingGoldFrameGlow 2.4s ease-in-out infinite; }
-    .ranking-row.is-playing .ranking-main { justify-items: start; text-align: left; }
-    .ranking-row.is-playing .ranking-identity { justify-content: flex-start; margin-inline: 0; }
-    .ranking-row.is-playing .ranking-name-frame { align-items: flex-start; margin-inline: 0; }
-    .ranking-row.is-playing .ranking-name, .ranking-row.is-playing .ranking-name-frame .ranking-name { justify-self: start; text-align: left; }
     @keyframes rankingGoldFrameGlow { 0%,100% { border-color: rgba(250,204,21,.62); box-shadow: 0 0 7px rgba(250,204,21,.35), 0 0 14px rgba(250,204,21,.14), inset 0 0 7px rgba(250,204,21,.05); } 50% { border-color: #facc15; box-shadow: 0 0 13px rgba(250,204,21,.88), 0 0 25px rgba(250,204,21,.38), inset 0 0 11px rgba(250,204,21,.12); } }
-    .ranking-position { flex: 0 0 auto; color: #fde68a; font-size: 1.08rem; font-weight: 900; text-align: center; }
-    .ranking-identity { display: flex; align-items: center; justify-content: center; gap: 7px; width: fit-content; max-width: 100%; min-width: 0; margin-inline: auto; }
-    .ranking-main { min-width: 0; display: grid; justify-items: center; gap: 3px; text-align: center; }
-    .ranking-name { justify-self: center; min-width: 0; overflow: visible; font-size: 1.05rem; font-weight: 800; line-height: 1.18; text-align: center; overflow-wrap: anywhere; white-space: normal; }
-    .ranking-name-frame { display: flex; flex-direction: column; align-items: center; gap: 3px; width: fit-content; max-width: 100%; min-width: 0; margin-inline: auto; }
+    .ranking-position { flex: 0 0 2.2rem; width: 2.2rem; color: #fde68a; font-size: 1.08rem; font-weight: 900; text-align: center; }
+    .ranking-identity { display: flex; align-items: center; justify-content: flex-start; gap: 7px; width: fit-content; max-width: 100%; min-width: 0; margin-inline: 0; }
+    .ranking-main { min-width: 0; display: grid; justify-items: start; gap: 3px; text-align: left; }
+    .ranking-name { justify-self: start; min-width: 0; overflow: visible; font-size: 1.05rem; font-weight: 800; line-height: 1.18; text-align: left; overflow-wrap: anywhere; white-space: normal; }
+    .ranking-name-frame { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: fit-content; max-width: 100%; min-width: 0; margin-inline: 0; }
     .ranking-name-frame .ranking-identity { width: 100%; }
-    .ranking-name-frame .ranking-name { flex: 1 1 auto; min-width: 0; text-align: center; }
+    .ranking-name-frame .ranking-name { flex: 1 1 auto; min-width: 0; text-align: left; }
     .ranking-vip-label { flex: 0 0 auto; padding: 2px 6px; border: 1px solid rgba(250,204,21,.48); border-radius: 999px; background: rgba(250,204,21,.18); color: #fde68a; font-size: .58rem; font-weight: 900; white-space: nowrap; }
     .ranking-now { display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; color: var(--muted); font-size: .68rem; }
     .ranking-now-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3093,8 +3089,7 @@
           : `<button class="ranking-station-link ranking-unlock" type="button" data-unlock-station="${escapeHtml(station.slug)}" aria-label="Desbloquear ${stationName} por ${radioUnlockCostFor(station)} moedas">Desbloquear ${stationName} · ${radioUnlockCostFor(station)} moedas</button>`;
       const nowPlaying = station ? `<div class="ranking-now"><span class="ranking-live-dot" aria-hidden="true"></span>${stationAction}</div>` : '';
       const totalTime = formatListeningTime(Number(row.lifetime_listening_seconds ?? row.listening_seconds) || 0);
-      const playingClass = station ? ' is-playing' : '';
-      return `<div class="ranking-row${isMe}${vipClass}${playingClass}${extraClass}"><div class="ranking-main">${nameMarkup}${nowPlaying}</div><span class="ranking-time" title="Tempo total acumulado">${totalTime}</span></div>`;
+      return `<div class="ranking-row${isMe}${vipClass}${extraClass}"><div class="ranking-main">${nameMarkup}${nowPlaying}</div><span class="ranking-time" title="Tempo total acumulado">${totalTime}</span></div>`;
     }
 
     function renderRanking(rows) {
