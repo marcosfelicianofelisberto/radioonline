@@ -3586,6 +3586,19 @@
     STATIONS.forEach((station) => {
       if (!firstStationByCollection.has(station.collection)) firstStationByCollection.set(station.collection, station);
     });
+    const freeStationSlugs = new Set([...firstStationByCollection.values()].map((station) => station.slug));
+    const GROOVE_COIN_BONUS_V2_KEY = 'groove-coins-bonus-10000-v2';
+    try {
+      if (localStorage.getItem(GROOVE_COIN_BONUS_V2_KEY) !== 'applied') {
+        const alreadyPurchased = equalizerUnlocked || STATIONS.some((station) => unlockedStations.has(station.slug) && !freeStationSlugs.has(station.slug));
+        if (!alreadyPurchased && localStorage.getItem(GROOVE_COIN_BONUS_KEY) === 'applied') {
+          grooveCoins.coins = Math.max(0, grooveCoins.coins - 10000);
+        }
+        grooveCoins.coins += 10000;
+        localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins));
+        localStorage.setItem(GROOVE_COIN_BONUS_V2_KEY, 'applied');
+      }
+    } catch (error) { /* novo bônus será aplicado quando o armazenamento puder ser gravado */ }
     firstStationByCollection.forEach((station) => unlockedStations.add(station.slug));
     try { localStorage.setItem(RADIO_UNLOCK_STORAGE_KEY, JSON.stringify([...unlockedStations])); } catch (error) { /* armazenamento indisponível */ }
     const isStationUnlocked = (station) => unlockedStations.has(station.slug);
