@@ -1315,6 +1315,8 @@
     .radio-store-genre { overflow: hidden; color: var(--muted); font-size: .68rem; text-overflow: ellipsis; white-space: nowrap; }
     .radio-store-buy { padding: 9px 11px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #facc15, #f97316); color: #1b1027; font-size: .7rem; font-weight: 950; white-space: nowrap; cursor: pointer; }
     .radio-store-buy:active { transform: scale(.97); }
+    .radio-store-buy.is-purchased { background: linear-gradient(135deg, #86efac, #22c55e); color: #052e16; cursor: default; }
+    .radio-store-buy.is-purchased:active { transform: none; }
     .radio-store-empty { padding: 22px 10px; color: var(--muted); text-align: center; }
     .radio-store-message { min-height: 1.2em; margin: 9px 0 0; color: var(--cyan); font-size: .78rem; text-align: center; }
     @media (max-width: 420px) { .radio-store-card { grid-template-columns: 42px minmax(0, 1fr); } .radio-store-icon { width: 42px; height: 42px; } .radio-store-buy { grid-column: 2; justify-self: start; } }
@@ -3247,8 +3249,12 @@
         radioStoreMessage.textContent = `Faltam ${missing.toLocaleString('pt-BR')} moedas para desbloquear ${displayStationName(station.name)}.`;
         return;
       }
-      renderRadioStore();
-      radioStoreMessage.textContent = `Compra concluída: ${displayStationName(station.name)} desbloqueada.`;
+      button.textContent = 'Compra concluída';
+      button.classList.add('is-purchased');
+      button.disabled = true;
+      button.setAttribute('aria-label', `Compra concluída: ${displayStationName(station.name)} desbloqueada`);
+      radioStoreMessage.textContent = '';
+      window.setTimeout(renderRadioStore, 2200);
     });
 
     const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
@@ -3265,7 +3271,7 @@
       const profileTalisman = ownedTalismans[profileTalismanIndex] || selectedAvatar;
       const isEquipped = profileTalisman.avatar === selectedAvatar.avatar;
       profileCardStage.dataset.rarity = profileTalisman.rarity;
-      profileCardStage.innerHTML = `<div class="profile-card-art"><img src="${profileTalisman.image}" alt="${profileTalisman.name}"></div><div class="profile-talisman-nav"><button class="profile-talisman-arrow" type="button" data-profile-talisman="prev" aria-label="Talismã anterior">‹</button><button class="profile-talisman-arrow" type="button" data-profile-talisman="next" aria-label="Próximo talismã">›</button></div><button class="profile-equip-button" type="button" data-profile-talisman="equip" ${isEquipped ? 'disabled' : ''}>${isEquipped ? 'Equipado' : 'Equipar'}</button>`;
+      profileCardStage.innerHTML = `<div class="profile-card-art"><img src="${profileTalisman.image}" alt="${profileTalisman.name}"></div><span class="shop-rarity shop-rarity-${profileTalisman.rarity}">${profileTalisman.rarityLabel}</span><div class="profile-talisman-nav"><button class="profile-talisman-arrow" type="button" data-profile-talisman="prev" aria-label="Talismã anterior">‹</button><button class="profile-talisman-arrow" type="button" data-profile-talisman="next" aria-label="Próximo talismã">›</button></div><button class="profile-equip-button" type="button" data-profile-talisman="equip" ${isEquipped ? 'disabled' : ''}>${isEquipped ? 'Equipado' : 'Equipar'}</button>`;
       profileSavedName.hidden = !chatNickname;
       profileSavedName.textContent = chatNickname ? `Nome salvo: ${chatNickname}` : '';
       authNickname.hidden = Boolean(chatNickname);
