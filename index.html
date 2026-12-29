@@ -2838,9 +2838,13 @@
       }
     })();
     const GROOVE_COIN_RESET_KEY = 'groove-coins-reset-20-per-minute-v1';
+    const GROOVE_COIN_TIME_RESTORED_KEY = 'groove-coins-time-restored-v1';
+    let grooveTimeRecoveryPending = false;
     try {
-      if (localStorage.getItem(GROOVE_COIN_RESET_KEY) !== 'applied') {
-        grooveCoins = { seconds: 0, coins: 0, awardedMinutes: 0, appliedRankingRewardWeeks: [] };
+      const resetWasAlreadyApplied = localStorage.getItem(GROOVE_COIN_RESET_KEY) === 'applied';
+      grooveTimeRecoveryPending = resetWasAlreadyApplied && localStorage.getItem(GROOVE_COIN_TIME_RESTORED_KEY) !== 'applied';
+      if (!resetWasAlreadyApplied) {
+        grooveCoins = { ...grooveCoins, coins: 0, awardedMinutes: Math.max(grooveCoins.awardedMinutes, Math.floor(grooveCoins.seconds / GROOVE_COIN_INTERVAL)) };
         localStorage.setItem(GROOVE_COIN_RESET_KEY, 'applied');
         localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins));
       }
@@ -3011,6 +3015,43 @@
       finally { listenerSyncInFlight = false; }
     }
 
+    async function restoreListenerHistoricalTime() {
+      if (!visitorId) return;
+      const secondsAtRequest = grooveCoins.seconds;
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_listener_historical_time`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_visitor_id: visitorId })
+        });
+        if (!response.ok) return;
+        const rows = await response.json();
+        const historicalSeconds = Number(rows?.[0]?.listening_seconds);
+        if (!Number.isSafeInteger(historicalSeconds) || historicalSeconds < 0) return;
+
+        const currentSeconds = grooveCoins.seconds;
+        const elapsedDuringRequest = Math.max(0, currentSeconds - secondsAtRequest);
+        const restoredBase = grooveTimeRecoveryPending
+          ? historicalSeconds + secondsAtRequest
+          : Math.max(historicalSeconds, secondsAtRequest);
+        const restoredSeconds = Math.max(currentSeconds, restoredBase + elapsedDuringRequest);
+        if (restoredSeconds > currentSeconds) {
+          grooveCoins.seconds = restoredSeconds;
+          grooveCoins.awardedMinutes = Math.max(grooveCoins.awardedMinutes, Math.floor(restoredSeconds / GROOVE_COIN_INTERVAL));
+          saveGrooveCoins();
+          const unlockedByRestoredTime = unlockTalismansByListening();
+          renderGrooveCoins();
+          if (!coinsShop.hidden) renderShop();
+          if (unlockedByRestoredTime) updateAuthUi();
+          await syncListenerProgress();
+        }
+        if (grooveTimeRecoveryPending) {
+          localStorage.setItem(GROOVE_COIN_TIME_RESTORED_KEY, 'applied');
+          grooveTimeRecoveryPending = false;
+        }
+      } catch (error) { /* tenta restaurar novamente na próxima visita */ }
+    }
+
     let rankingRows = [];
     function renderRankingRow(row, extraClass = '') {
       const isMe = row.is_me ? ' is-me' : '';
@@ -3127,6 +3168,7 @@
       if (grooveCoins.seconds % 5 === 0) syncListenerProgress();
     }, 1000);
     renderGrooveCoins();
+    restoreListenerHistoricalTime();
 
     coinsBadge.addEventListener('click', openCoinsShop);
     rankingOpen.addEventListener('click', openRanking);
