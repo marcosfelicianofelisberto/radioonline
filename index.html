@@ -1388,6 +1388,9 @@
     .auth-actions button, .chat-compose button { flex: 1; padding: 11px 14px; border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--accent), #a855f7); color: #fff; font-weight: 800; cursor: pointer; }
     .auth-message { min-height: 1.2em; margin-top: 10px !important; color: var(--accent) !important; }
     .ranking-box { position: relative; }
+    .ranking-weekly-prize { display: grid; gap: 3px; margin-top: 12px; padding: 12px 14px; border: 1px solid rgba(250,204,21,.38); border-radius: 14px; background: linear-gradient(120deg, rgba(250,204,21,.15), rgba(168,85,247,.12)); box-shadow: 0 0 20px rgba(250,204,21,.08); }
+    .ranking-weekly-prize strong { color: #fde68a; font-size: .9rem; }
+    .ranking-weekly-prize small { color: var(--muted); font-size: .72rem; }
     .ranking-list { display: grid; gap: 8px; max-height: min(52vh, 390px); overflow-y: auto; margin-top: 14px; }
     .ranking-row { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; background: rgba(255,255,255,.05); }
     .ranking-position { color: #fde68a; font-weight: 900; text-align: center; }
@@ -1403,6 +1406,7 @@
     .ranking-time { color: var(--muted); font-size: .72rem; font-weight: 700; white-space: nowrap; }
     .ranking-loading, .ranking-empty { padding: 18px 8px; color: var(--muted); text-align: center; font-size: .85rem; }
     .ranking-name small { color: #fde68a; font-weight: 700; }
+    .ranking-prize-badge { justify-self: start; padding: 3px 8px; border: 1px solid rgba(250,204,21,.34); border-radius: 999px; background: rgba(250,204,21,.12); color: #fde68a; font-size: .65rem; font-weight: 850; }
     .ranking-row.is-me { border-color: rgba(250,204,21,.55); background: rgba(250,204,21,.12); }
     .ranking-gap { color: var(--muted); text-align: center; letter-spacing: .3em; }
     .floating-comments { position: fixed; z-index: 45; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); width: min(92vw, 420px); display: grid; gap: 8px; transform: translateX(-50%); pointer-events: none; }
@@ -2378,7 +2382,8 @@
     <div class="auth-box ranking-box" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
       <button id="ranking-close" class="radio-screen-close" type="button" aria-label="Fechar ranking">×</button>
       <h2 id="ranking-title">Ranking de ouvintes</h2>
-      <p>Veja quem mais ouve o Groove. O tempo é atualizado enquanto a rádio estiver tocando.</p>
+      <p>Ranking semanal: o tempo conta durante o ciclo atual e reinicia a cada 7 dias.</p>
+      <div class="ranking-weekly-prize"><strong>🏆 Prêmio semanal: 30.000 moedas para cada um dos 3 primeiros</strong><small>O pódio é definido no fechamento da semana; depois, uma nova disputa começa.</small></div>
       <div id="ranking-list" class="ranking-list" aria-live="polite"><div class="ranking-loading">Carregando ranking...</div></div>
       <p id="ranking-message" class="auth-message" aria-live="polite"></p>
     </div>
@@ -2805,7 +2810,8 @@
 
     const GROOVE_COIN_INTERVAL = 60;
     const GROOVE_COINS_PER_MINUTE = 20;
-    const RADIO_UNLOCK_COST = 500;
+    const RADIO_UNLOCK_COST_TIERS = [500, 700, 850, 1000];
+    const radioUnlockCostFor = (station) => Number.isFinite(station.unlockCost) && station.unlockCost > 0 ? station.unlockCost : RADIO_UNLOCK_COST_TIERS[0];
     const RADIO_UNLOCK_STORAGE_KEY = 'groove-unlocked-stations-v1';
     const EQ_UNLOCK_COST = 2000;
     const EQ_UNLOCK_STORAGE_KEY = 'groove-equalizer-unlocked-v1';
@@ -2825,15 +2831,16 @@
         const saved = JSON.parse(localStorage.getItem('groove-coins-state') || 'null');
         const seconds = Number(saved?.seconds) || 0;
         const earnedMinutes = Math.floor(seconds / GROOVE_COIN_INTERVAL);
-        return { seconds, coins: Number.isFinite(saved?.coins) ? Number(saved.coins) : earnedMinutes, awardedMinutes: earnedMinutes };
+        const appliedRankingRewardWeeks = Array.isArray(saved?.appliedRankingRewardWeeks) ? saved.appliedRankingRewardWeeks.map(String) : [];
+        return { seconds, coins: Number.isFinite(saved?.coins) ? Number(saved.coins) : earnedMinutes, awardedMinutes: earnedMinutes, appliedRankingRewardWeeks };
       } catch (error) {
-        return { seconds: 0, coins: 0, awardedMinutes: 0 };
+        return { seconds: 0, coins: 0, awardedMinutes: 0, appliedRankingRewardWeeks: [] };
       }
     })();
     const GROOVE_COIN_RESET_KEY = 'groove-coins-reset-20-per-minute-v1';
     try {
       if (localStorage.getItem(GROOVE_COIN_RESET_KEY) !== 'applied') {
-        grooveCoins = { seconds: 0, coins: 0, awardedMinutes: 0 };
+        grooveCoins = { seconds: 0, coins: 0, awardedMinutes: 0, appliedRankingRewardWeeks: [] };
         localStorage.setItem(GROOVE_COIN_RESET_KEY, 'applied');
         localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins));
       }
@@ -2949,18 +2956,59 @@
       try { localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins)); } catch (error) { /* armazenamento indisponível */ }
     }
 
+    let weeklyPrizeClaimInFlight = false;
+    async function collectWeeklyRankingPrizes() {
+      if (!visitorId || weeklyPrizeClaimInFlight) return;
+      weeklyPrizeClaimInFlight = true;
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_pending_weekly_ranking_prizes`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_visitor_id: visitorId })
+        });
+        if (!response.ok) return;
+        const prizes = await response.json();
+        for (const prize of prizes) {
+          const weekId = String(prize.week_id);
+          const appliedWeeks = Array.isArray(grooveCoins.appliedRankingRewardWeeks) ? grooveCoins.appliedRankingRewardWeeks : [];
+          if (!appliedWeeks.includes(weekId)) {
+            const rewardCoins = Number(prize.reward_coins);
+            if (!Number.isFinite(rewardCoins) || rewardCoins <= 0) continue;
+            grooveCoins.coins += rewardCoins;
+            grooveCoins.appliedRankingRewardWeeks = [...appliedWeeks, weekId];
+            localStorage.setItem('groove-coins-state', JSON.stringify(grooveCoins));
+            renderGrooveCoins();
+            rankingMessage.textContent = `Parabéns! Você recebeu ${rewardCoins.toLocaleString('pt-BR')} moedas pelo pódio semanal.`;
+          }
+          await fetch(`${SUPABASE_URL}/rest/v1/rpc/ack_weekly_ranking_prize`, {
+            method: 'POST',
+            headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_visitor_id: visitorId, p_week_id: Number(weekId) })
+          });
+        }
+      } catch (error) { /* prêmio permanece pendente para a próxima sincronização */ }
+      finally { weeklyPrizeClaimInFlight = false; }
+    }
+
     let listenerSyncInFlight = false;
     async function syncListenerProgress() {
       if (listenerSyncInFlight || !visitorId || grooveCoins.seconds <= 0) return;
       listenerSyncInFlight = true;
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_listening`, {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_listening`, {
           method: 'POST',
           headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
           body: JSON.stringify({ p_visitor_id: visitorId, p_nickname: chatNickname.trim().slice(0, 24) || 'Ouvinte Groove', p_seconds: Math.floor(grooveCoins.seconds), p_station_slug: current && !audio.paused && !audio.ended ? current.slug : null })
         });
-      } catch (error) { /* ranking fica disponível quando o Supabase responder */ }
-      listenerSyncInFlight = false;
+        if (!response.ok) return;
+        await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_weekly_listening`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_visitor_id: visitorId, p_seconds: Math.floor(grooveCoins.seconds) })
+        });
+        await collectWeeklyRankingPrizes();
+      } catch (error) { /* ranking e prêmios serão sincronizados quando o Supabase responder */ }
+      finally { listenerSyncInFlight = false; }
     }
 
     let rankingRows = [];
@@ -2970,8 +3018,9 @@
       const medal = row.rank_position === 1 ? '🥇' : row.rank_position === 2 ? '🥈' : row.rank_position === 3 ? '🥉' : row.rank_position;
       const station = row.current_station_slug ? STATIONS.find((item) => item.slug === row.current_station_slug && !item.externalUrl) : null;
       const joinButton = station && !row.is_me && isStationUnlocked(station) ? `<button class="ranking-join" type="button" data-join-station="${escapeHtml(station.slug)}">Ouvir junto com ${escapeHtml(row.nickname || 'este ouvinte')}</button>` : '';
+      const prizeTag = Number(row.rank_position) <= 3 ? '<span class="ranking-prize-badge">Pódio · 30.000 moedas no fechamento</span>' : '';
       const nowPlaying = station ? `<div class="ranking-now"><span class="ranking-live-dot" aria-hidden="true"></span><span class="ranking-now-label">AO VIVO · Ouvindo ${escapeHtml(displayStationName(station.name))}</span></div>${joinButton}` : '';
-      return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><div class="ranking-main"><span class="ranking-name">${name}</span>${nowPlaying}</div><span class="ranking-time">${formatListeningTime(Number(row.listening_seconds) || 0)}</span></div>`;
+      return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><div class="ranking-main"><span class="ranking-name">${name}</span>${prizeTag}${nowPlaying}</div><span class="ranking-time">${formatListeningTime(Number(row.listening_seconds) || 0)}</span></div>`;
     }
 
     function renderRanking(rows) {
@@ -3576,7 +3625,15 @@
       if (/2000/.test(text)) return '2000s';
       return station.region === 'br' ? 'brasil' : 'internacional';
     };
-    STATIONS.forEach((station) => { station.collection = stationCollection(station); });
+    const stationUnlockCounts = new Map();
+    STATIONS.forEach((station) => {
+      station.collection = stationCollection(station);
+      const positionInCollection = stationUnlockCounts.get(station.collection) || 0;
+      station.unlockCost = positionInCollection === 0
+        ? 0
+        : RADIO_UNLOCK_COST_TIERS[Math.min(positionInCollection - 1, RADIO_UNLOCK_COST_TIERS.length - 1)];
+      stationUnlockCounts.set(station.collection, positionInCollection + 1);
+    });
     let unlockedStations = new Set();
     try {
       const savedStations = JSON.parse(localStorage.getItem(RADIO_UNLOCK_STORAGE_KEY) || '[]');
@@ -3613,21 +3670,22 @@
       const lockBadge = station.card.querySelector('.station-lock-badge');
       if (lockBadge) {
         lockBadge.hidden = unlocked;
-        lockBadge.textContent = `🔒 ${RADIO_UNLOCK_COST} moedas`;
+        lockBadge.textContent = `🔒 ${radioUnlockCostFor(station)} moedas`;
       }
-      station.card.setAttribute('aria-label', unlocked ? `Ouvir ${displayStationName(station.name)}` : `Desbloquear ${displayStationName(station.name)} por ${RADIO_UNLOCK_COST} moedas`);
+      station.card.setAttribute('aria-label', unlocked ? `Ouvir ${displayStationName(station.name)}` : `Desbloquear ${displayStationName(station.name)} por ${radioUnlockCostFor(station)} moedas`);
     };
     const unlockStation = (station) => {
       if (isStationUnlocked(station)) return true;
-      if (grooveCoins.coins < RADIO_UNLOCK_COST) {
+      const cost = radioUnlockCostFor(station);
+      if (grooveCoins.coins < cost) {
         const lockBadge = station.card?.querySelector('.station-lock-badge');
         if (lockBadge) {
-          lockBadge.textContent = `Faltam ${RADIO_UNLOCK_COST - grooveCoins.coins} moedas`;
+          lockBadge.textContent = `Faltam ${cost - grooveCoins.coins} moedas`;
           window.setTimeout(() => updateStationCard(station), 1800);
         }
         return false;
       }
-      grooveCoins.coins -= RADIO_UNLOCK_COST;
+      grooveCoins.coins -= cost;
       unlockedStations.add(station.slug);
       saveUnlockedStations();
       saveGrooveCoins();
@@ -3664,7 +3722,7 @@
             <span class="station-genre-sm">${station.genre}</span>
             <span class="station-name">${displayStationName(station.name)}</span>
             <span class="station-source">${station.source}</span>
-            <span class="station-lock-badge" hidden>🔒 ${RADIO_UNLOCK_COST} moedas</span>
+            <span class="station-lock-badge" hidden>🔒 ${radioUnlockCostFor(station)} moedas</span>
             <span class="station-meta">
             <span class="station-likes" role="button" tabindex="0" aria-label="Curtir ${displayStationName(station.name)}: 0 curtidas"><span class="station-likes-heart" aria-hidden="true">♡</span><span class="station-likes-count">0</span></span>
             <span class="station-plays"><span class="station-plays-count">0</span></span>
