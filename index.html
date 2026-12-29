@@ -2417,9 +2417,9 @@
     <div class="genre-carousel" aria-label="Escolha um estilo musical">
       <button id="genre-prev" class="genre-carousel-button" type="button" aria-label="Gêneros anteriores">‹</button>
       <div class="filters" id="genre-filters" role="tablist" aria-label="Filtrar por gênero">
-      <button type="button" class="chip active" data-genre="all">Todas</button>
+      <button type="button" class="chip" data-genre="all">Todas</button>
       <button type="button" class="chip" data-genre="favorites">♥ Favoritos</button>
-      <button type="button" class="chip chip-top" data-genre="top"><span class="chip-fire" aria-hidden="true">🔥</span> Mais tocadas</button>
+      <button type="button" class="chip chip-top active" data-genre="top"><span class="chip-fire" aria-hidden="true">🔥</span> Mais tocadas</button>
       <button type="button" class="chip" data-genre="rock">Rock</button>
       <button type="button" class="chip" data-genre="electronic">Eletrônica</button>
       <button type="button" class="chip" data-genre="megafunk">Mega Funk</button>
@@ -3968,7 +3968,7 @@
     });
 
     // Pesquisa e filtro por gênero
-    let genreFilter = 'all';
+    let genreFilter = 'top';
     let stationSearch = '';
     let stationSearchWasActive = false;
 
@@ -4082,7 +4082,8 @@
 
     applyGenreTheme(genreFilter);
     genreChips.forEach((chip) => chip.style.setProperty('--chip-accent', genreAccentColors[chip.dataset.genre] || '#8b5cf6'));
-    let genreWheelPosition = 0;
+    let genreWheelPosition = Math.max(0, genreChips.findIndex((chip) => chip.dataset.genre === genreFilter));
+    genreChips.forEach((chip) => chip.classList.toggle('active', chip.dataset.genre === genreFilter));
     let genreWheelTimer;
     let genreWheelDragging = false;
     let genreWheelSuppressClick = false;
@@ -4201,6 +4202,7 @@
     });
 
     updateGenreCarouselControls();
+    applyFilters();
     loadLikeCounts();
     loadPlayCounts();
 
