@@ -1395,11 +1395,11 @@
     .ranking-row { display: grid; grid-template-columns: 26px minmax(0,1fr) auto; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.05); }
     .ranking-position { color: #fde68a; font-weight: 900; text-align: center; }
     .ranking-main { min-width: 0; display: grid; gap: 3px; }
-    .ranking-name { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-    .ranking-name-frame { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-width: 0; padding: 3px 7px; border: 1px solid rgba(250,204,21,.78); border-radius: 10px; background: linear-gradient(120deg, rgba(250,204,21,.14), rgba(168,85,247,.12)); box-shadow: 0 0 7px rgba(250,204,21,.55), 0 0 14px rgba(168,85,247,.28), inset 0 0 8px rgba(250,204,21,.08); animation: rankingVipGlow 1.8s ease-in-out infinite; }
+    .ranking-name { min-width: 0; overflow: visible; font-weight: 800; line-height: 1.18; overflow-wrap: anywhere; white-space: normal; }
+    .ranking-name-frame { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-width: 0; padding: 3px 7px; border: 1px solid rgba(56,189,248,.85); border-radius: 10px; background: linear-gradient(120deg, rgba(250,204,21,.10), rgba(168,85,247,.12)); box-shadow: 0 0 7px rgba(255,61,129,.65), 0 0 13px rgba(56,189,248,.5), 0 0 18px rgba(168,85,247,.36), inset 0 0 8px rgba(250,204,21,.08); animation: rankingVipGlow 2.2s linear infinite; }
     .ranking-name-frame .ranking-name { flex: 1 1 auto; min-width: 0; }
     .ranking-vip-label { flex: 0 0 auto; padding: 2px 6px; border: 1px solid rgba(250,204,21,.48); border-radius: 999px; background: rgba(250,204,21,.18); color: #fde68a; font-size: .58rem; font-weight: 900; white-space: nowrap; }
-    @keyframes rankingVipGlow { 50% { border-color: rgba(250,204,21,1); box-shadow: 0 0 12px rgba(250,204,21,.85), 0 0 23px rgba(168,85,247,.48), inset 0 0 10px rgba(250,204,21,.15); } }
+    @keyframes rankingVipGlow { 0% { border-color: #ff4d8d; box-shadow: 0 0 8px rgba(255,77,141,.85), 0 0 16px rgba(168,85,247,.58), inset 0 0 9px rgba(255,77,141,.16); } 33% { border-color: #facc15; box-shadow: 0 0 9px rgba(250,204,21,.9), 0 0 18px rgba(34,197,94,.56), inset 0 0 9px rgba(250,204,21,.16); } 66% { border-color: #22d3ee; box-shadow: 0 0 9px rgba(34,211,238,.9), 0 0 19px rgba(59,130,246,.62), inset 0 0 9px rgba(34,211,238,.16); } 100% { border-color: #d946ef; box-shadow: 0 0 9px rgba(217,70,239,.9), 0 0 18px rgba(255,77,141,.62), inset 0 0 9px rgba(217,70,239,.16); } }
     .ranking-now { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--muted); font-size: .68rem; }
     .ranking-now-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ranking-now-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
