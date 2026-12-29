@@ -1396,8 +1396,8 @@
     .ranking-position { color: #fde68a; font-weight: 900; text-align: center; }
     .ranking-main { min-width: 0; display: grid; gap: 3px; }
     .ranking-name { min-width: 0; overflow: visible; font-weight: 800; line-height: 1.18; overflow-wrap: anywhere; white-space: normal; }
-    .ranking-name-frame { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-width: 0; padding: 3px 7px; border: 1px solid rgba(56,189,248,.85); border-radius: 10px; background: linear-gradient(120deg, rgba(250,204,21,.10), rgba(168,85,247,.12)); box-shadow: 0 0 7px rgba(255,61,129,.65), 0 0 13px rgba(56,189,248,.5), 0 0 18px rgba(168,85,247,.36), inset 0 0 8px rgba(250,204,21,.08); animation: rankingVipGlow 2.2s linear infinite; }
-    .ranking-name-frame .ranking-name { flex: 1 1 auto; min-width: 0; }
+    .ranking-name-frame { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: fit-content; max-width: 100%; min-width: 0; padding: 3px 7px; border: 1px solid rgba(56,189,248,.85); border-radius: 10px; background: linear-gradient(120deg, rgba(250,204,21,.10), rgba(168,85,247,.12)); box-shadow: 0 0 7px rgba(255,61,129,.65), 0 0 13px rgba(56,189,248,.5), 0 0 18px rgba(168,85,247,.36), inset 0 0 8px rgba(250,204,21,.08); animation: rankingVipGlow 2.2s linear infinite; }
+    .ranking-name-frame .ranking-name { width: 100%; flex: 1 1 auto; min-width: 0; }
     .ranking-vip-label { flex: 0 0 auto; padding: 2px 6px; border: 1px solid rgba(250,204,21,.48); border-radius: 999px; background: rgba(250,204,21,.18); color: #fde68a; font-size: .58rem; font-weight: 900; white-space: nowrap; }
     @keyframes rankingVipGlow { 0% { border-color: #ff4d8d; box-shadow: 0 0 8px rgba(255,77,141,.85), 0 0 16px rgba(168,85,247,.58), inset 0 0 9px rgba(255,77,141,.16); } 33% { border-color: #facc15; box-shadow: 0 0 9px rgba(250,204,21,.9), 0 0 18px rgba(34,197,94,.56), inset 0 0 9px rgba(250,204,21,.16); } 66% { border-color: #22d3ee; box-shadow: 0 0 9px rgba(34,211,238,.9), 0 0 19px rgba(59,130,246,.62), inset 0 0 9px rgba(34,211,238,.16); } 100% { border-color: #d946ef; box-shadow: 0 0 9px rgba(217,70,239,.9), 0 0 18px rgba(255,77,141,.62), inset 0 0 9px rgba(217,70,239,.16); } }
     .ranking-now { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--muted); font-size: .68rem; }
@@ -3064,7 +3064,7 @@
       const isVip = Number(row.rank_position) <= 3;
       const name = row.is_me ? `${escapeHtml(row.nickname || 'Usuário')} <small>(você)</small>` : escapeHtml(row.nickname || 'Usuário');
       const nameMarkup = isVip
-        ? `<span class="ranking-name-frame" title="Ouvinte VIP entre os três primeiros do ranking semanal"><span class="ranking-name">${name}</span><span class="ranking-vip-label">Ouvinte VIP</span></span>`
+        ? `<span class="ranking-name-frame" title="Ouvinte VIP entre os três primeiros do ranking semanal"><span class="ranking-vip-label">Ouvinte VIP</span><span class="ranking-name">${name}</span></span>`
         : `<span class="ranking-name">${name}</span>`;
       const medal = row.rank_position === 1 ? '🥇' : row.rank_position === 2 ? '🥈' : row.rank_position === 3 ? '🥉' : row.rank_position;
       const station = row.current_station_slug ? STATIONS.find((item) => item.slug === row.current_station_slug && !item.externalUrl) : null;
