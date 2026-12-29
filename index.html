@@ -1403,8 +1403,7 @@
     .ranking-now-label { color: #ff6478; font-weight: 800; }
     .ranking-join { justify-self: start; padding: 5px 9px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); font: inherit; font-size: .68rem; font-weight: 800; cursor: pointer; }
     .ranking-join:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); }
-    .ranking-time { display: grid; justify-items: end; gap: 2px; color: var(--muted); font-size: .68rem; font-weight: 700; white-space: nowrap; }
-    .ranking-time-total { color: var(--text); opacity: .72; font-size: .58rem; font-weight: 600; }
+    .ranking-time { color: var(--muted); font-size: .72rem; font-weight: 700; white-space: nowrap; }
     .ranking-loading, .ranking-empty { padding: 18px 8px; color: var(--muted); text-align: center; font-size: .85rem; }
     .ranking-name small { color: #fde68a; font-weight: 700; }
     .ranking-prize-badge { justify-self: start; padding: 3px 8px; border: 1px solid rgba(250,204,21,.34); border-radius: 999px; background: rgba(250,204,21,.12); color: #fde68a; font-size: .65rem; font-weight: 850; }
@@ -3062,9 +3061,8 @@
       const joinButton = station && !row.is_me && isStationUnlocked(station) ? `<button class="ranking-join" type="button" data-join-station="${escapeHtml(station.slug)}">Ouvir junto com ${escapeHtml(row.nickname || 'este ouvinte')}</button>` : '';
       const prizeTag = Number(row.rank_position) <= 3 ? '<span class="ranking-prize-badge">Pódio · 30.000 moedas no fechamento</span>' : '';
       const nowPlaying = station ? `<div class="ranking-now"><span class="ranking-live-dot" aria-hidden="true"></span><span class="ranking-now-label">AO VIVO · Ouvindo ${escapeHtml(displayStationName(station.name))}</span></div>${joinButton}` : '';
-      const weeklyTime = formatListeningTime(Number(row.listening_seconds) || 0);
       const totalTime = formatListeningTime(Number(row.lifetime_listening_seconds ?? row.listening_seconds) || 0);
-      return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><div class="ranking-main"><span class="ranking-name">${name}</span>${prizeTag}${nowPlaying}</div><span class="ranking-time"><span>Semana: ${weeklyTime}</span><small class="ranking-time-total">Total: ${totalTime}</small></span></div>`;
+      return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><div class="ranking-main"><span class="ranking-name">${name}</span>${prizeTag}${nowPlaying}</div><span class="ranking-time" title="Tempo total acumulado">${totalTime}</span></div>`;
     }
 
     function renderRanking(rows) {
