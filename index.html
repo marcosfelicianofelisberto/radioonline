@@ -1396,6 +1396,10 @@
     .ranking-position { color: #fde68a; font-weight: 900; text-align: center; }
     .ranking-main { min-width: 0; display: grid; gap: 5px; }
     .ranking-name { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .ranking-name-frame { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-width: 0; padding: 5px 9px; border: 1px solid rgba(250,204,21,.78); border-radius: 12px; background: linear-gradient(120deg, rgba(250,204,21,.14), rgba(168,85,247,.12)); box-shadow: 0 0 7px rgba(250,204,21,.55), 0 0 14px rgba(168,85,247,.28), inset 0 0 8px rgba(250,204,21,.08); animation: rankingVipGlow 1.8s ease-in-out infinite; }
+    .ranking-name-frame .ranking-name { flex: 0 1 auto; min-width: 0; }
+    .ranking-vip-label { flex: 0 0 auto; padding: 3px 7px; border: 1px solid rgba(250,204,21,.48); border-radius: 999px; background: rgba(250,204,21,.18); color: #fde68a; font-size: .62rem; font-weight: 900; white-space: nowrap; }
+    @keyframes rankingVipGlow { 50% { border-color: rgba(250,204,21,1); box-shadow: 0 0 12px rgba(250,204,21,.85), 0 0 23px rgba(168,85,247,.48), inset 0 0 10px rgba(250,204,21,.15); } }
     .ranking-now { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--muted); font-size: .72rem; }
     .ranking-now-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ranking-live-dot { position: relative; flex: 0 0 9px; width: 9px; height: 9px; border-radius: 50%; background: #ff334f; box-shadow: 0 0 8px rgba(255,51,79,.75); animation: rankingLiveBlink 1s ease-in-out infinite; }
@@ -1403,13 +1407,15 @@
     .ranking-now-label { color: #ff6478; font-weight: 800; }
     .ranking-station-link { min-width: 0; overflow: hidden; padding: 0; border: 0; background: transparent; color: #ff6478; font: inherit; font-weight: 800; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
     .ranking-station-link:hover, .ranking-station-link:focus-visible { text-decoration: underline; outline: 2px solid rgba(255,100,120,.65); outline-offset: 2px; border-radius: 3px; }
-    .ranking-join { justify-self: start; padding: 5px 9px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); font: inherit; font-size: .68rem; font-weight: 800; cursor: pointer; }
+    .ranking-join { justify-self: start; min-height: 36px; max-width: 100%; padding: 7px 11px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); font: inherit; font-size: .72rem; font-weight: 800; line-height: 1.2; text-align: left; white-space: normal; touch-action: manipulation; cursor: pointer; }
+    .ranking-join.ranking-unlock { border-color: rgba(250,204,21,.42); background: rgba(250,204,21,.12); color: #fde68a; }
     .ranking-join:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); }
     .ranking-time { color: var(--muted); font-size: .72rem; font-weight: 700; white-space: nowrap; }
     .ranking-loading, .ranking-empty { padding: 18px 8px; color: var(--muted); text-align: center; font-size: .85rem; }
     .ranking-name small { color: #fde68a; font-weight: 700; }
     .ranking-prize-badge { justify-self: start; padding: 3px 8px; border: 1px solid rgba(250,204,21,.34); border-radius: 999px; background: rgba(250,204,21,.12); color: #fde68a; font-size: .65rem; font-weight: 850; }
     .ranking-row.is-me { border-color: rgba(250,204,21,.55); background: rgba(250,204,21,.12); }
+    @media (prefers-reduced-motion: reduce) { .ranking-name-frame { animation: none; } }
     .ranking-gap { color: var(--muted); text-align: center; letter-spacing: .3em; }
     .floating-comments { position: fixed; z-index: 45; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); width: min(92vw, 420px); display: grid; gap: 8px; transform: translateX(-50%); pointer-events: none; }
     .floating-comment { justify-self: center; max-width: 100%; padding: 9px 14px; border: 1px solid color-mix(in srgb, var(--screen-c1) 35%, var(--border)); border-radius: 999px; background: color-mix(in srgb, var(--glass-strong) 88%, var(--screen-c2)); color: var(--text); box-shadow: 0 10px 28px rgba(0,0,0,.22); font-size: .82rem; animation: floatingCommentIn 5.5s ease both; }
@@ -3057,18 +3063,28 @@
     let rankingRows = [];
     function renderRankingRow(row, extraClass = '') {
       const isMe = row.is_me ? ' is-me' : '';
+      const isVip = Number(row.rank_position) <= 3;
+      const vipClass = isVip ? ' is-vip' : '';
       const name = row.is_me ? `${escapeHtml(row.nickname || 'Usuário')} <small>(você)</small>` : escapeHtml(row.nickname || 'Usuário');
+      const nameMarkup = isVip
+        ? `<span class="ranking-name-frame" title="Ouvinte VIP entre os três primeiros do ranking semanal"><span class="ranking-name">${name}</span><span class="ranking-vip-label">Ouvinte VIP</span></span>`
+        : `<span class="ranking-name">${name}</span>`;
       const medal = row.rank_position === 1 ? '🥇' : row.rank_position === 2 ? '🥈' : row.rank_position === 3 ? '🥉' : row.rank_position;
       const station = row.current_station_slug ? STATIONS.find((item) => item.slug === row.current_station_slug && !item.externalUrl) : null;
       const stationLabel = station ? `AO VIVO · Ouvindo ${escapeHtml(displayStationName(station.name))}` : '';
-      const stationAction = station && !row.is_me && isStationUnlocked(station)
+      const stationUnlocked = station && isStationUnlocked(station);
+      const stationAction = station && !row.is_me && stationUnlocked
         ? `<button class="ranking-station-link" type="button" data-join-station="${escapeHtml(station.slug)}" aria-label="Ouvir ${escapeHtml(displayStationName(station.name))}">${stationLabel}</button>`
         : `<span class="ranking-now-label">${stationLabel}</span>`;
-      const joinButton = station && !row.is_me && isStationUnlocked(station) ? `<button class="ranking-join" type="button" data-join-station="${escapeHtml(station.slug)}">Ouvir junto com ${escapeHtml(row.nickname || 'este ouvinte')}</button>` : '';
-      const prizeTag = Number(row.rank_position) <= 3 ? '<span class="ranking-prize-badge">VIP da semana · 30.000 moedas no fechamento</span>' : '';
+      const joinButton = station && !row.is_me
+        ? stationUnlocked
+          ? `<button class="ranking-join" type="button" data-join-station="${escapeHtml(station.slug)}">Ouvir junto com ${escapeHtml(row.nickname || 'este ouvinte')}</button>`
+          : `<button class="ranking-join ranking-unlock" type="button" data-unlock-station="${escapeHtml(station.slug)}" aria-label="Desbloquear ${escapeHtml(displayStationName(station.name))} por ${radioUnlockCostFor(station)} moedas">Desbloquear · ${radioUnlockCostFor(station)} moedas</button>`
+        : '';
+      const prizeTag = isVip ? '<span class="ranking-prize-badge">Prêmio semanal · 30.000 moedas no fechamento</span>' : '';
       const nowPlaying = station ? `<div class="ranking-now"><span class="ranking-live-dot" aria-hidden="true"></span>${stationAction}</div>${joinButton}` : '';
       const totalTime = formatListeningTime(Number(row.lifetime_listening_seconds ?? row.listening_seconds) || 0);
-      return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><div class="ranking-main"><span class="ranking-name">${name}</span>${prizeTag}${nowPlaying}</div><span class="ranking-time" title="Tempo total acumulado">${totalTime}</span></div>`;
+      return `<div class="ranking-row${isMe}${vipClass}${extraClass}"><span class="ranking-position">${medal}</span><div class="ranking-main">${nameMarkup}${prizeTag}${nowPlaying}</div><span class="ranking-time" title="Tempo total acumulado">${totalTime}</span></div>`;
     }
 
     function renderRanking(rows) {
@@ -3118,6 +3134,20 @@
     }
 
     rankingList.addEventListener('click', (event) => {
+      const unlockButton = event.target.closest('[data-unlock-station]');
+      if (unlockButton) {
+        const station = STATIONS.find((item) => item.slug === unlockButton.dataset.unlockStation && !item.externalUrl);
+        if (!station || isStationUnlocked(station)) return;
+        const cost = radioUnlockCostFor(station);
+        if (!unlockStation(station)) {
+          const missing = Math.max(0, cost - grooveCoins.coins);
+          rankingMessage.textContent = `Faltam ${missing} moedas para desbloquear ${displayStationName(station.name)}.`;
+          return;
+        }
+        renderRanking(rankingRows);
+        rankingMessage.textContent = `${displayStationName(station.name)} desbloqueada. Toque em “Ouvir junto” para começar.`;
+        return;
+      }
       const button = event.target.closest('[data-join-station]');
       if (!button) return;
       const station = STATIONS.find((item) => item.slug === button.dataset.joinStation && !item.externalUrl);
