@@ -3158,7 +3158,6 @@
       if (!button) return;
       const station = STATIONS.find((item) => item.slug === button.dataset.joinStation && !item.externalUrl);
       if (!station) return;
-      closeRanking();
       tocar(STATIONS.indexOf(station));
     });
 
@@ -4435,6 +4434,10 @@
         closeAuth({ fromHistory: true });
         return;
       }
+      if (radioScreen.classList.contains('open')) {
+        setRadioScreenOpen(false, { fromHistory: true });
+        return;
+      }
       if (!rankingDialog.hidden) {
         closeRanking({ fromHistory: true });
         return;
@@ -4447,7 +4450,6 @@
         setEqualizerPanelOpen(false, { fromHistory: true });
         return;
       }
-      if (radioScreen.classList.contains('open')) setRadioScreenOpen(false, { fromHistory: true });
     });
 
     function tocar(index, transitionDirection = 0, animate = true) {
