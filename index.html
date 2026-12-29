@@ -3673,7 +3673,18 @@
           window.open(station.externalUrl, '_blank', 'noopener,noreferrer');
           return;
         }
+        const needsPurchase = !isStationUnlocked(station);
         if (!unlockStation(station)) return;
+        if (needsPurchase) {
+          const lockBadge = station.card?.querySelector('.station-lock-badge');
+          if (lockBadge) {
+            lockBadge.hidden = false;
+            lockBadge.textContent = 'Compra concluída';
+          }
+          station.card?.setAttribute('aria-label', `Compra concluída. Toque novamente para ouvir ${displayStationName(station.name)}`);
+          window.setTimeout(() => updateStationCard(station), 2200);
+          return;
+        }
         tocar(index);
       });
       station.card = card;
