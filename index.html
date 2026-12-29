@@ -2815,6 +2815,7 @@
 
     let current = null;
     let radioScreenHistoryEntry = false;
+    let radioScreenReturnToRanking = false;
     let coinsShopHistoryEntry = false;
     let rankingHistoryEntry = false;
     let authHistoryEntry = false;
@@ -3158,6 +3159,11 @@
       if (!button) return;
       const station = STATIONS.find((item) => item.slug === button.dataset.joinStation && !item.externalUrl);
       if (!station) return;
+      radioScreenReturnToRanking = true;
+      if (radioScreen.classList.contains('open')) {
+        history.pushState({ radioScreen: true, grooveRankingReturn: true }, '', `${location.pathname}${location.search}#radio`);
+        radioScreenHistoryEntry = true;
+      }
       tocar(STATIONS.indexOf(station));
     });
 
@@ -4436,6 +4442,13 @@
       }
       if (radioScreen.classList.contains('open')) {
         setRadioScreenOpen(false, { fromHistory: true });
+        if (radioScreenReturnToRanking && rankingDialog.hidden) {
+          rankingDialog.hidden = false;
+          rankingDialog.setAttribute('aria-hidden', 'false');
+          syncListenerProgress();
+          loadRanking();
+        }
+        radioScreenReturnToRanking = false;
         return;
       }
       if (!rankingDialog.hidden) {
