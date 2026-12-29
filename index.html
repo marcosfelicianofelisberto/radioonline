@@ -2331,7 +2331,7 @@
         <input id="header-profile-name-input" class="header-profile-name-input" type="text" autocomplete="nickname" maxlength="40" aria-label="Editar nome do perfil" placeholder="Seu nome" hidden>
       </div>
       <div class="header-actions">
-        <button id="coins-badge" class="icon-btn coins-badge" type="button" aria-label="Abrir loja de rádios"><span class="coin-icon" aria-hidden="true">🪙</span><span id="coins-badge-value">0</span><svg class="coins-store-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></button>
+        <button id="coins-badge" class="icon-btn coins-badge" type="button" aria-label="Abrir loja da Groove"><span class="coin-icon" aria-hidden="true">🪙</span><span id="coins-badge-value">0</span><svg class="coins-store-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></button>
         <button id="auth-open" class="icon-btn auth-button" type="button">Entrar</button>
         <button id="ranking-open" class="icon-btn ranking-open" type="button" aria-label="Abrir ranking de ouvintes" title="Ranking de ouvintes">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 7H4v2a4 4 0 0 0 4 4M17 7h3v2a4 4 0 0 1-4 4M9 4V2h6v2"/></svg>
@@ -2426,8 +2426,8 @@
 
   <section id="coins-shop" class="coins-shop" hidden aria-hidden="true">
     <div class="coins-shop-box" role="dialog" aria-modal="true" aria-labelledby="coins-shop-title">
-      <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar loja de rádios">×</button>
-      <h2 id="coins-shop-title">Loja de rádios</h2>
+      <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar loja da Groove">×</button>
+      <h2 id="coins-shop-title">Loja da Groove</h2>
       <div id="radio-store-list" class="radio-store-list" aria-live="polite"></div>
       <p id="radio-store-message" class="radio-store-message" aria-live="polite"></p>
     </div>
@@ -2977,14 +2977,14 @@
       const compactCoins = formatCompactCoins(visibleCoins);
       coinsBadgeValue.textContent = compactCoins;
       coinsBadgeValue.title = `${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas`;
-      coinsBadge.setAttribute('aria-label', `${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas acumuladas. Toque para abrir a loja de rádios.`);
+      coinsBadge.setAttribute('aria-label', `${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas acumuladas. Toque para abrir a loja da Groove.`);
       radioCoinsValue.textContent = compactCoins;
       radioCoinsFill.style.width = `${progress}%`;
       radioCoinsNext.textContent = `${formatListeningTime(remaining)} restantes`;
       radioCoinsTime.textContent = grooveCoins.seconds > 0
         ? `Tempo ouvido acumulado: ${formatListeningTime(grooveCoins.seconds)}`
         : 'Ouça a rádio para começar a acumular';
-      coinsBadge.title = `Abrir loja de rádios · ${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas`;
+      coinsBadge.title = `Abrir loja da Groove · ${Math.floor(visibleCoins).toLocaleString('pt-BR')} moedas`;
     }
 
     function saveGrooveCoins() {
