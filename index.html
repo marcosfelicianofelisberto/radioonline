@@ -1391,7 +1391,15 @@
     .ranking-list { display: grid; gap: 8px; max-height: min(52vh, 390px); overflow-y: auto; margin-top: 14px; }
     .ranking-row { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; background: rgba(255,255,255,.05); }
     .ranking-position { color: #fde68a; font-weight: 900; text-align: center; }
+    .ranking-main { min-width: 0; display: grid; gap: 5px; }
     .ranking-name { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .ranking-now { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--muted); font-size: .72rem; }
+    .ranking-now-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ranking-disc { position: relative; flex: 0 0 24px; width: 24px; height: 24px; border-radius: 50%; background: repeating-radial-gradient(circle, #17151f 0 2px, #393344 2.5px 3px, #181620 3.5px 5px); box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 40%, transparent); animation: rankingDiscSpin 2.5s linear infinite; }
+    .ranking-disc::after { content: ''; position: absolute; inset: 9px; border: 2px solid #ded8e9; border-radius: 50%; background: var(--accent); }
+    @keyframes rankingDiscSpin { to { transform: rotate(360deg); } }
+    .ranking-join { justify-self: start; padding: 5px 9px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); font: inherit; font-size: .68rem; font-weight: 800; cursor: pointer; }
+    .ranking-join:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); }
     .ranking-time { color: var(--muted); font-size: .72rem; font-weight: 700; white-space: nowrap; }
     .ranking-loading, .ranking-empty { padding: 18px 8px; color: var(--muted); text-align: center; font-size: .85rem; }
     .ranking-name small { color: #fde68a; font-weight: 700; }
@@ -2941,7 +2949,7 @@
         await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_listening`, {
           method: 'POST',
           headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_visitor_id: visitorId, p_nickname: chatNickname.trim().slice(0, 24) || 'Ouvinte Groove', p_seconds: Math.floor(grooveCoins.seconds) })
+          body: JSON.stringify({ p_visitor_id: visitorId, p_nickname: chatNickname.trim().slice(0, 24) || 'Ouvinte Groove', p_seconds: Math.floor(grooveCoins.seconds), p_station_slug: current && !audio.paused && !audio.ended ? current.slug : null })
         });
       } catch (error) { /* ranking fica disponível quando o Supabase responder */ }
       listenerSyncInFlight = false;
@@ -2952,7 +2960,10 @@
       const isMe = row.is_me ? ' is-me' : '';
       const name = row.is_me ? `${escapeHtml(row.nickname || 'Ouvinte Groove')} <small>(você)</small>` : escapeHtml(row.nickname || 'Ouvinte Groove');
       const medal = row.rank_position === 1 ? '🥇' : row.rank_position === 2 ? '🥈' : row.rank_position === 3 ? '🥉' : row.rank_position;
-      return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><span class="ranking-name">${name}</span><span class="ranking-time">${formatListeningTime(Number(row.listening_seconds) || 0)}</span></div>`;
+      const station = row.current_station_slug ? STATIONS.find((item) => item.slug === row.current_station_slug && !item.externalUrl) : null;
+      const joinButton = station && !row.is_me && isStationUnlocked(station) ? `<button class="ranking-join" type="button" data-join-station="${escapeHtml(station.slug)}">Ouvir junto com ${escapeHtml(row.nickname || 'este ouvinte')}</button>` : '';
+      const nowPlaying = station ? `<div class="ranking-now"><span class="ranking-disc" aria-hidden="true"></span><span class="ranking-now-label">Ouvindo ${escapeHtml(displayStationName(station.name))}</span></div>${joinButton}` : '';
+      return `<div class="ranking-row${isMe}${extraClass}"><span class="ranking-position">${medal}</span><div class="ranking-main"><span class="ranking-name">${name}</span>${nowPlaying}</div><span class="ranking-time">${formatListeningTime(Number(row.listening_seconds) || 0)}</span></div>`;
     }
 
     function renderRanking(rows) {
@@ -2998,6 +3009,15 @@
         rankingMessage.textContent = 'Execute a migração Supabase do Groove para ativar o ranking.';
       }
     }
+
+    rankingList.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-join-station]');
+      if (!button) return;
+      const station = STATIONS.find((item) => item.slug === button.dataset.joinStation && !item.externalUrl);
+      if (!station) return;
+      closeRanking();
+      tocar(STATIONS.indexOf(station));
+    });
 
     function openRanking() {
       if (rankingDialog.hidden) {
@@ -3412,9 +3432,13 @@
       element.addEventListener('playing', () => {
         resumeAudioContext();
         setState('Ao vivo', { live: true });
+        syncListenerProgress();
       });
       element.addEventListener('waiting', () => setState('Carregando...', { live: false }));
-      element.addEventListener('pause', () => setState('Pausado', { paused: true }));
+      element.addEventListener('pause', () => {
+        setState('Pausado', { paused: true });
+        syncListenerProgress();
+      });
       element.addEventListener('error', handleAudioError);
     }
 
