@@ -2966,7 +2966,7 @@
     let rankingRows = [];
     function renderRankingRow(row, extraClass = '') {
       const isMe = row.is_me ? ' is-me' : '';
-      const name = row.is_me ? `${escapeHtml(row.nickname || 'Ouvinte Groove')} <small>(você)</small>` : escapeHtml(row.nickname || 'Ouvinte Groove');
+      const name = row.is_me ? `${escapeHtml(row.nickname || 'Usuário')} <small>(você)</small>` : escapeHtml(row.nickname || 'Usuário');
       const medal = row.rank_position === 1 ? '🥇' : row.rank_position === 2 ? '🥈' : row.rank_position === 3 ? '🥉' : row.rank_position;
       const station = row.current_station_slug ? STATIONS.find((item) => item.slug === row.current_station_slug && !item.externalUrl) : null;
       const joinButton = station && !row.is_me && isStationUnlocked(station) ? `<button class="ranking-join" type="button" data-join-station="${escapeHtml(station.slug)}">Ouvir junto com ${escapeHtml(row.nickname || 'este ouvinte')}</button>` : '';
@@ -2990,7 +2990,7 @@
       rankingList.innerHTML = html;
       const myRow = rankingList.querySelector('.ranking-row.is-me');
       if (me) rankingMessage.textContent = `Sua posição: ${me.rank_position}º lugar com ${formatListeningTime(Number(me.listening_seconds) || 0)} ouvidos.`;
-      else if (!chatNickname) rankingMessage.textContent = 'Escolha um apelido no perfil para aparecer com seu nome no ranking.';
+      else if (!chatNickname) rankingMessage.textContent = 'Sem apelido, você aparece com um nome automático, como Usuário 1. Você pode editar no perfil.';
       if (myRow && me && Number(me.rank_position) > 50) myRow.scrollIntoView({ block: 'nearest' });
     }
 
