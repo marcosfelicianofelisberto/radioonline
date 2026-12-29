@@ -2361,11 +2361,6 @@
       </div>
     </section>
 
-    <label class="station-search" for="station-search-input">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-      <input id="station-search-input" type="search" autocomplete="off" placeholder="Pesquisar rádio, gênero ou país" aria-label="Pesquisar rádio, gênero ou país">
-      <button id="station-search-clear" class="station-search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button>
-    </label>
     <div class="section-title">Rádios disponíveis <small id="station-count" aria-live="polite"></small></div>
     <div class="genre-carousel" aria-label="Escolha um estilo musical">
       <button id="genre-prev" class="genre-carousel-button" type="button" aria-label="Gêneros anteriores">‹</button>
@@ -2379,8 +2374,6 @@
       <button type="button" class="chip" data-genre="pop">Pop</button>
       <button type="button" class="chip" data-genre="mpb">MPB</button>
       <button type="button" class="chip" data-genre="hits">Hits</button>
-      <button type="button" class="chip" data-genre="80s">Anos 80</button>
-      <button type="button" class="chip" data-genre="90s">Anos 90</button>
       <button type="button" class="chip" data-genre="2000s">Anos 2000</button>
       <button type="button" class="chip" data-genre="lofi">Lo-Fi</button>
       <button type="button" class="chip" data-genre="samba">Samba</button>
@@ -2393,6 +2386,11 @@
       </div>
       <button id="genre-next" class="genre-carousel-button" type="button" aria-label="Próximos gêneros">›</button>
     </div>
+    <label class="station-search" for="station-search-input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+      <input id="station-search-input" type="search" autocomplete="off" placeholder="Pesquisar rádio, gênero ou país" aria-label="Pesquisar rádio, gênero ou país">
+      <button id="station-search-clear" class="station-search-clear" type="button" aria-label="Limpar pesquisa" hidden>×</button>
+    </label>
     <main id="stations" class="stations"></main>
     <div id="station-empty" class="station-empty" hidden>Nenhuma rádio encontrada para essa pesquisa.</div>
 
@@ -3914,7 +3912,8 @@
     }
 
     function stationGenre(station) {
-      return station.category || 'rock';
+      const category = station.category || stationCollection(station) || 'rock';
+      return category === '80s' || category === '90s' ? '2000s' : category;
     }
 
     function applyFilters() {
