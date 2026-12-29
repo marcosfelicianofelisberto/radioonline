@@ -2029,13 +2029,55 @@
     .radio-coins-bottom { margin-top: 6px; color: var(--muted); font-size: .7rem; }
     .radio-coins-time, .radio-coins-bottom { display: none !important; }
 
-    .radio-screen-actions {
+    .radio-screen-preview .radio-screen-actions {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
       justify-content: center;
       margin-top: 22px;
+    }
+
+    .radio-screen-card .radio-screen-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+      justify-content: center;
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    .radio-screen-card .radio-screen-actions > button {
+      display: inline-flex;
+      flex: 0 0 42px;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      padding: 0;
+      border-radius: 14px;
+    }
+
+    .radio-screen-card .radio-screen-actions > button:active { transform: scale(.94); }
+    .radio-screen-card .radio-screen-actions .radio-control-icon { width: 19px; height: 19px; }
+    .radio-screen-card .radio-screen-actions .radio-screen-play .icon-pause { display: none; }
+    .radio-screen-card .radio-screen-actions .radio-screen-play.is-playing .icon-pause { display: block; }
+    .radio-screen-card .radio-screen-actions .radio-screen-play.is-playing .icon-play { display: none; }
+    .radio-screen-card .radio-screen-actions .radio-like-button { gap: 3px; }
+    .radio-screen-card .radio-screen-actions .radio-like-heart { font-size: 1rem; }
+    .radio-screen-card .radio-screen-actions .radio-like-count { min-width: 0; font-size: .68rem; }
+    .radio-screen-card .radio-screen-actions .share-copied-icon { display: none; }
+    .radio-screen-card .radio-screen-actions .radio-screen-share.is-copied .share-icon { display: none; }
+    .radio-screen-card .radio-screen-actions .radio-screen-share.is-copied .share-copied-icon { display: block; }
+
+    @media (max-width: 560px) {
+      .radio-screen { padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+      .radio-screen-card { padding: 20px 14px; border-radius: 24px; }
+      .radio-screen-card .radio-screen-actions { gap: 5px; margin-top: 14px; }
+      .radio-screen-card .radio-screen-actions > button { flex-basis: 40px; width: 40px; height: 40px; min-width: 40px; }
+      .chat-panel.collapsed { margin-top: 8px; }
     }
 
     .radio-screen-play {
@@ -2497,13 +2539,14 @@
         <div class="radio-coins-bottom" aria-hidden="true"><span>20 moedas por minuto</span><span id="radio-coins-next">01:00 restantes</span></div>
       </div>
       <div class="radio-screen-actions">
-        <button id="radio-screen-play" class="radio-screen-play" type="button">Ouvir agora</button>
-        <button id="radio-screen-like" class="radio-like-button" type="button" aria-label="Curtir esta rádio"><span class="radio-like-heart" aria-hidden="true">♡</span><span class="radio-like-count">0</span></button>
-        <button id="radio-screen-share" class="radio-screen-share" type="button">Compartilhar rádio</button>
-        <button id="radio-screen-back" class="radio-screen-back" type="button">Voltar para rádios</button>
+        <button id="radio-screen-play" class="radio-screen-play" type="button" aria-label="Ouvir agora" title="Ouvir agora"><svg class="radio-control-icon icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="radio-control-icon icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg></button>
+        <button id="radio-screen-like" class="radio-like-button" type="button" aria-label="Curtir esta rádio" title="Curtir esta rádio"><span class="radio-like-heart" aria-hidden="true">♡</span><span class="radio-like-count">0</span></button>
+        <button id="radio-screen-share" class="radio-screen-share" type="button" aria-label="Compartilhar rádio" title="Compartilhar rádio"><svg class="radio-control-icon share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><svg class="radio-control-icon share-copied-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+        <button id="radio-screen-back" class="radio-screen-back" type="button" aria-label="Voltar para rádios" title="Voltar para rádios"><svg class="radio-control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></button>
+        <button id="chat-toggle" class="chat-toggle" type="button" aria-label="Abrir mensagens" title="Abrir mensagens" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2h7A3.5 3.5 0 0 1 19 5.5v5a3.5 3.5 0 0 1-3.5 3.5H12l-4.5 4v-4.08A3.5 3.5 0 0 1 5 10.5z"/><path d="M8 8h8M8 11h5"/></svg></button>
       </div>
       <div id="chat-panel" class="chat-panel collapsed">
-        <div class="chat-header"><span id="chat-status" class="chat-status" hidden></span><button id="chat-toggle" class="chat-toggle" type="button" aria-label="Abrir chat" title="Abrir chat" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2h7A3.5 3.5 0 0 1 19 5.5v5a3.5 3.5 0 0 1-3.5 3.5H12l-4.5 4v-4.08A3.5 3.5 0 0 1 5 10.5z"/><path d="M8 8h8M8 11h5"/></svg></button></div>
+        <div class="chat-header"><span id="chat-status" class="chat-status" hidden></span></div>
         <div id="chat-messages" class="chat-messages"><div class="chat-message">Faça login para ver e enviar mensagens.</div></div>
         <form id="chat-compose" class="chat-compose" hidden><input id="chat-input" maxlength="500" placeholder="Escreva um comentário..." required><button type="submit">Enviar</button></form>
       </div>
@@ -4162,7 +4205,12 @@
       player.classList.toggle('paused', paused);
       document.body.classList.toggle('is-playing', live);
       if (current) current.card.classList.toggle('playing', live);
-      if (radioScreenPlay && current) radioScreenPlay.textContent = live ? 'Pausar rádio' : 'Ouvir agora';
+      if (radioScreenPlay && current) {
+        const playLabel = live ? 'Pausar rádio' : 'Ouvir agora';
+        radioScreenPlay.classList.toggle('is-playing', live);
+        radioScreenPlay.setAttribute('aria-label', playLabel);
+        radioScreenPlay.title = playLabel;
+      }
       radioScreenArt.classList.toggle('is-playing', live);
       renderGrooveCoins();
       if (live) startVisualizer();
@@ -4299,9 +4347,14 @@
           document.execCommand('copy');
           helper.remove();
         }
-        const originalLabel = radioScreenShare.textContent;
-        radioScreenShare.textContent = 'Link copiado';
-        window.setTimeout(() => { radioScreenShare.textContent = originalLabel; }, 1800);
+        radioScreenShare.classList.add('is-copied');
+        radioScreenShare.setAttribute('aria-label', 'Link copiado');
+        radioScreenShare.title = 'Link copiado';
+        window.setTimeout(() => {
+          radioScreenShare.classList.remove('is-copied');
+          radioScreenShare.setAttribute('aria-label', 'Compartilhar rádio');
+          radioScreenShare.title = 'Compartilhar rádio';
+        }, 1800);
       } catch (error) {
         if (error?.name !== 'AbortError') console.warn('Não foi possível compartilhar a rádio.', error);
       }
@@ -4361,6 +4414,8 @@
       const open = chatPanel.classList.toggle('collapsed') === false;
       chatToggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2h7A3.5 3.5 0 0 1 19 5.5v5a3.5 3.5 0 0 1-3.5 3.5H12l-4.5 4v-4.08A3.5 3.5 0 0 1 5 10.5z"/><path d="M8 8h8M8 11h5"/></svg>';
       chatToggle.setAttribute('aria-expanded', String(open));
+      chatToggle.setAttribute('aria-label', open ? 'Fechar mensagens' : 'Abrir mensagens');
+      chatToggle.title = open ? 'Fechar mensagens' : 'Abrir mensagens';
       if (open && current) loadChat(current);
     });
     chatCompose.addEventListener('submit', sendChatMessage);
