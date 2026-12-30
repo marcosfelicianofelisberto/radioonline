@@ -2370,6 +2370,38 @@
       #coins-shop { padding-bottom: 26px; }
       #coins-shop .coins-shop-box { margin: 0 auto; border-bottom: 1px solid rgba(255, 255, 255, .10); border-radius: 26px; }
     }
+
+    /* Loja organizada: nada sai da caixa no celular */
+    #coins-shop .coins-shop-box { box-sizing: border-box; min-width: 0; }
+    #coins-shop .coins-shop-box > * { min-width: 0; }
+    #coins-shop .radio-store-list { width: 100%; min-width: 0; box-sizing: border-box; }
+    #coins-shop .radio-store-card { box-sizing: border-box; min-width: 0; width: 100%; }
+    #coins-shop .radio-store-info { min-width: 0; }
+    #coins-shop .radio-store-buy { max-width: 100%; }
+    @media (max-width: 560px) {
+      #coins-shop .coins-shop-box { padding: 10px 12px calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      #coins-shop .radio-store-card { grid-template-columns: 42px minmax(0, 1fr); }
+      #coins-shop .radio-store-buy { grid-column: 2; justify-self: stretch; text-align: center; }
+      .shop-foil span { font-size: 22px; }
+    }
+    /* Equalizador: cabe na tela inicial, sem sair para fora */
+    .eq-panel { box-sizing: border-box; width: min(720px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 120px); overflow-y: auto; overflow-x: hidden; }
+    .eq-header, .eq-actions { flex-wrap: wrap; min-width: 0; }
+    .eq-bands { min-width: 0; overflow: hidden; }
+    @media (max-width: 560px) { .eq-band input { width: 64px; margin: 26px -22px; } }
+    /* Capas: todas as rádios da loja têm capa */
+    .radio-store-card[data-cover] { background-size: cover; background-position: center; }
+    .radio-store-card[data-cover="cover-0"] { background-image: url('./covers/acdc-web.jpg'); }
+    .radio-store-card[data-cover="cover-1"] { background-image: url('./covers/awesome-80s-web.jpg'); }
+    .radio-store-card[data-cover="cover-2"] { background-image: url('./covers/black-sabbath-web.jpg'); }
+    .radio-store-card[data-cover="cover-3"] { background-image: url('./covers/bob-classic-rock-web.jpg'); }
+    .radio-store-card[data-cover="cover-4"] { background-image: url('./covers/the-eagle-web.jpg'); }
+    .radio-store-card[data-cover="cover-5"] { background-image: url('./covers/radio-colorida.jpg'); }
+    .radio-store-card[data-cover="cover-6"] { background-image: url('./covers/radio-neon.jpg'); }
+    .radio-store-card[data-cover="cover-7"] { background-image: url('./covers/radio-por-do-sol.jpg'); }
+    .radio-store-card[data-cover="cover-8"] { background-image: url('./covers/radio-ondas-neon.jpg'); }
+    .radio-store-card[data-cover="cover-9"] { background-image: url('./covers/radio-estrada.jpg'); }
+    .station:not([data-cover]) { background-image: url('./covers/radio-colorida.jpg'); background-size: cover; background-position: center; }
   </style>
 </head>
 <body>
