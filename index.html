@@ -1296,11 +1296,7 @@
       font-weight: 800;
     }
     .profile-avatar { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; font-size: 1.15rem; line-height: 1; animation: profileAvatarGlow 2.2s ease-in-out infinite; }
-    .profile-avatar img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 0 5px var(--profile-avatar-glow, rgba(168,85,247,.7))) drop-shadow(0 0 11px var(--profile-avatar-glow, rgba(168,85,247,.42))); transform-style: preserve-3d; animation: shopTalismanSpin 6s linear infinite; }
-    .profile-avatar-comum { --profile-avatar-glow: rgba(148,163,184,.85); box-shadow: 0 0 10px rgba(148,163,184,.58), inset 0 0 8px rgba(148,163,184,.2); }
-    .profile-avatar-epico { --profile-avatar-glow: rgba(217,70,239,.95); box-shadow: 0 0 14px rgba(217,70,239,.82), 0 0 25px rgba(217,70,239,.34), inset 0 0 9px rgba(217,70,239,.25); }
-    .profile-avatar-raro { --profile-avatar-glow: rgba(56,189,248,1); box-shadow: 0 0 17px rgba(56,189,248,.92), 0 0 32px rgba(34,211,238,.48), inset 0 0 10px rgba(56,189,248,.3); }
-    .profile-avatar-lendario { --profile-avatar-glow: rgba(250,204,21,1); box-shadow: 0 0 20px rgba(250,204,21,1), 0 0 38px rgba(249,115,22,.62), inset 0 0 12px rgba(250,204,21,.35); }
+    .profile-avatar img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 0 5px var(--profile-avatar-glow, rgba(168,85,247,.7))) drop-shadow(0 0 11px var(--profile-avatar-glow, rgba(168,85,247,.42))); transform-style: preserve-3d; }
     @keyframes profileAvatarGlow { 50% { filter: brightness(1.18); } }
     .coins-shop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 18%, rgba(124,58,237,.22), transparent 42%), rgba(4, 5, 12, .82); backdrop-filter: blur(18px); }
     .coins-shop[hidden] { display: none; }
@@ -1330,47 +1326,6 @@
     .shop-carousel { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 10px; margin: 19px 0 12px; }
     .shop-arrow { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); color: var(--text); font-size: 1.65rem; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
     .shop-arrow:hover { transform: translateY(-2px); border-color: #facc15; background: rgba(250,204,21,.14); }
-    .shop-item { position: relative; isolation: isolate; min-height: 292px; display: grid; place-items: center; padding: 15px; border: 1px solid rgba(255,255,255,.14); border-radius: 23px; background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025)); text-align: center; transition: border-color .25s, box-shadow .25s; }
-    .shop-item::before { content: ''; position: absolute; z-index: -1; inset: -18px; border-radius: 34px; background: radial-gradient(ellipse at center, var(--shop-glow, rgba(148,163,184,.18)) 0%, transparent 68%); filter: blur(13px); opacity: .38; pointer-events: none; }
-    .shop-item[data-rarity="comum"] { --shop-glow: rgba(148,163,184,.5); border-color: rgba(148,163,184,.62); box-shadow: inset 0 0 24px rgba(148,163,184,.08), 0 0 18px rgba(148,163,184,.16); }
-    .shop-item[data-rarity="epico"] { --shop-glow: rgba(217,70,239,.8); border-color: rgba(217,70,239,.8); box-shadow: inset 0 0 28px rgba(217,70,239,.12), 0 0 34px rgba(217,70,239,.3); }
-    .shop-item[data-rarity="raro"] { --shop-glow: rgba(56,189,248,.9); border-color: rgba(56,189,248,.9); box-shadow: inset 0 0 34px rgba(56,189,248,.15), 0 0 52px rgba(56,189,248,.42); }
-    .shop-item[data-rarity="lendario"] { --shop-glow: rgba(250,204,21,1); border-color: rgba(250,204,21,1); box-shadow: inset 0 0 40px rgba(250,204,21,.18), 0 0 70px rgba(250,204,21,.52), 0 0 105px rgba(249,115,22,.18); }
-    .shop-character-card { position: relative; z-index: 1; width: 100%; }
-    .shop-card-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .shop-card-number { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .08em; }
-    .shop-emote { position: relative; display: grid; place-items: center; width: 154px; height: 154px; margin: 4px auto 7px; border: 2px solid rgba(255,255,255,.32); border-radius: 50%; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.38), transparent 28%), repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 8deg, transparent 8deg 22deg), radial-gradient(circle, rgba(250,204,21,.36), rgba(124,58,237,.32) 62%, rgba(5,8,24,.85)); box-shadow: 0 0 34px var(--shop-glow, rgba(250,204,21,.3)), 0 0 72px color-mix(in srgb, var(--shop-glow, rgba(168,85,247,.26)) 72%, transparent), inset 0 0 22px rgba(255,255,255,.1); overflow: hidden; perspective: 700px; }
-    .shop-emote::before { content: ''; position: absolute; width: 82%; height: 82%; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; box-shadow: inset 0 0 18px rgba(255,255,255,.2), 0 0 14px rgba(255,255,255,.16); pointer-events: none; }
-    .shop-emote img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; padding: 7px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.32)); }
-    .shop-item-name { margin: 7px 0 2px; font-weight: 900; letter-spacing: .04em; }
-    .shop-item-cost { color: #c4b5fd; font-size: .78rem; }
-    .shop-item.is-locked .shop-emote img { filter: grayscale(1) brightness(.42) drop-shadow(0 8px 10px rgba(0,0,0,.32)); }
-    .shop-item.is-locked .shop-emote { border-color: rgba(255,255,255,.16); }
-    .shop-rarity { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px; font-size: .62rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
-    .shop-rarity-comum { color: #cbd5e1; background: rgba(148,163,184,.16); }
-    .shop-rarity-epico { color: #f0abfc; background: rgba(217,70,239,.2); box-shadow: 0 0 10px rgba(217,70,239,.22); }
-    .shop-rarity-raro { color: #7dd3fc; background: rgba(56,189,248,.17); box-shadow: 0 0 10px rgba(56,189,248,.2); }
-    .shop-rarity-lendario { color: #fde68a; background: rgba(245,158,11,.18); box-shadow: 0 0 10px rgba(245,158,11,.2); }
-    .shop-rarity-mitico { color: #f0abfc; background: rgba(217,70,239,.18); box-shadow: 0 0 10px rgba(217,70,239,.22); }
-    .shop-rarity-ultra { color: #67e8f9; background: rgba(6,182,212,.18); box-shadow: 0 0 10px rgba(34,211,238,.22); }
-    .shop-rarity-secreto { color: #f5d0fe; background: linear-gradient(90deg, rgba(244,114,182,.22), rgba(250,204,21,.2), rgba(56,189,248,.22)); box-shadow: 0 0 12px rgba(192,132,252,.25); }
-    .shop-buy { margin-top: 11px; padding: 10px 20px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #facc15, #f97316 48%, #a855f7); color: #160b2b; font-weight: 950; cursor: pointer; box-shadow: 0 8px 20px rgba(249,115,22,.22); transition: transform .2s, filter .2s; }
-    .shop-buy:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.12); }
-    .shop-buy:disabled { cursor: not-allowed; opacity: .48; }
-    .shop-emote.anim-talisman-spin { animation: shopTalismanSpin 6s linear infinite; transform-style: preserve-3d; }
-    @keyframes shopTalismanSpin { 0% { transform: rotateY(0deg) rotateZ(-2deg); } 50% { transform: rotateY(180deg) rotateZ(2deg); } 100% { transform: rotateY(360deg) rotateZ(-2deg); } }
-    @keyframes shopBounce { 50% { transform: translateY(-11px) scale(1.06); } }
-    @keyframes shopFloat { 50% { transform: translateY(-9px) rotate(3deg); } }
-    @keyframes shopSway { 50% { transform: rotate(8deg) scale(1.05); } }
-    @keyframes shopLaunch { 50% { transform: translateY(-14px) rotate(-5deg); filter: drop-shadow(0 0 16px #fb923c); } }
-    @keyframes shopDance { 25% { transform: rotate(-9deg) translateX(-5px); } 75% { transform: rotate(9deg) translateX(5px); } }
-    @keyframes shopOrbit { 50% { transform: rotateY(180deg) scale(1.08); } }
-    @keyframes shopRage { 25% { transform: translateX(-4px) rotate(-4deg); } 75% { transform: translateX(4px) rotate(4deg); } }
-    @keyframes shopPulse { 50% { transform: scale(1.12); filter: drop-shadow(0 0 18px #fb7185); } }
-    @keyframes shopGlitch { 50% { transform: translate(3px, -2px) skewX(-7deg); filter: hue-rotate(80deg); } }
-    @keyframes shopShake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-    @keyframes shopRainbow { 50% { transform: scale(1.13) rotate(5deg); filter: hue-rotate(130deg) drop-shadow(0 0 18px #c084fc); } }
-    .shop-message { min-height: 20px; margin: 10px 0 0 !important; color: var(--cyan) !important; text-align: center; }
     .auth-dialog {
       position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px;
       background: rgba(0,0,0,.45); backdrop-filter: blur(10px);
@@ -1382,35 +1337,14 @@
     .profile-card-stage { position: relative; margin: 16px 0 18px; padding: 14px; border: 1px solid rgba(250,204,21,.34); border-radius: 22px; background: radial-gradient(circle at 50% 20%, rgba(168,85,247,.2), transparent 58%), linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,.025)); text-align: center; overflow: hidden; }
     .profile-card-stage::before { content: ''; position: absolute; inset: -45% 18% auto; height: 130px; background: radial-gradient(ellipse, rgba(250,204,21,.2), transparent 68%); pointer-events: none; }
     .profile-card-stage::after { content: ''; position: absolute; inset: 3px; border: 1px solid var(--profile-glow, rgba(148,163,184,.35)); border-radius: 19px; box-shadow: 0 0 18px var(--profile-glow, rgba(148,163,184,.2)); pointer-events: none; animation: profileGlow 2.4s ease-in-out infinite; }
-    .profile-card-stage[data-rarity="comum"] { --profile-glow: rgba(148,163,184,.5); box-shadow: 0 0 18px rgba(148,163,184,.16); }
-    .profile-card-stage[data-rarity="epico"] { --profile-glow: rgba(217,70,239,.8); box-shadow: 0 0 34px rgba(217,70,239,.3); }
-    .profile-card-stage[data-rarity="raro"] { --profile-glow: rgba(56,189,248,.9); box-shadow: 0 0 52px rgba(56,189,248,.42); }
-    .profile-card-stage[data-rarity="lendario"] { --profile-glow: rgba(250,204,21,1); box-shadow: 0 0 70px rgba(250,204,21,.58), 0 0 110px rgba(249,115,22,.22); }
-    .profile-talisman-only { width: min(100%, 360px); padding: 15px; }
-    .profile-talisman-only > h2, .profile-talisman-only > .profile-auth-intro, .profile-talisman-only > #profile-saved-name, .profile-talisman-only > #auth-nickname, .profile-talisman-only > .auth-actions, .profile-talisman-only > #auth-message { display: none !important; }
-    .profile-talisman-only .profile-card-stage { margin: 0; padding: 5px; border: 0; background: transparent; box-shadow: none; overflow: visible; }
-    .profile-talisman-only .profile-card-stage::before, .profile-talisman-only .profile-card-stage::after { display: none; }
-    .profile-talisman-only .profile-card-stage[data-rarity] { box-shadow: none; }
-    .profile-talisman-only .profile-card-art { margin: 0 auto 8px; }
-    .profile-talisman-only .profile-talisman-nav { justify-content: center; gap: 70px; margin: 8px auto 0; }
     @keyframes profileGlow { 50% { opacity: .62; transform: scale(1.015); } }
     .profile-card-label { position: relative; color: var(--muted); font-size: .65rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
     .profile-card-art { position: relative; display: grid; place-items: center; width: 150px; height: 150px; margin: 8px auto 5px; border: 2px solid #f8df83; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #2d1c05 0 3.5%, #f8e6a3 4% 5.4%, transparent 6%), repeating-radial-gradient(circle at 50% 50%, rgba(255,247,200,.24) 0 1px, rgba(104,67,8,.28) 2px 3px, transparent 4px 7px), radial-gradient(circle at 32% 24%, #fff3ae 0%, #f4d35e 14%, #c99016 38%, #ffdf72 53%, #98600c 76%, #e8bd43 100%); box-shadow: 0 0 28px rgba(255,204,51,.62), 0 0 62px rgba(245,180,24,.32), inset 0 0 22px rgba(255,249,208,.42); overflow: hidden; transform: none; transform-style: flat; animation: none; }
     .profile-card-art::before { content: ''; position: absolute; width: 82%; height: 82%; border: 1px solid rgba(255,239,174,.72); border-radius: 50%; box-shadow: inset 0 0 18px rgba(255,237,153,.42), 0 0 14px rgba(255,214,83,.58); pointer-events: none; }
-    .profile-card-stage[data-rarity="comum"] .profile-card-art { border-color: #e6a566; background: radial-gradient(circle at 50% 50%, #2b1609 0 3.5%, #f4d0a5 4% 5.4%, transparent 6%), repeating-radial-gradient(circle at 50% 50%, rgba(255,225,190,.25) 0 1px, rgba(91,47,19,.3) 2px 3px, transparent 4px 7px), radial-gradient(circle at 32% 24%, #ffe1bd 0%, #d99a60 14%, #a85e2d 38%, #efbd81 53%, #70401f 76%, #c78047 100%); box-shadow: 0 0 28px rgba(205,123,58,.62), 0 0 62px rgba(160,83,37,.3), inset 0 0 22px rgba(255,228,196,.4); }
-    .profile-card-stage[data-rarity="epico"] .profile-card-art { border-color: #f8df83; background: radial-gradient(circle at 50% 50%, #2d1c05 0 3.5%, #f8e6a3 4% 5.4%, transparent 6%), repeating-radial-gradient(circle at 50% 50%, rgba(255,247,200,.24) 0 1px, rgba(104,67,8,.28) 2px 3px, transparent 4px 7px), radial-gradient(circle at 32% 24%, #fff3ae 0%, #f4d35e 14%, #c99016 38%, #ffdf72 53%, #98600c 76%, #e8bd43 100%); box-shadow: 0 0 28px rgba(255,204,51,.62), 0 0 62px rgba(245,180,24,.32), inset 0 0 22px rgba(255,249,208,.42); }
-    .profile-card-stage[data-rarity="raro"] .profile-card-art { border-color: #e4edf7; background: radial-gradient(circle at 50% 50%, #111925 0 3.5%, #eef3fa 4% 5.4%, transparent 6%), repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.34) 0 1px, rgba(56,69,87,.3) 2px 3px, transparent 4px 7px), radial-gradient(circle at 32% 24%, #fff 0%, #cbd7e5 14%, #8493a7 38%, #e5ebf2 53%, #536174 76%, #bac7d6 100%); box-shadow: 0 0 28px rgba(204,220,239,.62), 0 0 62px rgba(137,158,185,.32), inset 0 0 22px rgba(255,255,255,.48); }
-    .profile-card-stage[data-rarity="lendario"] .profile-card-art { border-color: #d9fbff; background: radial-gradient(circle at 50% 50%, #10212b 0 3.5%, #f1feff 4% 5.4%, transparent 6%), repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.5) 0 1px, rgba(55,120,145,.24) 2px 3px, transparent 4px 7px), conic-gradient(from 25deg, #f5ffff, #8fd8e8, #efffff, #8fb9d8, #fff, #b9f4fa, #f5ffff); box-shadow: 0 0 32px rgba(165,243,252,.78), 0 0 72px rgba(103,220,245,.42), inset 0 0 24px rgba(255,255,255,.72); }
     .profile-card-art img { position: relative; z-index: 1; width: 100%; height: 100%; padding: 8px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0,0,0,.35)); }
     .profile-card-name { position: relative; font-weight: 950; letter-spacing: .08em; }
     .profile-card-meta { position: relative; margin: 4px 0 0 !important; font-size: .72rem !important; }
     .profile-card-message { position: relative; margin: 10px 0 0 !important; color: var(--text) !important; font-size: .78rem !important; line-height: 1.4 !important; }
-    .profile-talisman-nav { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px auto 0; width: min(100%, 250px); }
-    .profile-talisman-arrow { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 1px solid color-mix(in srgb, var(--profile-glow, #a855f7) 55%, var(--glass-border)); border-radius: 50%; background: rgba(255,255,255,.08); color: var(--text); font-size: 1.35rem; line-height: 1; cursor: pointer; transition: transform .2s, background .2s, box-shadow .2s; }
-    .profile-talisman-arrow:hover, .profile-talisman-arrow:focus-visible { transform: scale(1.08); background: color-mix(in srgb, var(--profile-glow, #a855f7) 24%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--profile-glow, #a855f7) 55%, transparent); outline: none; }
-    .profile-talisman-count { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-    .profile-equip-button { position: relative; width: min(100%, 250px); margin-top: 10px; padding: 9px 14px; border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--accent), #a855f7); color: #fff; font-weight: 850; cursor: pointer; box-shadow: 0 7px 18px color-mix(in srgb, var(--profile-glow, #a855f7) 28%, transparent); }
-    .profile-equip-button:disabled { cursor: default; opacity: .55; filter: saturate(.65); }
     .profile-saved-name { margin: 0 0 12px !important; color: var(--text) !important; text-align: center; }
     .auth-box input, .chat-compose input { width: 100%; padding: 12px 14px; margin: 6px 0; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass); color: var(--text); font: inherit; }
     .auth-actions { display: flex; gap: 8px; margin-top: 12px; }
@@ -2999,17 +2933,6 @@
     const RADIO_UNLOCK_STORAGE_KEY = 'groove-unlocked-stations-v1';
     const EQ_UNLOCK_COST = 2000;
     const EQ_UNLOCK_STORAGE_KEY = 'groove-equalizer-unlocked-v1';
-    const SHOP_EMOTES = [
-      { avatar: 'hero-pulse', image: 'assets/hero-pulse.png', name: 'PULSE', code: ':pulse:', rarity: 'comum', rarityLabel: 'Comum', cost: 0, animation: 'bounce' },
-      { avatar: 'hero-beat', image: 'assets/hero-beat.png', name: 'BEAT', code: ':beat:', rarity: 'comum', rarityLabel: 'Comum', cost: 80, animation: 'dance' },
-      { avatar: 'hero-spark', image: 'assets/hero-spark.png', name: 'SPARK', code: ':spark:', rarity: 'epico', rarityLabel: 'Épico', cost: 180, animation: 'launch' },
-      { avatar: 'hero-orbit', image: 'assets/hero-orbit.png', name: 'ORBIT', code: ':orbit:', rarity: 'epico', rarityLabel: 'Épico', cost: 280, animation: 'orbit' },
-      { avatar: 'hero-riff', image: 'assets/hero-riff.png', name: 'RIFF', code: ':riff:', rarity: 'raro', rarityLabel: 'Raro', cost: 420, animation: 'sway' },
-      { avatar: 'hero-voltage', image: 'assets/hero-voltage.png', name: 'VOLTAGE', code: ':voltage:', rarity: 'raro', rarityLabel: 'Raro', cost: 560, animation: 'pulse' },
-      { avatar: 'hero-bass', image: 'assets/hero-bass.png', name: 'BASS TITAN', code: ':bass_titan:', rarity: 'raro', rarityLabel: 'Raro', cost: 680, animation: 'rage' },
-      { avatar: 'hero-lumen', image: 'assets/hero-lumen.png', name: 'LUMEN', code: ':lumen:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 800, animation: 'float' },
-      { avatar: 'hero-echo', image: 'assets/hero-echo.png', name: 'ECHO', code: ':echo:', rarity: 'lendario', rarityLabel: 'Lendário', cost: 1000, animation: 'glitch' }
-    ];
     let grooveCoins = (() => {
       try {
         const saved = JSON.parse(localStorage.getItem('groove-coins-state') || 'null');
@@ -3043,34 +2966,6 @@
     } catch (error) { /* bônus será aplicado quando o armazenamento puder ser gravado */ }
     let equalizerUnlocked = false;
     try { equalizerUnlocked = localStorage.getItem(EQ_UNLOCK_STORAGE_KEY) === 'unlocked'; } catch (error) { /* recurso bloqueado até a compra */ }
-    let ownedEmotes = new Set();
-    let profileTalismanIndex = null;
-    try {
-      const savedEmotes = JSON.parse(localStorage.getItem('groove-owned-emotes') || '[]');
-      if (Array.isArray(savedEmotes)) {
-        const validAvatars = new Set(SHOP_EMOTES.map((item) => item.avatar));
-        ownedEmotes = new Set(savedEmotes.filter((avatar) => validAvatars.has(avatar)));
-      }
-    } catch (error) { /* usa o emote inicial */ }
-    ownedEmotes.add(SHOP_EMOTES[0].avatar);
-    const talismanUnlockMinutes = (index) => index === 0 ? 0 : index === 1 ? 10 : 30 + (index - 2) * 20;
-    function unlockTalismansByListening() {
-      const listeningMinutes = Math.floor(grooveCoins.seconds / 60);
-      let unlockedAny = false;
-      SHOP_EMOTES.forEach((item, index) => {
-        if (listeningMinutes >= talismanUnlockMinutes(index) && !ownedEmotes.has(item.avatar)) {
-          ownedEmotes.add(item.avatar);
-          unlockedAny = true;
-        }
-      });
-      if (unlockedAny) {
-        try { localStorage.setItem('groove-owned-emotes', JSON.stringify([...ownedEmotes])); } catch (error) { /* armazenamento indisponível */ }
-      }
-      return unlockedAny;
-    }
-    unlockTalismansByListening();
-    try { localStorage.setItem('groove-owned-emotes', JSON.stringify([...ownedEmotes])); } catch (error) { /* armazenamento indisponível */ }
-
     function formatListeningTime(totalSeconds) {
       const hours = Math.floor(totalSeconds / 3600).toString().padStart(2, '0');
       const minutes = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, '0');
@@ -3224,9 +3119,7 @@
           grooveCoins.seconds = restoredSeconds;
           grooveCoins.awardedMinutes = Math.max(grooveCoins.awardedMinutes, Math.floor(restoredSeconds / GROOVE_COIN_INTERVAL));
           saveGrooveCoins();
-          const unlockedByRestoredTime = unlockTalismansByListening();
           renderGrooveCoins();
-          if (unlockedByRestoredTime) updateAuthUi();
           await syncListenerProgress();
         }
         if (grooveTimeRecoveryPending) {
@@ -3369,7 +3262,6 @@
     window.setInterval(() => {
       if (!current || audio.paused || audio.ended || !document.body.classList.contains('is-playing')) return;
       grooveCoins.seconds += 1;
-      const talismanUnlocked = unlockTalismansByListening();
       const awardedMinutes = Math.floor(grooveCoins.seconds / GROOVE_COIN_INTERVAL);
       if (awardedMinutes > grooveCoins.awardedMinutes) {
         grooveCoins.coins += (awardedMinutes - grooveCoins.awardedMinutes) * GROOVE_COINS_PER_MINUTE;
@@ -3377,9 +3269,6 @@
       }
       saveGrooveCoins();
       renderGrooveCoins();
-      if (talismanUnlocked) {
-        updateAuthUi();
-      }
       if (grooveCoins.seconds % 5 === 0) syncListenerProgress();
     }, 1000);
     renderGrooveCoins();
@@ -3427,11 +3316,6 @@
     const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
     const setAuthMessage = (text) => { authMessage.textContent = text; };
     const updateAuthUi = () => {
-      const selectedAvatar = SHOP_EMOTES.find((item) => item.avatar === chatAvatar) || SHOP_EMOTES[0];
-      if (chatAvatar !== selectedAvatar.avatar) {
-        chatAvatar = selectedAvatar.avatar;
-        localStorage.setItem('radio-online-chat-avatar', chatAvatar);
-      }
       const displayName = chatNickname || 'Usuário';
       const profileInitial = displayName.trim().charAt(0).toLocaleUpperCase('pt-BR') || 'U';
       profileCardStage.removeAttribute('data-rarity');
@@ -3452,21 +3336,6 @@
       chatStatus.textContent = chatNickname ? `Comentando como ${chatNickname}` : 'Entre para comentar';
       chatCompose.hidden = !chatNickname;
     };
-    profileCardStage.addEventListener('click', (event) => {
-      const control = event.target.closest('[data-profile-talisman]');
-      if (!control) return;
-      const ownedTalismans = SHOP_EMOTES.filter((item) => ownedEmotes.has(item.avatar));
-      if (!ownedTalismans.length) return;
-      if (control.dataset.profileTalisman === 'prev') profileTalismanIndex = (profileTalismanIndex - 1 + ownedTalismans.length) % ownedTalismans.length;
-      if (control.dataset.profileTalisman === 'next') profileTalismanIndex = (profileTalismanIndex + 1) % ownedTalismans.length;
-      if (control.dataset.profileTalisman === 'equip') {
-        const item = ownedTalismans[profileTalismanIndex];
-        if (!item) return;
-        chatAvatar = item.avatar;
-        localStorage.setItem('radio-online-chat-avatar', chatAvatar);
-      }
-      updateAuthUi();
-    });
     const openAuth = () => {
       if (authDialog.hidden) {
         history.pushState({ grooveProfile: true }, '', `${location.pathname}${location.search}#perfil`);
