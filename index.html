@@ -2329,6 +2329,97 @@
 
       .home-particles { display: none; }
     }
+
+    /* Perfil, ranking e loja seguem o padrão de painel inferior da referência. */
+    #auth-dialog, #ranking-dialog {
+      align-items: end;
+      padding: 0;
+      background: rgba(3, 3, 6, .66);
+      backdrop-filter: blur(12px);
+    }
+    #auth-dialog .auth-box, #ranking-dialog .auth-box {
+      position: relative;
+      width: min(100%, 560px);
+      max-height: 86vh;
+      margin: auto 0 0;
+      padding: 10px 18px calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 1px solid rgba(255, 255, 255, .10);
+      border-bottom: 0;
+      border-radius: 26px 26px 0 0;
+      background: #14101f;
+      box-shadow: 0 -24px 80px rgba(0, 0, 0, .45);
+    }
+    .reference-sheet-grab {
+      display: block;
+      width: 44px;
+      height: 5px;
+      margin: 4px auto 14px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .22);
+    }
+    #auth-dialog .auth-box.profile-talisman-only { width: min(100%, 560px); }
+    #ranking-dialog .ranking-box h2 { margin: 0 44px 4px 0; font-size: 1.4rem; }
+    #ranking-dialog .ranking-box > p { margin: 0 0 12px; }
+    #ranking-dialog .ranking-list { gap: 0; max-height: min(48vh, 420px); margin-top: 12px; }
+    #ranking-dialog .ranking-row:not(.is-vip):not(.is-me) {
+      padding: 12px 0;
+      border: 0;
+      border-top: 1px solid rgba(255, 255, 255, .10);
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    #ranking-dialog .ranking-position {
+      display: grid;
+      place-items: center;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .07);
+      color: #f6f4fc;
+      font-size: .86rem;
+    }
+    #ranking-dialog .ranking-row.is-vip .ranking-position {
+      background: linear-gradient(92deg, #ff2e88, #7c3aed 48%, #2e9bff);
+      color: #fff;
+    }
+    #ranking-dialog .ranking-weekly-prize { border-radius: 16px; }
+
+    #coins-shop {
+      place-items: end center;
+      padding: 0;
+      background: rgba(3, 3, 6, .66);
+      backdrop-filter: blur(12px);
+    }
+    #coins-shop[hidden] { display: none; }
+    #coins-shop:not([hidden]) { display: grid; }
+    #coins-shop .coins-shop-box {
+      width: min(100%, 560px);
+      max-height: 86vh;
+      margin: auto 0 0;
+      padding: 10px 18px calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 1px solid rgba(255, 255, 255, .10);
+      border-bottom: 0;
+      border-radius: 26px 26px 0 0;
+      background: #14101f;
+      box-shadow: 0 -24px 80px rgba(0, 0, 0, .45);
+    }
+    #coins-shop .coins-shop-box h2 { margin: 0 44px 4px 0; font-size: 1.4rem; }
+    #coins-shop .radio-store-list { gap: 8px; max-height: min(54vh, 440px); margin-top: 14px; }
+    #coins-shop .radio-store-card { border-radius: 14px; }
+    #coins-shop .radio-store-buy { border-radius: 999px; }
+
+    @media (min-width: 720px) {
+      #auth-dialog, #ranking-dialog { padding-bottom: 26px; }
+      #auth-dialog .auth-box, #ranking-dialog .auth-box { margin: 0 auto; border-bottom: 1px solid rgba(255, 255, 255, .10); border-radius: 26px; }
+      #coins-shop { padding-bottom: 26px; }
+      #coins-shop .coins-shop-box { margin: 0 auto; border-bottom: 1px solid rgba(255, 255, 255, .10); border-radius: 26px; }
+    }
   </style>
 </head>
 <body>
@@ -2451,6 +2542,7 @@
 
   <section id="auth-dialog" class="auth-dialog" hidden aria-hidden="true">
     <form id="auth-form" class="auth-box profile-talisman-only">
+      <span class="reference-sheet-grab" aria-hidden="true"></span>
       <button id="auth-close" class="radio-screen-close" type="button" aria-label="Fechar login">×</button>
       <h2>Seu perfil</h2>
       <p class="profile-auth-intro">Escolha um apelido para comentar na rádio. Não é preciso criar conta.</p>
@@ -2464,6 +2556,7 @@
 
   <section id="ranking-dialog" class="auth-dialog" hidden aria-hidden="true">
     <div class="auth-box ranking-box" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
+      <span class="reference-sheet-grab" aria-hidden="true"></span>
       <button id="ranking-close" class="radio-screen-close" type="button" aria-label="Fechar ranking">×</button>
       <h2 id="ranking-title">Ranking de ouvintes</h2>
       <p>Classificação geral pela soma do tempo total acumulado.</p>
@@ -2475,6 +2568,7 @@
 
   <section id="coins-shop" class="coins-shop" hidden aria-hidden="true">
     <div class="coins-shop-box" role="dialog" aria-modal="true" aria-labelledby="coins-shop-title">
+      <span class="reference-sheet-grab" aria-hidden="true"></span>
       <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar loja da Groove">×</button>
       <h2 id="coins-shop-title">Loja da Groove</h2>
       <div id="radio-store-list" class="radio-store-list" aria-live="polite"></div>
