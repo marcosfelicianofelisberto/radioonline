@@ -2304,7 +2304,7 @@
     .profile-user-only .profile-card-stage { display: grid; justify-items: center; margin: 0; padding: 18px 14px 20px; border: 0; background: transparent; box-shadow: none; overflow: visible; }
     .profile-user-only .profile-card-stage::before, .profile-user-only .profile-card-stage::after { display: none; }
     .user-profile-label { color: var(--muted); font-size: .65rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
-    .user-profile-avatar { display: grid; place-items: center; width: 112px; height: 112px; margin: 16px auto 14px; border: 3px solid rgba(255,255,255,.8); border-radius: 50%; background: linear-gradient(135deg,#ff5a1f,#ff2e88 52%,#7c3aed); color: #fff; font-size: 3rem; font-weight: 900; box-shadow: 0 0 34px rgba(255,46,136,.5), 0 0 70px rgba(124,58,237,.22); }
+    .user-profile-avatar { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; width: 150px; height: 150px; margin: 8px auto 5px; border: 2px solid #f8df83; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #2b1609 0 3.5%, #f4d0a5 4% 5.4%, transparent 6%), radial-gradient(circle at 50% 35%, rgba(250,204,21,.28), rgba(4,5,12,.9) 70%); color: #fff; font-size: 2.6rem; font-weight: 900; line-height: 1; overflow: hidden; box-shadow: 0 0 18px rgba(250,204,21,.35); } .user-profile-avatar::before { content: ''; position: absolute; width: 82%; height: 82%; border: 1px solid rgba(255,239,174,.72); border-radius: 50%; box-shadow: inset 0 0 18px rgba(255,237,153,.42), 0 0 14px rgba(255,214,83,.58); pointer-events: none; } .user-profile-icon { position: relative; z-index: 1; font-size: 1.5rem; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); } .user-profile-initial { position: relative; z-index: 1; line-height: 1; }
     .user-profile-name { max-width: 100%; color: var(--text); font-size: 1rem; font-weight: 900; letter-spacing: .04em; overflow-wrap: anywhere; }
     .user-profile-meta { margin: 4px 0 0 !important; color: var(--muted); font-size: .72rem !important; }
     .user-profile-status { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: rgba(166,226,46,.12); color: #c7f36a; font-size: .75rem; font-weight: 800; }
@@ -2523,6 +2523,7 @@
       <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar loja da Groove">×</button>
       <h2 id="coins-shop-title">Loja da Groove</h2>
       <div class="shop-foil" aria-hidden="true"><span>LOJA</span></div>
+      <p class="shop-balance" id="shop-balance" aria-live="polite"></p>
       <div id="radio-store-list" class="radio-store-list" aria-live="polite"></div>
       <p id="radio-store-message" class="radio-store-message" aria-live="polite"></p>
     </div>
@@ -2989,7 +2990,7 @@
       }
       radioStoreList.innerHTML = lockedStations.map((station) => {
         const name = escapeHtml(displayStationName(station.name));
-        const genre = escapeHtml(station.genre || station.source || 'Rádio ao vivo');
+        const genre = escapeHtml([station.genre, station.source].filter(Boolean).join(' · ') || 'Rádio ao vivo');
         const cost = radioUnlockCostFor(station);
         return `<article class="radio-store-card" data-cover="${station.coverKey || 'cover-0'}" style="--store-c1:${station.c1};--store-c2:${station.c2}"><span class="radio-store-icon" aria-hidden="true">♫</span><span class="radio-store-info"><strong class="radio-store-name">${name}</strong><span class="radio-store-genre">${genre}</span></span><button class="radio-store-buy" type="button" data-radio-store-unlock="${escapeHtml(station.slug)}" aria-label="Desbloquear ${name} por ${cost.toLocaleString('pt-BR')} moedas">Desbloquear · 🪙 ${cost.toLocaleString('pt-BR')}</button></article>`;
       }).join('');
@@ -3003,6 +3004,8 @@
       coinsShop.hidden = false;
       coinsShop.setAttribute('aria-hidden', 'false');
       radioStoreMessage.textContent = '';
+      const shopBalance = document.getElementById('shop-balance');
+      if (shopBalance) shopBalance.textContent = `Seu saldo: ${Math.floor(grooveCoins.coins).toLocaleString('pt-BR')} moedas`;
       renderRadioStore();
     }
 
@@ -3296,6 +3299,22 @@
         return;
       }
       const cost = radioUnlockCostFor(station);
+      if (button.dataset.confirmUnlock !== 'yes') {
+        button.dataset.confirmUnlock = 'yes';
+        const originalLabel = button.textContent;
+        button.textContent = `Confirmar · 🪙 ${cost.toLocaleString('pt-BR')}`;
+        button.setAttribute('aria-label', `Confirmar desbloqueio de ${displayStationName(station.name)} por ${cost.toLocaleString('pt-BR')} moedas`);
+        radioStoreMessage.textContent = `Toque novamente para confirmar o desbloqueio de ${displayStationName(station.name)}.`;
+        window.setTimeout(() => {
+          if (!button.isConnected || button.classList.contains('is-purchased')) return;
+          delete button.dataset.confirmUnlock;
+          button.textContent = originalLabel;
+          button.setAttribute('aria-label', `Desbloquear ${displayStationName(station.name)} por ${cost.toLocaleString('pt-BR')} moedas`);
+          radioStoreMessage.textContent = '';
+        }, 5000);
+        return;
+      }
+      delete button.dataset.confirmUnlock;
       if (!unlockStation(station)) {
         const missing = Math.max(0, cost - grooveCoins.coins);
         const originalLabel = button.textContent;
@@ -3327,7 +3346,7 @@
       const displayName = chatNickname || 'Usuário';
       const profileInitial = displayName.trim().charAt(0).toLocaleUpperCase('pt-BR') || 'U';
       profileCardStage.removeAttribute('data-rarity');
-      profileCardStage.innerHTML = `<div class="user-profile-label">Perfil do usuário</div><div class="user-profile-avatar" role="img" aria-label="Avatar de ${escapeHtml(displayName)}">${escapeHtml(profileInitial)}</div><div class="user-profile-name">${escapeHtml(displayName)}</div><p class="user-profile-meta">Ouvinte da Groove</p><span class="user-profile-status"><i aria-hidden="true"></i>${chatNickname ? 'Perfil ativo' : 'Defina seu nome na tela inicial'}</span>`;
+      profileCardStage.innerHTML = `<div class="user-profile-label">Perfil do usuário</div><div class="user-profile-avatar" role="img" aria-label="Avatar de ${escapeHtml(displayName)}"><span class="user-profile-icon" aria-hidden="true">🎧</span><span class="user-profile-initial" aria-hidden="true">${escapeHtml(profileInitial)}</span></div><div class="user-profile-name">${escapeHtml(displayName)}</div><p class="user-profile-meta">Ouvinte da Groove</p><span class="user-profile-status"><i aria-hidden="true"></i>${chatNickname ? 'Perfil ativo' : 'Defina seu nome na tela inicial'}</span>`;
       profileSavedName.hidden = !chatNickname;
       profileSavedName.textContent = chatNickname ? `Nome salvo: ${chatNickname}` : '';
       authNickname.hidden = Boolean(chatNickname);
