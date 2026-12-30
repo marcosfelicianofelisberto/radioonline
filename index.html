@@ -2359,7 +2359,17 @@
       border-radius: 99px;
       background: rgba(255, 255, 255, .22);
     }
-    #auth-dialog .auth-box.profile-talisman-only { width: min(100%, 560px); }
+    #auth-dialog .auth-box.profile-user-only { width: min(100%, 560px); }
+    .profile-user-only > h2, .profile-user-only > .profile-auth-intro, .profile-user-only > #profile-saved-name, .profile-user-only > #auth-nickname, .profile-user-only > .auth-actions, .profile-user-only > #auth-message { display: none !important; }
+    .profile-user-only .profile-card-stage { display: grid; justify-items: center; margin: 0; padding: 18px 14px 20px; border: 0; background: transparent; box-shadow: none; overflow: visible; }
+    .profile-user-only .profile-card-stage::before, .profile-user-only .profile-card-stage::after { display: none; }
+    .user-profile-label { color: var(--muted); font-size: .65rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+    .user-profile-avatar { display: grid; place-items: center; width: 112px; height: 112px; margin: 16px auto 14px; border: 3px solid rgba(255,255,255,.8); border-radius: 50%; background: linear-gradient(135deg,#ff5a1f,#ff2e88 52%,#7c3aed); color: #fff; font-size: 3rem; font-weight: 900; box-shadow: 0 0 34px rgba(255,46,136,.5), 0 0 70px rgba(124,58,237,.22); }
+    .user-profile-name { max-width: 100%; color: var(--text); font-size: 1rem; font-weight: 900; letter-spacing: .04em; overflow-wrap: anywhere; }
+    .user-profile-meta { margin: 4px 0 0 !important; color: var(--muted); font-size: .72rem !important; }
+    .user-profile-status { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: rgba(166,226,46,.12); color: #c7f36a; font-size: .75rem; font-weight: 800; }
+    .user-profile-status i { width: 7px; height: 7px; border-radius: 50%; background: #a6e22e; box-shadow: 0 0 8px #a6e22e; }
+    .profile-avatar-user { display: grid; place-items: center; background: linear-gradient(135deg,#ff5a1f,#ff2e88 52%,#7c3aed); color: #fff; font-size: 1.15rem; font-weight: 900; }
     #ranking-dialog .ranking-box h2 { margin: 0 44px 4px 0; font-size: 1.4rem; }
     #ranking-dialog .ranking-box > p { margin: 0 0 12px; }
     #ranking-dialog .ranking-list { gap: 0; max-height: min(48vh, 420px); margin-top: 12px; }
@@ -2541,7 +2551,7 @@
   </div>
 
   <section id="auth-dialog" class="auth-dialog" hidden aria-hidden="true">
-    <form id="auth-form" class="auth-box profile-talisman-only">
+      <form id="auth-form" class="auth-box profile-user-only">
       <span class="reference-sheet-grab" aria-hidden="true"></span>
       <button id="auth-close" class="radio-screen-close" type="button" aria-label="Fechar login">×</button>
       <h2>Seu perfil</h2>
@@ -3422,20 +3432,17 @@
         chatAvatar = selectedAvatar.avatar;
         localStorage.setItem('radio-online-chat-avatar', chatAvatar);
       }
-      const ownedTalismans = SHOP_EMOTES.filter((item) => ownedEmotes.has(item.avatar));
-      const equippedIndex = ownedTalismans.findIndex((item) => item.avatar === selectedAvatar.avatar);
-      if (profileTalismanIndex === null || !ownedTalismans[profileTalismanIndex]) profileTalismanIndex = Math.max(0, equippedIndex);
-      const profileTalisman = ownedTalismans[profileTalismanIndex] || selectedAvatar;
-      const isEquipped = profileTalisman.avatar === selectedAvatar.avatar;
-      profileCardStage.dataset.rarity = profileTalisman.rarity;
-      profileCardStage.innerHTML = `<div class="profile-card-art"><img src="${profileTalisman.image}" alt="${profileTalisman.name}"></div><span class="shop-rarity shop-rarity-${profileTalisman.rarity}">${profileTalisman.rarityLabel}</span><div class="profile-talisman-nav"><button class="profile-talisman-arrow" type="button" data-profile-talisman="prev" aria-label="Talismã anterior">‹</button><button class="profile-talisman-arrow" type="button" data-profile-talisman="next" aria-label="Próximo talismã">›</button></div><button class="profile-equip-button" type="button" data-profile-talisman="equip" ${isEquipped ? 'disabled' : ''}>${isEquipped ? 'Equipado' : 'Equipar'}</button>`;
+      const displayName = chatNickname || 'Usuário';
+      const profileInitial = displayName.trim().charAt(0).toLocaleUpperCase('pt-BR') || 'U';
+      profileCardStage.removeAttribute('data-rarity');
+      profileCardStage.innerHTML = `<div class="user-profile-label">Perfil do usuário</div><div class="user-profile-avatar" role="img" aria-label="Avatar de ${escapeHtml(displayName)}">${escapeHtml(profileInitial)}</div><div class="user-profile-name">${escapeHtml(displayName)}</div><p class="user-profile-meta">Ouvinte da Groove</p><span class="user-profile-status"><i aria-hidden="true"></i>${chatNickname ? 'Perfil ativo' : 'Defina seu nome na tela inicial'}</span>`;
       profileSavedName.hidden = !chatNickname;
       profileSavedName.textContent = chatNickname ? `Nome salvo: ${chatNickname}` : '';
       authNickname.hidden = Boolean(chatNickname);
       authEditName.hidden = !chatNickname;
       authSubmit.hidden = Boolean(chatNickname);
       authSubmit.textContent = chatNickname ? 'Salvar novo nome' : 'Entrar';
-      authOpen.innerHTML = `<span class="profile-avatar profile-avatar-${selectedAvatar.rarity}" aria-hidden="true"><img src="${selectedAvatar.image}" alt="${selectedAvatar.name}"></span>`;
+      authOpen.innerHTML = `<span class="profile-avatar profile-avatar-user" aria-hidden="true">${escapeHtml(profileInitial)}</span>`;
       authOpen.setAttribute('aria-label', chatNickname ? `Perfil de ${chatNickname}` : 'Escolher apelido');
       authOpen.title = chatNickname || 'Escolher apelido';
       headerProfileNameText.textContent = chatNickname || 'Definir nome';
@@ -3469,7 +3476,7 @@
       authDialog.setAttribute('aria-hidden', 'false');
       authNickname.value = chatNickname;
       updateAuthUi();
-      profileCardStage.querySelector('.profile-talisman-arrow')?.focus();
+      authClose.focus();
     };
     const beginHeaderProfileEdit = () => {
       headerProfileName.hidden = true;
