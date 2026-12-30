@@ -1351,12 +1351,12 @@
     .auth-actions button, .chat-compose button { flex: 1; padding: 11px 14px; border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--accent), #a855f7); color: #fff; font-weight: 800; cursor: pointer; }
     .auth-message { min-height: 1.2em; margin-top: 10px !important; color: var(--accent) !important; }
     .ranking-box { position: relative; }
-    .ranking-foil { position: relative; overflow: hidden; margin-top: 12px; padding: 18px 12px 16px; border: 1px solid rgba(255,255,255,.16); border-radius: 18px; background: radial-gradient(circle at 50% 18%, #121521, #090a10 68%), linear-gradient(120deg, #1c0a34, #5c262a 48%, #941c52); background-color: #050508; text-align: center; }
-    .ranking-foil::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(255,46,136,.35) 34%, rgba(124,58,237,.35) 48%, rgba(46,155,255,.35) 62%, rgba(255,201,60,.32) 76%, transparent 88%); background-size: 220% 100%; animation: rankingFoilSheen 9s ease-in-out infinite; mix-blend-mode: screen; pointer-events: none; }
-    .ranking-foil::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgba(255,255,255,.22), transparent 55%); pointer-events: none; }
-    .ranking-foil span { position: relative; z-index: 1; font-family: "Courier New", monospace; font-size: 30px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #7cbc54; text-shadow: 0 0 18px rgba(124,188,84,.55), 0 2px 0 rgba(0,0,0,.45); }
+    .ranking-foil, .shop-foil { box-sizing: border-box; width: 100%; max-width: 100%; position: relative; overflow: hidden; margin-top: 12px; padding: 16px 10px 14px; border: 1px solid rgba(255,255,255,.16); border-radius: 18px; background: radial-gradient(circle at 50% 18%, #121521, #090a10 68%), linear-gradient(120deg, #1c0a34, #5c262a 48%, #941c52); background-color: #050508; text-align: center; }
+    .ranking-foil::before, .shop-foil::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(255,46,136,.35) 34%, rgba(124,58,237,.35) 48%, rgba(46,155,255,.35) 62%, rgba(255,201,60,.32) 76%, transparent 88%); background-size: 220% 100%; animation: rankingFoilSheen 9s ease-in-out infinite; mix-blend-mode: screen; pointer-events: none; }
+    .ranking-foil::after, .shop-foil::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgba(255,255,255,.22), transparent 55%); pointer-events: none; }
+    .ranking-foil span, .shop-foil span { position: relative; z-index: 1; display: inline-block; max-width: 100%; font-family: "Courier New", monospace; font-size: 26px; line-height: 1.1; white-space: nowrap; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #7cbc54; text-shadow: 0 0 18px rgba(124,188,84,.55), 0 2px 0 rgba(0,0,0,.45); }
     @keyframes rankingFoilSheen { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
-    .ranking-row.is-vip .ranking-position { background: linear-gradient(120deg, #ff2e88, #7c3aed 48%, #2e9bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .ranking-row.is-vip .ranking-position { color: #fde68a; }
     .ranking-weekly-prize { display: grid; gap: 3px; margin-top: 12px; padding: 12px 14px; border: 1px solid rgba(250,204,21,.38); border-radius: 14px; background: linear-gradient(120deg, rgba(250,204,21,.15), rgba(168,85,247,.12)); box-shadow: 0 0 20px rgba(250,204,21,.08); }
     .ranking-weekly-prize strong { color: #fde68a; font-size: .9rem; }
     .ranking-weekly-prize small { color: var(--muted); font-size: .72rem; }
@@ -2522,6 +2522,7 @@
       <span class="reference-sheet-grab" aria-hidden="true"></span>
       <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar loja da Groove">×</button>
       <h2 id="coins-shop-title">Loja da Groove</h2>
+      <div class="shop-foil" aria-hidden="true"><span>LOJA</span></div>
       <div id="radio-store-list" class="radio-store-list" aria-live="polite"></div>
       <p id="radio-store-message" class="radio-store-message" aria-live="polite"></p>
     </div>
