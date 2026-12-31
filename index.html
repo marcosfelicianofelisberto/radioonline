@@ -2099,12 +2099,17 @@
       position: fixed;
       left: 12px;
       right: 12px;
-      top: 12px;
       bottom: calc(88px + env(safe-area-inset-bottom));
       max-width: 720px;
+      max-height: calc(100dvh - 110px);
       margin: 0 auto;
       padding: 18px;
       border-radius: 24px;
+      background: #07070b;
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 24px 60px rgba(0,0,0,.7);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       z-index: 11;
       opacity: 0;
       visibility: hidden;
@@ -2129,11 +2134,11 @@
       cursor: pointer;
     }
     .eq-chip.active { background: #f5c542; border-color: #f5c542; color: #111; }
-    .eq-curve { width: 100%; height: auto; margin-top: 14px; touch-action: none; }
-    .eq-curve .eq-curve-line { fill: none; stroke: #f5c542; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(245,197,66,.55)); }
-    .eq-curve .eq-curve-area { fill: rgba(245,197,66,.10); stroke: none; }
-    .eq-curve .eq-curve-grid { stroke: rgba(255,255,255,.08); stroke-width: 1; }
-    .eq-curve .eq-curve-zero { stroke: rgba(255,255,255,.22); stroke-width: 1; stroke-dasharray: 4 4; }
+    .eq-curve { width: 100%; height: 190px; margin-top: 14px; touch-action: none; background: #0b0b12; border: 1px solid rgba(255,255,255,.07); border-radius: 16px; }
+    .eq-curve .eq-curve-line { fill: none; stroke: #f5c542; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(245,197,66,.65)); }
+    .eq-curve .eq-curve-area { fill: rgba(245,197,66,.06); stroke: none; }
+    .eq-curve .eq-curve-grid { stroke: rgba(255,255,255,.09); stroke-width: 1; }
+    .eq-curve .eq-curve-zero { stroke: rgba(255,255,255,.28); stroke-width: 1; stroke-dasharray: 4 4; }
     .eq-curve .eq-curve-point { fill: #f5c542; stroke: #111; stroke-width: 2; cursor: grab; }
 
     .eq-panel.open {
@@ -2156,10 +2161,21 @@
 
     .eq-lock-notice { margin-left: 8px; color: #fde68a; font-size: .7rem; font-weight: 800; }
 
-    .eq-close, .eq-reset {
+    .eq-close {
       border: 0;
       color: var(--muted);
       background: transparent;
+      cursor: pointer;
+    }
+    .eq-reset {
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--text);
+      background: var(--glass-strong);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -2197,7 +2213,7 @@
       height: 20px;
       margin: 28px -28px;
       transform: rotate(-90deg);
-      accent-color: var(--accent);
+      accent-color: #f5c542;
       cursor: pointer;
     }
 
@@ -2215,7 +2231,7 @@
     }
 
     @media (max-width: 560px) {
-      .eq-panel { top: 8px; bottom: calc(84px + env(safe-area-inset-bottom)); padding: 15px; }
+      .eq-panel { bottom: calc(84px + env(safe-area-inset-bottom)); padding: 15px; }
       .eq-bands { gap: 2px; }
       .eq-band input { width: 74px; margin: 31px -27px; }
       .eq-band { font-size: 0.56rem; }
@@ -2652,10 +2668,10 @@
       <button type="button" class="eq-chip" data-preset="vocal">Vocal</button>
       <button type="button" class="eq-chip" data-preset="bass">Bass Boost</button>
     </div>
-    <svg id="eq-curve" class="eq-curve" viewBox="0 0 600 180" role="img" aria-label="Curva do equalizador: arraste os pontos para ajustar cada banda">
-      <line class="eq-curve-grid" x1="0" y1="45" x2="600" y2="45" />
-      <line class="eq-curve-grid" x1="0" y1="135" x2="600" y2="135" />
-      <line class="eq-curve-zero" x1="0" y1="90" x2="600" y2="90" />
+    <svg id="eq-curve" class="eq-curve" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Curva do equalizador: arraste os pontos para ajustar cada banda">
+      <line class="eq-curve-grid" x1="0" y1="55" x2="600" y2="55" />
+      <line class="eq-curve-grid" x1="0" y1="145" x2="600" y2="145" />
+      <line class="eq-curve-zero" x1="0" y1="100" x2="600" y2="100" />
       <path id="eq-curve-area" class="eq-curve-area" d="" />
       <path id="eq-curve-line" class="eq-curve-line" d="" />
       <g id="eq-curve-points"></g>
@@ -3662,16 +3678,16 @@
     const eqCurveArea = document.getElementById('eq-curve-area');
     const eqCurvePoints = document.getElementById('eq-curve-points');
     const eqCurveX = (index) => 30 + index * 60;
-    const eqCurveY = (value) => 90 - Number(value) * 7.5;
+    const eqCurveY = (value) => 100 - Number(value) * 7.5;
     function drawEqCurve() {
       if (!eqCurveLine || !eqCurvePoints) return;
       const values = eqInputs().map((input) => Number(input.value));
       if (values.length !== EQ_BANDS.length) return;
       const d = values.map((value, index) => `${index === 0 ? 'M' : 'L'}${eqCurveX(index)},${eqCurveY(value)}`).join(' ');
       eqCurveLine.setAttribute('d', d);
-      eqCurveArea.setAttribute('d', `${d} L570,180 L30,180 Z`);
+      eqCurveArea.setAttribute('d', `${d} L570,200 L30,200 Z`);
       eqCurvePoints.innerHTML = values.map((value, index) =>
-        `<circle class="eq-curve-point" data-index="${index}" cx="${eqCurveX(index)}" cy="${eqCurveY(value)}" r="9"><title>${EQ_BANDS[index] >= 1000 ? EQ_BANDS[index] / 1000 + 'k' : EQ_BANDS[index]} Hz: ${value > 0 ? '+' : ''}${value} dB</title></circle>`).join('');
+        `<circle class="eq-curve-point" data-index="${index}" cx="${eqCurveX(index)}" cy="${eqCurveY(value)}" r="11"><title>${EQ_BANDS[index] >= 1000 ? EQ_BANDS[index] / 1000 + 'k' : EQ_BANDS[index]} Hz: ${value > 0 ? '+' : ''}${value} dB</title></circle>`).join('');
     }
     function syncEqChips() {
       document.querySelectorAll('.eq-chip').forEach((chip) => chip.classList.toggle('active', chip.dataset.preset === eqPreset.value));
@@ -3685,8 +3701,8 @@
     let eqCurveDragIndex = null;
     function eqCurveValueFromEvent(event) {
       const rect = eqCurveSvg.getBoundingClientRect();
-      const y = (event.clientY - rect.top) * (180 / rect.height);
-      return Math.max(-12, Math.min(12, Math.round((90 - y) / 7.5)));
+      const y = (event.clientY - rect.top) * (200 / rect.height);
+      return Math.max(-12, Math.min(12, Math.round((100 - y) / 7.5)));
     }
     function eqCurveSetBand(index, value) {
       const input = eqInputs()[index];
