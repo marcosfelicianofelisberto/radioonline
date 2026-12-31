@@ -2133,13 +2133,13 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .eq-chip.active { background: #f5c542; border-color: #f5c542; color: #111; }
+    .eq-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .eq-curve { width: 100%; height: 190px; margin-top: 14px; touch-action: none; background: #0b0b12; border: 1px solid rgba(255,255,255,.07); border-radius: 16px; }
-    .eq-curve .eq-curve-line { fill: none; stroke: #f5c542; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(245,197,66,.65)); }
-    .eq-curve .eq-curve-area { fill: rgba(245,197,66,.06); stroke: none; }
+    .eq-curve .eq-curve-line { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 65%, transparent)); }
+    .eq-curve .eq-curve-area { fill: color-mix(in srgb, var(--accent) 6%, transparent); stroke: none; }
     .eq-curve .eq-curve-grid { stroke: rgba(255,255,255,.09); stroke-width: 1; }
     .eq-curve .eq-curve-zero { stroke: rgba(255,255,255,.28); stroke-width: 1; stroke-dasharray: 4 4; }
-    .eq-curve .eq-curve-point { fill: #f5c542; stroke: #111; stroke-width: 2; cursor: grab; }
+    .eq-curve .eq-curve-point { fill: var(--accent); stroke: #111; stroke-width: 2; cursor: grab; }
 
     .eq-panel.open {
       opacity: 1;
@@ -2213,7 +2213,7 @@
       height: 20px;
       margin: 28px -28px;
       transform: rotate(-90deg);
-      accent-color: #f5c542;
+      accent-color: var(--accent);
       cursor: pointer;
     }
 
