@@ -2099,6 +2099,7 @@
       position: fixed;
       left: 12px;
       right: 12px;
+      top: 12px;
       bottom: calc(88px + env(safe-area-inset-bottom));
       max-width: 720px;
       margin: 0 auto;
@@ -2110,7 +2111,30 @@
       transform: translateY(14px) scale(0.98);
       transform-origin: bottom center;
       transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
     }
+
+    .eq-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .eq-chip {
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: var(--glass-strong);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .eq-chip.active { background: #f5c542; border-color: #f5c542; color: #111; }
+    .eq-curve { width: 100%; height: auto; margin-top: 14px; touch-action: none; }
+    .eq-curve .eq-curve-line { fill: none; stroke: #f5c542; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(245,197,66,.55)); }
+    .eq-curve .eq-curve-area { fill: rgba(245,197,66,.10); stroke: none; }
+    .eq-curve .eq-curve-grid { stroke: rgba(255,255,255,.08); stroke-width: 1; }
+    .eq-curve .eq-curve-zero { stroke: rgba(255,255,255,.22); stroke-width: 1; stroke-dasharray: 4 4; }
+    .eq-curve .eq-curve-point { fill: #f5c542; stroke: #111; stroke-width: 2; cursor: grab; }
 
     .eq-panel.open {
       opacity: 1;
@@ -2150,17 +2174,7 @@
 
     .eq-actions { margin-top: 16px; }
 
-    .eq-select {
-      flex: 1;
-      min-width: 0;
-      border: 1px solid var(--glass-border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      background: var(--glass-strong);
-      color: var(--text);
-      font: inherit;
-      font-size: 0.82rem;
-    }
+    .eq-select { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
     .eq-bands {
       display: grid;
@@ -2179,9 +2193,9 @@
     }
 
     .eq-band input {
-      width: 92px;
+      width: 76px;
       height: 20px;
-      margin: 36px -36px;
+      margin: 28px -28px;
       transform: rotate(-90deg);
       accent-color: var(--accent);
       cursor: pointer;
@@ -2201,7 +2215,7 @@
     }
 
     @media (max-width: 560px) {
-      .eq-panel { bottom: calc(84px + env(safe-area-inset-bottom)); padding: 15px; }
+      .eq-panel { top: 8px; bottom: calc(84px + env(safe-area-inset-bottom)); padding: 15px; }
       .eq-bands { gap: 2px; }
       .eq-band input { width: 74px; margin: 31px -27px; }
       .eq-band { font-size: 0.56rem; }
@@ -2622,7 +2636,7 @@
       <button id="eq-close" class="eq-close" type="button" aria-label="Fechar equalizador">×</button>
     </div>
     <div class="eq-actions">
-      <select id="eq-preset" class="eq-select" aria-label="Preset do equalizador">
+      <select id="eq-preset" class="eq-select" aria-label="Preset do equalizador" tabindex="-1" aria-hidden="true">
         <option value="flat">Flat · Neutro</option>
         <option value="rock">Rock</option>
         <option value="metal">Metal</option>
@@ -2631,6 +2645,21 @@
       </select>
       <button id="eq-reset" class="eq-reset" type="button">Resetar</button>
     </div>
+    <div class="eq-chips" role="group" aria-label="Presets do equalizador">
+      <button type="button" class="eq-chip" data-preset="flat">Flat</button>
+      <button type="button" class="eq-chip active" data-preset="rock">Rock</button>
+      <button type="button" class="eq-chip" data-preset="metal">Metal</button>
+      <button type="button" class="eq-chip" data-preset="vocal">Vocal</button>
+      <button type="button" class="eq-chip" data-preset="bass">Bass Boost</button>
+    </div>
+    <svg id="eq-curve" class="eq-curve" viewBox="0 0 600 180" role="img" aria-label="Curva do equalizador: arraste os pontos para ajustar cada banda">
+      <line class="eq-curve-grid" x1="0" y1="45" x2="600" y2="45" />
+      <line class="eq-curve-grid" x1="0" y1="135" x2="600" y2="135" />
+      <line class="eq-curve-zero" x1="0" y1="90" x2="600" y2="90" />
+      <path id="eq-curve-area" class="eq-curve-area" d="" />
+      <path id="eq-curve-line" class="eq-curve-line" d="" />
+      <g id="eq-curve-points"></g>
+    </svg>
     <div id="eq-bands" class="eq-bands"></div>
     <div class="eq-scale"><span>−12 dB</span><span>0 dB</span><span>+12 dB</span></div>
   </section>
@@ -3602,6 +3631,7 @@
         if (eqFilters.length) eqFilters[EQ_BANDS.indexOf(frequency)].gain.value = Number(input.value);
         matchPresetToSliders();
         persistEqualizer();
+        drawEqCurve();
       });
       eqBands.appendChild(band);
     });
@@ -3621,6 +3651,64 @@
         input.nextElementSibling.textContent = `${values[index] > 0 ? '+' : ''}${values[index]} dB`;
         if (eqFilters[index]) eqFilters[index].gain.value = Number(input.value);
       });
+      drawEqCurve();
+      syncEqChips();
+    }
+
+    // Curva dourada do equalizador (modelo da foto): 10 pontos arrastáveis,
+    // um por banda, sempre sincronizados com os sliders abaixo.
+    const eqCurveSvg = document.getElementById('eq-curve');
+    const eqCurveLine = document.getElementById('eq-curve-line');
+    const eqCurveArea = document.getElementById('eq-curve-area');
+    const eqCurvePoints = document.getElementById('eq-curve-points');
+    const eqCurveX = (index) => 30 + index * 60;
+    const eqCurveY = (value) => 90 - Number(value) * 7.5;
+    function drawEqCurve() {
+      if (!eqCurveLine || !eqCurvePoints) return;
+      const values = eqInputs().map((input) => Number(input.value));
+      if (values.length !== EQ_BANDS.length) return;
+      const d = values.map((value, index) => `${index === 0 ? 'M' : 'L'}${eqCurveX(index)},${eqCurveY(value)}`).join(' ');
+      eqCurveLine.setAttribute('d', d);
+      eqCurveArea.setAttribute('d', `${d} L570,180 L30,180 Z`);
+      eqCurvePoints.innerHTML = values.map((value, index) =>
+        `<circle class="eq-curve-point" data-index="${index}" cx="${eqCurveX(index)}" cy="${eqCurveY(value)}" r="9"><title>${EQ_BANDS[index] >= 1000 ? EQ_BANDS[index] / 1000 + 'k' : EQ_BANDS[index]} Hz: ${value > 0 ? '+' : ''}${value} dB</title></circle>`).join('');
+    }
+    function syncEqChips() {
+      document.querySelectorAll('.eq-chip').forEach((chip) => chip.classList.toggle('active', chip.dataset.preset === eqPreset.value));
+    }
+    document.querySelectorAll('.eq-chip').forEach((chip) => chip.addEventListener('click', () => {
+      if (!EQ_PRESETS[chip.dataset.preset]) return;
+      eqPreset.value = chip.dataset.preset;
+      applyEqualizer(EQ_PRESETS[chip.dataset.preset]);
+      persistEqualizer();
+    }));
+    let eqCurveDragIndex = null;
+    function eqCurveValueFromEvent(event) {
+      const rect = eqCurveSvg.getBoundingClientRect();
+      const y = (event.clientY - rect.top) * (180 / rect.height);
+      return Math.max(-12, Math.min(12, Math.round((90 - y) / 7.5)));
+    }
+    function eqCurveSetBand(index, value) {
+      const input = eqInputs()[index];
+      if (!input) return;
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (eqCurveSvg) {
+      eqCurveSvg.addEventListener('pointerdown', (event) => {
+        const point = event.target.closest('.eq-curve-point');
+        if (!point) return;
+        eqCurveDragIndex = Number(point.dataset.index);
+        eqCurveSvg.setPointerCapture(event.pointerId);
+        eqCurveSetBand(eqCurveDragIndex, eqCurveValueFromEvent(event));
+      });
+      eqCurveSvg.addEventListener('pointermove', (event) => {
+        if (eqCurveDragIndex === null) return;
+        eqCurveSetBand(eqCurveDragIndex, eqCurveValueFromEvent(event));
+      });
+      const eqCurveEndDrag = () => { eqCurveDragIndex = null; };
+      eqCurveSvg.addEventListener('pointerup', eqCurveEndDrag);
+      eqCurveSvg.addEventListener('pointercancel', eqCurveEndDrag);
     }
 
     // Mantém o seletor coerente quando as bandas são ajustadas à mão.
@@ -3628,6 +3716,7 @@
       const values = eqInputs().map((input) => Number(input.value));
       const match = Object.keys(EQ_PRESETS).find((key) => EQ_PRESETS[key].every((value, index) => value === values[index]));
       if (match) eqPreset.value = match;
+      syncEqChips();
     }
 
     function buildEqualizerNodes() {
@@ -3728,6 +3817,8 @@
     }
 
     bindAudioListeners(audio);
+
+    drawEqCurve();
 
     // O equalizador já começa ligado; restaura só o preset ou as bandas salvas.
     (function restoreEqualizer() {
