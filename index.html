@@ -1323,6 +1323,11 @@
     .radio-store-message { min-height: 1.2em; margin: 9px 0 0; color: var(--cyan); font-size: .78rem; text-align: center; }
     @media (max-width: 420px) { .radio-store-card { grid-template-columns: 42px minmax(0, 1fr); } .radio-store-icon { width: 42px; height: 42px; } .radio-store-buy { grid-column: 2; justify-self: start; } }
     .shop-balance { margin: 8px 0 0; color: #fde68a; font-size: .9rem; font-weight: 800; }
+    .skin-shop-title { margin: 18px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; font-weight: 700; }
+    .skin-grid { display: grid; gap: 8px; max-height: min(54vh, 440px); margin-top: 10px; overflow-y: auto; }
+    .skin-store-card { grid-template-columns: 52px minmax(0, 1fr); }
+    .skin-store-preview { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; font-size: 1.6rem; box-shadow: 0 0 14px rgba(0,0,0,.4); }
+    .skin-store-card .radio-store-buy { grid-column: 2; justify-self: stretch; text-align: center; }
     .shop-carousel { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 10px; margin: 19px 0 12px; }
     .shop-arrow { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); color: var(--text); font-size: 1.65rem; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
     .shop-arrow:hover { transform: translateY(-2px); border-color: #facc15; background: rgba(250,204,21,.14); }
@@ -2537,6 +2542,8 @@
       <div class="shop-foil" aria-hidden="true"><span>LOJA</span></div>
       <p class="shop-balance" id="shop-balance" aria-live="polite"></p>
       <div id="radio-store-list" class="radio-store-list" aria-live="polite"></div>
+      <h3 class="skin-shop-title">Skins de perfil</h3>
+      <div id="skin-store-list" class="skin-grid" aria-live="polite"></div>
       <p id="radio-store-message" class="radio-store-message" aria-live="polite"></p>
     </div>
   </section>
@@ -2950,6 +2957,82 @@
     const GROOVE_COIN_INTERVAL = 60;
     const GROOVE_COINS_PER_MINUTE = 20;
     const RADIO_UNLOCK_COST_TIERS = [500, 700, 850, 1000];
+    const PROFILE_SKINS = [
+      { id: "ouro", name: "Ouro Groove", icon: "🥇", c1: "#facc15", c2: "#b45309", price: 250 },
+      { id: "brasil", name: "Brasil", icon: "🇧🇷", c1: "#16a34a", c2: "#facc15", price: 300 },
+      { id: "neon-rock", name: "Neon Rock", icon: "🎸", c1: "#ff2e88", c2: "#7c3aed", price: 350 },
+      { id: "noite", name: "Noite", icon: "🌙", c1: "#1e3a8a", c2: "#0f172a", price: 400 },
+      { id: "fogo", name: "Fogo", icon: "🔥", c1: "#ef4444", c2: "#f97316", price: 450 },
+      { id: "gelo", name: "Gelo", icon: "❄️", c1: "#7dd3fc", c2: "#2563eb", price: 500 },
+      { id: "floresta", name: "Floresta", icon: "🌲", c1: "#16a34a", c2: "#14532d", price: 550 },
+      { id: "praia", name: "Praia", icon: "🏖️", c1: "#38bdf8", c2: "#facc15", price: 600 },
+      { id: "espaco", name: "Espaço", icon: "🚀", c1: "#312e81", c2: "#0ea5e9", price: 650 },
+      { id: "retro", name: "Retrô", icon: "📼", c1: "#f472b6", c2: "#fb923c", price: 700 },
+      { id: "cyber", name: "Cyber", icon: "🤖", c1: "#22d3ee", c2: "#a855f7", price: 750 },
+      { id: "rosa", name: "Rosa", icon: "🌸", c1: "#f9a8d4", c2: "#ec4899", price: 800 },
+      { id: "prata", name: "Prata", icon: "✨", c1: "#e2e8f0", c2: "#64748b", price: 850 },
+      { id: "sertanejo", name: "Sertanejo", icon: "🤠", c1: "#b45309", c2: "#f59e0b", price: 900 },
+      { id: "funk", name: "Funk", icon: "🎤", c1: "#a855f7", c2: "#ec4899", price: 950 },
+      { id: "gospel", name: "Gospel", icon: "🙏", c1: "#fde68a", c2: "#f59e0b", price: 1000 },
+      { id: "jazz", name: "Jazz", icon: "🎷", c1: "#92400e", c2: "#fbbf24", price: 1050 },
+      { id: "pop", name: "Pop", icon: "⭐", c1: "#f472b6", c2: "#a855f7", price: 1100 },
+      { id: "metal", name: "Metal", icon: "🤘", c1: "#334155", c2: "#0f172a", price: 1150 },
+      { id: "eletronica", name: "Eletrônica", icon: "🎧", c1: "#22d3ee", c2: "#2563eb", price: 1200 },
+      { id: "reggae", name: "Reggae", icon: "🌿", c1: "#16a34a", c2: "#eab308", price: 1250 },
+      { id: "samba", name: "Samba", icon: "🥁", c1: "#f97316", c2: "#dc2626", price: 1300 },
+      { id: "mpb", name: "MPB", icon: "🎵", c1: "#0ea5e9", c2: "#6366f1", price: 1350 },
+      { id: "lofi", name: "Lo-Fi", icon: "☕", c1: "#a16207", c2: "#78350f", price: 1400 },
+      { id: "classica", name: "Clássica", icon: "🎻", c1: "#e2e8f0", c2: "#475569", price: 1450 },
+      { id: "hip-hop", name: "Hip Hop", icon: "🎙️", c1: "#facc15", c2: "#111827", price: 1500 },
+      { id: "leao", name: "Leão", icon: "🦁", c1: "#f59e0b", c2: "#92400e", price: 1550 },
+      { id: "aguia", name: "Águia", icon: "🦅", c1: "#94a3b8", c2: "#1e293b", price: 1600 },
+      { id: "lobo", name: "Lobo", icon: "🐺", c1: "#64748b", c2: "#0f172a", price: 1650 },
+      { id: "panda", name: "Panda", icon: "🐼", c1: "#f8fafc", c2: "#334155", price: 1700 },
+      { id: "gato", name: "Gato", icon: "🐱", c1: "#fb923c", c2: "#f472b6", price: 1750 },
+      { id: "cachorro", name: "Cachorro", icon: "🐶", c1: "#d97706", c2: "#92400e", price: 1800 },
+      { id: "coruja", name: "Coruja", icon: "🦉", c1: "#a855f7", c2: "#312e81", price: 1850 },
+      { id: "raposa", name: "Raposa", icon: "🦊", c1: "#ea580c", c2: "#facc15", price: 1900 },
+      { id: "tubarao", name: "Tubarão", icon: "🦈", c1: "#38bdf8", c2: "#0c4a6e", price: 1950 },
+      { id: "urso", name: "Urso", icon: "🐻", c1: "#92400e", c2: "#451a03", price: 2000 },
+      { id: "coelho", name: "Coelho", icon: "🐰", c1: "#f9a8d4", c2: "#f8fafc", price: 2050 },
+      { id: "dragao", name: "Dragão", icon: "🐉", c1: "#dc2626", c2: "#7f1d1d", price: 2100 },
+      { id: "rubi", name: "Rubi", icon: "💎", c1: "#e11d48", c2: "#881337", price: 2150 },
+      { id: "safira", name: "Safira", icon: "🔷", c1: "#2563eb", c2: "#1e3a8a", price: 2200 },
+      { id: "esmeralda", name: "Esmeralda", icon: "💚", c1: "#10b981", c2: "#064e3b", price: 2250 },
+      { id: "diamante", name: "Diamante", icon: "💠", c1: "#e0f2fe", c2: "#7dd3fc", price: 2300 },
+      { id: "ambar", name: "Âmbar", icon: "🟠", c1: "#f59e0b", c2: "#b45309", price: 2350 },
+      { id: "violeta", name: "Violeta", icon: "🟣", c1: "#8b5cf6", c2: "#4c1d95", price: 2400 },
+      { id: "turquesa", name: "Turquesa", icon: "🌊", c1: "#2dd4bf", c2: "#0e7490", price: 2450 },
+      { id: "coral", name: "Coral", icon: "🪸", c1: "#fb7185", c2: "#f97316", price: 2500 },
+      { id: "grafite", name: "Grafite", icon: "⬛", c1: "#475569", c2: "#0f172a", price: 2550 },
+      { id: "dourado", name: "Dourado", icon: "👑", c1: "#facc15", c2: "#a16207", price: 2600 },
+      { id: "prateado", name: "Prateado", icon: "⚪", c1: "#f1f5f9", c2: "#94a3b8", price: 2650 },
+      { id: "arco-iris", name: "Arco-íris", icon: "🌈", c1: "#f472b6", c2: "#38bdf8", price: 2700 },
+    ];
+    const PROFILE_SKIN_STORAGE_KEY = 'groove-profile-skins-v1';
+    const PROFILE_SKIN_EQUIPPED_KEY = 'groove-profile-skin-equipped-v1';
+    let ownedSkins = new Set();
+    let equippedSkinId = null;
+    try { const savedSkins = JSON.parse(localStorage.getItem(PROFILE_SKIN_STORAGE_KEY) || '[]'); if (Array.isArray(savedSkins)) ownedSkins = new Set(savedSkins); } catch (error) { /* sem skins compradas */ }
+    try { equippedSkinId = localStorage.getItem(PROFILE_SKIN_EQUIPPED_KEY) || null; } catch (error) { /* sem skin equipada */ }
+    const getProfileSkin = (id) => PROFILE_SKINS.find((skin) => skin.id === id) || null;
+    const isSkinOwned = (skin) => ownedSkins.has(skin.id);
+    const saveOwnedSkins = () => { try { localStorage.setItem(PROFILE_SKIN_STORAGE_KEY, JSON.stringify([...ownedSkins])); } catch (error) { /* armazenamento indisponível */ } };
+    const equipProfileSkin = (skinId) => { const skin = getProfileSkin(skinId); if (!skin || !isSkinOwned(skin)) return false; equippedSkinId = skin.id; try { localStorage.setItem(PROFILE_SKIN_EQUIPPED_KEY, skin.id); } catch (error) { /* mantém nesta sessão */ } updateAuthUi(); renderSkinStore(); return true; };
+    const buyProfileSkin = (skin) => { if (isSkinOwned(skin)) return true; if (grooveCoins.coins < skin.price) return false; grooveCoins.coins -= skin.price; ownedSkins.add(skin.id); saveOwnedSkins(); saveGrooveCoins(); renderGrooveCoins(); equipProfileSkin(skin.id); return true; };
+    function renderSkinStore() {
+      if (!skinStoreList) return;
+      skinStoreList.innerHTML = PROFILE_SKINS.map((skin) => {
+        const owned = isSkinOwned(skin);
+        const equipped = equippedSkinId === skin.id;
+        const button = equipped
+          ? `<button class="radio-store-buy is-purchased" type="button" disabled aria-label="${escapeHtml(skin.name)} em uso">Em uso ✓</button>`
+          : owned
+          ? `<button class="radio-store-buy" type="button" data-skin-equip="${escapeHtml(skin.id)}" aria-label="Usar a skin ${escapeHtml(skin.name)} na foto de perfil">Usar</button>`
+          : `<button class="radio-store-buy" type="button" data-skin-buy="${escapeHtml(skin.id)}" aria-label="Comprar a skin ${escapeHtml(skin.name)} por ${skin.price.toLocaleString('pt-BR')} moedas">Comprar · 🪙 ${skin.price.toLocaleString('pt-BR')}</button>`;
+        return `<article class="radio-store-card skin-store-card" style="--store-c1:${skin.c1};--store-c2:${skin.c2}"><span class="skin-store-preview" style="background:linear-gradient(135deg,${skin.c1},${skin.c2})" aria-hidden="true">${skin.icon}</span><span class="radio-store-info"><strong class="radio-store-name">${escapeHtml(skin.name)}</strong><span class="radio-store-genre">Skin de perfil</span></span>${button}</article>`;
+      }).join('');
+    }
     const radioUnlockCostFor = (station) => Number.isFinite(station.unlockCost) && station.unlockCost > 0 ? station.unlockCost : RADIO_UNLOCK_COST_TIERS[0];
     const RADIO_UNLOCK_STORAGE_KEY = 'groove-unlocked-stations-v1';
     const EQ_UNLOCK_COST = 2000;
@@ -3019,6 +3102,7 @@
       const shopBalance = document.getElementById('shop-balance');
       if (shopBalance) shopBalance.textContent = `Seu saldo: ${Math.floor(grooveCoins.coins).toLocaleString('pt-BR')} moedas`;
       renderRadioStore();
+      renderSkinStore();
     }
 
     function closeCoinsShop({ fromHistory = false } = {}) {
@@ -3352,20 +3436,67 @@
       window.setTimeout(renderRadioStore, 2200);
     });
 
+    const skinStoreList = document.getElementById('skin-store-list');
+    if (skinStoreList) skinStoreList.addEventListener('click', (event) => {
+      const equipButton = event.target.closest('[data-skin-equip]');
+      if (equipButton) {
+        if (equipProfileSkin(equipButton.dataset.skinEquip)) radioStoreMessage.textContent = 'Skin aplicada na sua foto de perfil.';
+        return;
+      }
+      const button = event.target.closest('[data-skin-buy]');
+      if (!button) return;
+      const skin = getProfileSkin(button.dataset.skinBuy);
+      if (!skin || isSkinOwned(skin)) { renderSkinStore(); return; }
+      if (button.dataset.confirmBuy !== 'yes') {
+        button.dataset.confirmBuy = 'yes';
+        const originalLabel = button.textContent;
+        button.textContent = `Confirmar · 🪙 ${skin.price.toLocaleString('pt-BR')}`;
+        radioStoreMessage.textContent = `Toque novamente para confirmar a compra da skin ${skin.name}.`;
+        window.setTimeout(() => {
+          if (!button.isConnected || button.classList.contains('is-purchased')) return;
+          delete button.dataset.confirmBuy;
+          button.textContent = originalLabel;
+          radioStoreMessage.textContent = '';
+        }, 5000);
+        return;
+      }
+      delete button.dataset.confirmBuy;
+      if (!buyProfileSkin(skin)) {
+        const missing = Math.max(0, skin.price - grooveCoins.coins);
+        const originalLabel = button.textContent;
+        button.textContent = `Faltam ${missing.toLocaleString('pt-BR')} moedas`;
+        button.classList.add('is-insufficient');
+        button.disabled = true;
+        window.setTimeout(() => {
+          if (!button.isConnected || button.classList.contains('is-purchased')) return;
+          button.textContent = originalLabel;
+          button.classList.remove('is-insufficient');
+          button.disabled = false;
+        }, 2200);
+        return;
+      }
+      radioStoreMessage.textContent = `Skin ${skin.name} comprada e aplicada na sua foto de perfil.`;
+      const shopBalance = document.getElementById('shop-balance');
+      if (shopBalance) shopBalance.textContent = `Seu saldo: ${Math.floor(grooveCoins.coins).toLocaleString('pt-BR')} moedas`;
+    });
+
     const authHeaders = () => ({ apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' });
     const setAuthMessage = (text) => { authMessage.textContent = text; };
     const updateAuthUi = () => {
       const displayName = chatNickname || 'Usuário';
       const profileInitial = displayName.trim().charAt(0).toLocaleUpperCase('pt-BR') || 'U';
       profileCardStage.removeAttribute('data-rarity');
-      profileCardStage.innerHTML = `<div class="user-profile-label">Perfil do usuário</div><div class="user-profile-avatar" role="img" aria-label="Avatar de ${escapeHtml(displayName)}">${escapeHtml(profileInitial)}</div><div class="user-profile-name">${escapeHtml(displayName)}</div><p class="user-profile-meta">Ouvinte da Groove</p><span class="user-profile-status"><i aria-hidden="true"></i>${chatNickname ? 'Perfil ativo' : 'Defina seu nome na tela inicial'}</span>`;
+      const equippedSkin = getProfileSkin(equippedSkinId);
+      const profileAvatarContent = equippedSkin ? equippedSkin.icon : escapeHtml(profileInitial);
+      const profileAvatarStyle = equippedSkin ? ` style="background:linear-gradient(135deg,${equippedSkin.c1},${equippedSkin.c2})"` : '';
+      profileCardStage.innerHTML = `<div class="user-profile-label">Perfil do usuário</div><div class="user-profile-avatar"${profileAvatarStyle} role="img" aria-label="Avatar de ${escapeHtml(displayName)}${equippedSkin ? ` com a skin ${escapeHtml(equippedSkin.name)}` : ''}">${profileAvatarContent}</div><div class="user-profile-name">${escapeHtml(displayName)}</div><p class="user-profile-meta">Ouvinte da Groove</p><span class="user-profile-status"><i aria-hidden="true"></i>${chatNickname ? 'Perfil ativo' : 'Defina seu nome na tela inicial'}</span>`;
       profileSavedName.hidden = !chatNickname;
       profileSavedName.textContent = chatNickname ? `Nome salvo: ${chatNickname}` : '';
       authNickname.hidden = Boolean(chatNickname);
       authEditName.hidden = !chatNickname;
       authSubmit.hidden = Boolean(chatNickname);
       authSubmit.textContent = chatNickname ? 'Salvar novo nome' : 'Entrar';
-      authOpen.innerHTML = `<span class="profile-avatar profile-avatar-user" aria-hidden="true">${escapeHtml(profileInitial)}</span>`;
+      authOpen.innerHTML = equippedSkin ? `<span class="profile-avatar profile-avatar-user" style="background:linear-gradient(135deg,${equippedSkin.c1},${equippedSkin.c2})" aria-hidden="true">${equippedSkin.icon}</span>` : `<span class="profile-avatar profile-avatar-user" aria-hidden="true">${escapeHtml(profileInitial)}</span>`;
       authOpen.setAttribute('aria-label', chatNickname ? `Perfil de ${chatNickname}` : 'Escolher apelido');
       authOpen.title = chatNickname || 'Escolher apelido';
       headerProfileNameText.textContent = chatNickname || 'Definir nome';
