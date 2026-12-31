@@ -1290,12 +1290,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      padding: 0 4px;
-      border-radius: 50%;
+      padding: 0;
+      border-radius: 12px;
       font-size: .58rem;
       font-weight: 800;
     }
-    .profile-avatar { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; font-size: 1.15rem; line-height: 1; animation: profileAvatarGlow 2.2s ease-in-out infinite; }
+    .profile-avatar { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 10px; font-size: 1.15rem; line-height: 1; animation: profileAvatarGlow 2.2s ease-in-out infinite; }
     .profile-avatar img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 0 5px var(--profile-avatar-glow, rgba(168,85,247,.7))) drop-shadow(0 0 11px var(--profile-avatar-glow, rgba(168,85,247,.42))); transform-style: preserve-3d; }
     @keyframes profileAvatarGlow { 50% { filter: brightness(1.18); } }
     .coins-shop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 18%, rgba(124,58,237,.22), transparent 42%), rgba(4, 5, 12, .82); backdrop-filter: blur(18px); }
@@ -2531,10 +2531,9 @@
   </section>
 
   <section id="coins-shop" class="coins-shop" hidden aria-hidden="true">
-    <div class="coins-shop-box" role="dialog" aria-modal="true" aria-labelledby="coins-shop-title">
+    <div class="coins-shop-box" role="dialog" aria-modal="true" aria-label="Loja da Groove">
       <span class="reference-sheet-grab" aria-hidden="true"></span>
       <button id="coins-shop-close" class="radio-screen-close" type="button" aria-label="Fechar loja da Groove">×</button>
-      <h2 id="coins-shop-title">Loja da Groove</h2>
       <div class="shop-foil" aria-hidden="true"><span>LOJA</span></div>
       <p class="shop-balance" id="shop-balance" aria-live="polite"></p>
       <div id="radio-store-list" class="radio-store-list" aria-live="polite"></div>
