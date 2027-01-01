@@ -2313,6 +2313,7 @@
     .profile-user-only .profile-card-stage::before, .profile-user-only .profile-card-stage::after { display: none; }
     .user-profile-label { color: var(--muted); font-size: .65rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
     .user-profile-avatar { display: grid; place-items: center; width: 112px; height: 112px; margin: 16px auto 14px; border: 3px solid rgba(255,255,255,.8); border-radius: 50%; background: linear-gradient(135deg,#ff5a1f,#ff2e88 52%,#7c3aed); color: #fff; font-size: 3rem; font-weight: 900; box-shadow: 0 0 34px rgba(255,46,136,.5), 0 0 70px rgba(124,58,237,.22); }
+    .user-profile-avatar.has-skin { border: 0; overflow: hidden; }
     .user-profile-name { max-width: 100%; color: var(--text); font-size: 1rem; font-weight: 900; letter-spacing: .04em; overflow-wrap: anywhere; }
     .user-profile-meta { margin: 4px 0 0 !important; color: var(--muted); font-size: .72rem !important; }
     .user-profile-status { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: rgba(166,226,46,.12); color: #c7f36a; font-size: .75rem; font-weight: 800; }
@@ -3494,7 +3495,7 @@
       const equippedSkin = getProfileSkin(equippedSkinId);
       const profileAvatarContent = equippedSkin ? `<img src="${equippedSkin.img}" alt="">` : escapeHtml(profileInitial);
       const profileAvatarStyle = equippedSkin ? ` style="background:linear-gradient(135deg,${equippedSkin.c1},${equippedSkin.c2});padding:0"` : '';
-      profileCardStage.innerHTML = `<div class="user-profile-label">Perfil do usuário</div><div class="user-profile-avatar"${profileAvatarStyle} role="img" aria-label="Avatar de ${escapeHtml(displayName)}${equippedSkin ? ` com a skin ${escapeHtml(equippedSkin.name)}` : ''}">${profileAvatarContent}</div><div class="user-profile-name">${escapeHtml(displayName)}</div><p class="user-profile-meta">Ouvinte da Groove</p><span class="user-profile-status"><i aria-hidden="true"></i>${chatNickname ? 'Perfil ativo' : 'Defina seu nome na tela inicial'}</span>`;
+      profileCardStage.innerHTML = `<div class="user-profile-label">Perfil do usuário</div><div class="user-profile-avatar${equippedSkin ? ' has-skin' : ''}"${profileAvatarStyle} role="img" aria-label="Avatar de ${escapeHtml(displayName)}${equippedSkin ? ` com a skin ${escapeHtml(equippedSkin.name)}` : ''}">${profileAvatarContent}</div><div class="user-profile-name">${escapeHtml(displayName)}</div><p class="user-profile-meta">Ouvinte da Groove</p><span class="user-profile-status"><i aria-hidden="true"></i>${chatNickname ? 'Perfil ativo' : 'Defina seu nome na tela inicial'}</span>`;
       profileSavedName.hidden = !chatNickname;
       profileSavedName.textContent = chatNickname ? `Nome salvo: ${chatNickname}` : '';
       authNickname.hidden = Boolean(chatNickname);
