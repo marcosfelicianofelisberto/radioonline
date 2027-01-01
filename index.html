@@ -334,7 +334,7 @@
       .eq-header-toggle .eq-header-label { display: none; }
       .eq-header-toggle.is-locked .eq-header-label { display: inline; }
       .ranking-open svg { width: 18px; height: 18px; }
-      .auth-button { flex-basis: 44px; width: 44px; max-width: 44px; padding: 0 4px; }
+      .auth-button { flex-basis: 44px; width: 44px; max-width: 44px; padding: 0 4px; border-radius: 50%; }
       .brand { gap: 7px; font-size: .95rem; }
       .header-actions { gap: 4px; }
       .coins-badge .coin-icon { font-size: .82rem; }
@@ -1291,12 +1291,12 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       padding: 0;
-      border-radius: 12px;
+      border-radius: 50%;
       font-size: .58rem;
       font-weight: 800;
     }
-    .profile-avatar { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 10px; font-size: 1.15rem; line-height: 1; animation: profileAvatarGlow 2.2s ease-in-out infinite; }
-    .profile-avatar img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 0 5px var(--profile-avatar-glow, rgba(168,85,247,.7))) drop-shadow(0 0 11px var(--profile-avatar-glow, rgba(168,85,247,.42))); transform-style: preserve-3d; }
+    .profile-avatar { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; font-size: 1.15rem; line-height: 1; animation: profileAvatarGlow 2.2s ease-in-out infinite; }
+    .profile-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
     @keyframes profileAvatarGlow { 50% { filter: brightness(1.18); } }
     .coins-shop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 18%, rgba(124,58,237,.22), transparent 42%), rgba(4, 5, 12, .82); backdrop-filter: blur(18px); }
     .coins-shop[hidden] { display: none; }
