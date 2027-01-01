@@ -1327,8 +1327,9 @@
     .skin-grid { display: grid; gap: 8px; max-height: min(54vh, 440px); margin-top: 10px; overflow-y: auto; }
     .skin-store-card { grid-template-columns: 52px minmax(0, 1fr); }
     .skin-store-preview { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; font-size: 1.6rem; box-shadow: 0 0 14px rgba(0,0,0,.4); }
-    .skin-store-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .user-profile-avatar img, .profile-avatar-user img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+    .skin-store-preview img { display: block; width: 120%; height: 120%; max-width: none; max-height: none; object-fit: cover; }
+    .user-profile-avatar { overflow: hidden; }
+    .user-profile-avatar img, .profile-avatar-user img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; transform: scale(1.2); transform-origin: center; }
     .skin-store-card .radio-store-buy { grid-column: 2; justify-self: stretch; text-align: center; }
     .shop-carousel { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 10px; margin: 19px 0 12px; }
     .shop-arrow { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); color: var(--text); font-size: 1.65rem; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
