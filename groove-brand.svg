@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Groove</title>
+  <defs>
+    <radialGradient id="sphere" cx="38%" cy="28%" r="75%">
+      <stop offset="0%" stop-color="#3d3d46"/>
+      <stop offset="45%" stop-color="#101014"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f9dd7e"/>
+      <stop offset="45%" stop-color="#e9b949"/>
+      <stop offset="55%" stop-color="#c9962e"/>
+      <stop offset="100%" stop-color="#f2c14e"/>
+    </linearGradient>
+    <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbe08a"/>
+      <stop offset="50%" stop-color="#d9a83c"/>
+      <stop offset="100%" stop-color="#f6cd60"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#07070b"/>
+  <circle cx="256" cy="256" r="212" fill="none" stroke="#d4a437" stroke-opacity="0.35" stroke-width="10"/>
+  <circle cx="256" cy="256" r="205" fill="url(#sphere)" stroke="#e9b949" stroke-width="3"/>
+  <ellipse cx="180" cy="135" rx="95" ry="42" fill="#ffffff" opacity="0.10" transform="rotate(-24 180 135)"/>
+  <ellipse cx="200" cy="120" rx="55" ry="22" fill="#ffffff" opacity="0.08" transform="rotate(-24 200 120)"/>
+  <path d="M196 218 A60 62 0 0 1 316 218" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
+  <rect x="184" y="208" width="24" height="48" rx="11" fill="url(#gold)" transform="rotate(-8 196 232)"/>
+  <rect x="304" y="208" width="24" height="48" rx="11" fill="url(#gold)" transform="rotate(8 316 232)"/>
+  <path d="M168 212 Q158 232 168 252" fill="none" stroke="#e9b949" stroke-width="4" stroke-linecap="round"/>
+  <path d="M344 212 Q354 232 344 252" fill="none" stroke="#e9b949" stroke-width="4" stroke-linecap="round"/>
+  <text x="98" y="262" font-size="36" fill="#e9b949" font-family="Arial, sans-serif">&#9834;</text>
+  <text x="412" y="250" font-size="32" fill="#e9b949" font-family="Arial, sans-serif">&#9834;</text>
+  <text x="256" y="330" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="900" letter-spacing="2" fill="url(#goldText)" stroke="#7a5200" stroke-width="1">GROOVE</text>
+  <path d="M112 356 Q256 378 400 356" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+  <rect x="250" y="360" width="12" height="12" fill="#e9b949" transform="rotate(45 256 366)"/>
+</svg>
