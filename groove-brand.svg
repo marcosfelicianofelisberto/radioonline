@@ -19,18 +19,22 @@
     </linearGradient>
   </defs>
   <rect width="512" height="512" fill="#07070b"/>
-  <circle cx="256" cy="256" r="212" fill="none" stroke="#d4a437" stroke-opacity="0.35" stroke-width="10"/>
-  <circle cx="256" cy="256" r="205" fill="url(#sphere)" stroke="#e9b949" stroke-width="3"/>
-  <ellipse cx="180" cy="135" rx="95" ry="42" fill="#ffffff" opacity="0.10" transform="rotate(-24 180 135)"/>
-  <ellipse cx="200" cy="120" rx="55" ry="22" fill="#ffffff" opacity="0.08" transform="rotate(-24 200 120)"/>
-  <path d="M196 218 A60 62 0 0 1 316 218" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
-  <rect x="184" y="208" width="24" height="48" rx="11" fill="url(#gold)" transform="rotate(-8 196 232)"/>
-  <rect x="304" y="208" width="24" height="48" rx="11" fill="url(#gold)" transform="rotate(8 316 232)"/>
-  <path d="M168 212 Q158 232 168 252" fill="none" stroke="#e9b949" stroke-width="4" stroke-linecap="round"/>
-  <path d="M344 212 Q354 232 344 252" fill="none" stroke="#e9b949" stroke-width="4" stroke-linecap="round"/>
-  <text x="98" y="262" font-size="36" fill="#e9b949" font-family="Arial, sans-serif">&#9834;</text>
-  <text x="412" y="250" font-size="32" fill="#e9b949" font-family="Arial, sans-serif">&#9834;</text>
-  <text x="256" y="330" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="900" letter-spacing="2" fill="url(#goldText)" stroke="#7a5200" stroke-width="1">GROOVE</text>
-  <path d="M112 356 Q256 378 400 356" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
-  <rect x="250" y="360" width="12" height="12" fill="#e9b949" transform="rotate(45 256 366)"/>
+  <circle cx="256" cy="208" r="152" fill="none" stroke="#d4a437" stroke-opacity="0.30" stroke-width="8"/>
+  <circle cx="256" cy="208" r="148" fill="url(#sphere)" stroke="#e9b949" stroke-width="2.5"/>
+  <ellipse cx="205" cy="122" rx="68" ry="30" fill="#ffffff" opacity="0.10" transform="rotate(-24 205 122)"/>
+  <ellipse cx="222" cy="110" rx="40" ry="16" fill="#ffffff" opacity="0.08" transform="rotate(-24 222 110)"/>
+  <path d="M213 178 A43 45 0 0 1 299 178" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+  <rect x="206" y="170" width="17" height="35" rx="8" fill="url(#gold)" transform="rotate(-8 214 187)"/>
+  <rect x="289" y="170" width="17" height="35" rx="8" fill="url(#gold)" transform="rotate(8 297 187)"/>
+  <path d="M190 172 Q183 187 190 202" fill="none" stroke="#e9b949" stroke-width="3" stroke-linecap="round"/>
+  <path d="M322 172 Q329 187 322 202" fill="none" stroke="#e9b949" stroke-width="3" stroke-linecap="round"/>
+  <text x="132" y="178" font-size="26" fill="#e9b949" font-family="Arial, sans-serif">&#9834;</text>
+  <text x="368" y="170" font-size="24" fill="#e9b949" font-family="Arial, sans-serif">&#9834;</text>
+  <text x="256" y="244" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="900" letter-spacing="1" fill="url(#goldText)" stroke="#7a5200" stroke-width="0.75">GROOVE</text>
+  <path d="M150 262 Q256 278 362 262" fill="none" stroke="url(#gold)" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="250" y="264" width="11" height="11" fill="#e9b949" transform="rotate(45 256 270)"/>
+  <ellipse cx="256" cy="368" rx="110" ry="13" fill="#e9b949" opacity="0.12"/>
+  <text x="256" y="402" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="900" letter-spacing="3" fill="url(#goldText)" stroke="#7a5200" stroke-width="0.75">GROOVE</text>
+  <rect x="158" y="450" width="196" height="10" rx="5" fill="#1c1c20" stroke="#3a3a40" stroke-width="0.5"/>
+  <rect x="158" y="450" width="108" height="10" rx="5" fill="url(#gold)"/>
 </svg>
