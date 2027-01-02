@@ -1,16 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Groove</title>
   <defs>
-    <radialGradient id="sphere" cx="38%" cy="28%" r="75%">
-      <stop offset="0%" stop-color="#3d3d46"/>
-      <stop offset="45%" stop-color="#101014"/>
-      <stop offset="100%" stop-color="#000000"/>
+    <radialGradient id="glow" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#e9b949" stop-opacity="0.26"/>
+      <stop offset="60%" stop-color="#e9b949" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#e9b949" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f9dd7e"/>
+      <stop offset="0%" stop-color="#fbe08a"/>
       <stop offset="45%" stop-color="#e9b949"/>
       <stop offset="55%" stop-color="#c9962e"/>
       <stop offset="100%" stop-color="#f2c14e"/>
+    </linearGradient>
+    <linearGradient id="goldSide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbe08a"/>
+      <stop offset="50%" stop-color="#e9b949"/>
+      <stop offset="100%" stop-color="#a67c1a"/>
     </linearGradient>
     <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#fbe08a"/>
@@ -19,22 +24,28 @@
     </linearGradient>
   </defs>
   <rect width="512" height="512" fill="#07070b"/>
-  <circle cx="256" cy="208" r="152" fill="none" stroke="#d4a437" stroke-opacity="0.30" stroke-width="8"/>
-  <circle cx="256" cy="208" r="148" fill="url(#sphere)" stroke="#e9b949" stroke-width="2.5"/>
-  <ellipse cx="205" cy="122" rx="68" ry="30" fill="#ffffff" opacity="0.10" transform="rotate(-24 205 122)"/>
-  <ellipse cx="222" cy="110" rx="40" ry="16" fill="#ffffff" opacity="0.08" transform="rotate(-24 222 110)"/>
-  <path d="M213 178 A43 45 0 0 1 299 178" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
-  <rect x="206" y="170" width="17" height="35" rx="8" fill="url(#gold)" transform="rotate(-8 214 187)"/>
-  <rect x="289" y="170" width="17" height="35" rx="8" fill="url(#gold)" transform="rotate(8 297 187)"/>
-  <path d="M190 172 Q183 187 190 202" fill="none" stroke="#e9b949" stroke-width="3" stroke-linecap="round"/>
-  <path d="M322 172 Q329 187 322 202" fill="none" stroke="#e9b949" stroke-width="3" stroke-linecap="round"/>
-  <text x="132" y="178" font-size="26" fill="#e9b949" font-family="Arial, sans-serif">&#9834;</text>
-  <text x="368" y="170" font-size="24" fill="#e9b949" font-family="Arial, sans-serif">&#9834;</text>
-  <text x="256" y="244" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="900" letter-spacing="1" fill="url(#goldText)" stroke="#7a5200" stroke-width="0.75">GROOVE</text>
-  <path d="M150 262 Q256 278 362 262" fill="none" stroke="url(#gold)" stroke-width="2.5" stroke-linecap="round"/>
-  <rect x="250" y="264" width="11" height="11" fill="#e9b949" transform="rotate(45 256 270)"/>
-  <ellipse cx="256" cy="368" rx="110" ry="13" fill="#e9b949" opacity="0.12"/>
-  <text x="256" y="402" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="900" letter-spacing="3" fill="url(#goldText)" stroke="#7a5200" stroke-width="0.75">GROOVE</text>
-  <rect x="158" y="450" width="196" height="10" rx="5" fill="#1c1c20" stroke="#3a3a40" stroke-width="0.5"/>
-  <rect x="158" y="450" width="108" height="10" rx="5" fill="url(#gold)"/>
+  <ellipse cx="256" cy="250" rx="195" ry="175" fill="url(#glow)"/>
+  <!-- headband -->
+  <path d="M152 252 A104 104 0 0 1 360 252" fill="none" stroke="url(#gold)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M152 252 A104 104 0 0 1 360 252" fill="none" stroke="#fff3c4" stroke-opacity="0.30" stroke-width="6" stroke-linecap="round" transform="translate(0 -5)"/>
+  <!-- connectors -->
+  <rect x="138" y="238" width="28" height="42" rx="6" fill="url(#gold)"/>
+  <rect x="346" y="238" width="28" height="42" rx="6" fill="url(#gold)"/>
+  <!-- left ear cup -->
+  <ellipse cx="150" cy="327" rx="47" ry="61" fill="url(#goldSide)" stroke="#7a5200" stroke-width="2"/>
+  <ellipse cx="150" cy="327" rx="37" ry="50" fill="none" stroke="#8a6408" stroke-width="3" opacity="0.8"/>
+  <ellipse cx="150" cy="327" rx="28" ry="40" fill="#d9a83c"/>
+  <ellipse cx="150" cy="327" rx="19" ry="30" fill="#b8860b" opacity="0.7"/>
+  <ellipse cx="132" cy="290" rx="12" ry="20" fill="#ffffff" opacity="0.22" transform="rotate(-15 132 290)"/>
+  <!-- right ear cup -->
+  <ellipse cx="362" cy="327" rx="47" ry="61" fill="url(#goldSide)" stroke="#7a5200" stroke-width="2"/>
+  <ellipse cx="362" cy="327" rx="37" ry="50" fill="none" stroke="#8a6408" stroke-width="3" opacity="0.8"/>
+  <ellipse cx="362" cy="327" rx="28" ry="40" fill="#d9a83c"/>
+  <ellipse cx="362" cy="327" rx="19" ry="30" fill="#b8860b" opacity="0.7"/>
+  <ellipse cx="380" cy="290" rx="12" ry="20" fill="#ffffff" opacity="0.22" transform="rotate(15 380 290)"/>
+  <!-- sparkles -->
+  <path d="M100 210 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#fbe08a" opacity="0.85"/>
+  <path d="M414 196 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#fbe08a" opacity="0.85"/>
+  <!-- title -->
+  <text x="256" y="448" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="900" letter-spacing="4" fill="url(#goldText)" stroke="#7a5200" stroke-width="0.75">GROOVE</text>
 </svg>
